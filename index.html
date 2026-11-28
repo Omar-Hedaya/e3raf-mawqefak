@@ -59,13 +59,22 @@
   --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
 }
 
-* {
+*, *::before, *::after {
   box-sizing: border-box;
   font-family: 'Noto Sans Arabic', sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
+html {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
 body {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
   margin: 0;
   padding: 0;
   background: var(--bg);
@@ -120,6 +129,8 @@ body {
 
 /* Compact Icon-Only Header */
 header {
+  width: 100%;
+  max-width: 100%;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   padding: 7px 12px;
@@ -128,18 +139,22 @@ header {
   box-shadow: 0 2px 8px rgba(0,0,0,0.03);
 }
 .header-inner {
+  width: 100%;
   max-width: 960px;
+  min-width: 0;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
 }
 .brand {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 .brand-logo {
   width: 30px;
@@ -159,12 +174,14 @@ header {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  flex: 1 1 auto;
 }
 .brand-title-row {
   display: flex;
   align-items: baseline;
   gap: 6px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 .brand h1 {
   margin: 0;
@@ -180,12 +197,15 @@ header {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 100%;
 }
 .header-tools {
   display: flex;
   align-items: center;
   gap: 5px;
   flex-shrink: 0;
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 .hdr-icon-btn {
   position: relative;
@@ -228,10 +248,21 @@ header {
   z-index: 999;
   box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
+.hdr-icon-btn:last-child[data-tooltip]::after {
+  left: 0;
+  transform: translateY(-2px);
+}
 .hdr-icon-btn[data-tooltip]:hover::after,
 .hdr-icon-btn[data-tooltip]:focus-visible::after {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+.hdr-icon-btn:last-child[data-tooltip]:hover::after,
+.hdr-icon-btn:last-child[data-tooltip]:focus-visible::after {
+  transform: translateY(0);
+}
+@media (hover: none) {
+  .hdr-icon-btn[data-tooltip]::after { display: none; }
 }
 .icon-btn {
   background: var(--surface-2);
@@ -254,7 +285,9 @@ header {
 
 /* Container & Sticky Tabs */
 .container {
+  width: 100%;
   max-width: 960px;
+  min-width: 0;
   margin: 10px auto;
   padding: 0 12px;
 }
@@ -262,8 +295,10 @@ header {
   position: sticky;
   top: 0;
   z-index: 40;
+  width: 100%;
+  max-width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(10px);
@@ -291,22 +326,30 @@ header {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  white-space: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  text-align: center;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 .nav-tab.active {
   background: var(--primary);
   color: #fff;
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
 }
-.tab-section { display: none; }
+.tab-section { display: none; width: 100%; max-width: 100%; min-width: 0; }
 .tab-section.active { display: block; }
 
 /* Subject Selector Bar */
 .subject-bar {
+  width: 100%;
+  max-width: 100%;
   display: flex;
   align-items: center;
   gap: 6px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   padding-bottom: 6px;
   margin-bottom: 10px;
 }
@@ -324,6 +367,7 @@ header {
   align-items: center;
   gap: 5px;
   transition: all 0.15s;
+  flex-shrink: 0;
 }
 .subject-chip.active {
   border-color: var(--primary);
@@ -340,10 +384,14 @@ header {
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* Cards & Collapsible Student Accordion */
 .card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -356,11 +404,13 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
 }
 .student-greeting {
   font-size: 0.82rem;
   font-weight: 800;
   color: var(--text);
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -383,6 +433,8 @@ header {
   gap: 10px;
   margin-bottom: 14px;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
 }
 .card-title {
   margin: 0;
@@ -391,6 +443,10 @@ header {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .card-title::before {
   content: '';
@@ -398,23 +454,29 @@ header {
   height: 18px;
   background: var(--primary);
   border-radius: 4px;
+  flex-shrink: 0;
 }
 
 /* Forms & Inputs */
-.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 100%; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 100%; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 100%; }
+.grid-2 > *, .grid-3 > *, .grid-4 > *, .assessment-grid > *, .hero-stats > *, .smart-preview-scores > *, .pair-inputs > * {
+  min-width: 0;
+}
 @media (max-width: 680px) {
-  .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 480px) {
-  .grid-2 { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
 }
 
 .field {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
+  max-width: 100%;
 }
 .field label {
   font-size: 0.76rem;
@@ -423,9 +485,14 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  overflow-wrap: break-word;
 }
 input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 10px 12px;
   border-radius: 10px;
   border: 1.5px solid var(--border);
@@ -435,6 +502,9 @@ input[type="text"], input[type="number"], input[type="date"], input[type="time"]
   font-weight: 700;
   outline: none;
   transition: border-color 0.15s;
+}
+select {
+  text-overflow: ellipsis;
 }
 input:focus, select:focus, textarea:focus {
   border-color: var(--primary);
@@ -450,6 +520,9 @@ input:disabled {
 
 /* Hero Status Banner */
 .hero-banner {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   background: linear-gradient(135deg, #1e3a8a, #2563eb);
   color: #fff;
   border-radius: 18px;
@@ -463,6 +536,12 @@ input:disabled {
   align-items: flex-start;
   gap: 12px;
   flex-wrap: wrap;
+  min-width: 0;
+}
+.hero-top > div {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 .hero-main-num {
   font-size: 2.1rem;
@@ -480,7 +559,7 @@ input:disabled {
 }
 .hero-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-top: 14px;
   padding-top: 14px;
@@ -491,6 +570,8 @@ input:disabled {
   padding: 10px;
   border-radius: 12px;
   text-align: center;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .hero-stat-box span {
   display: block;
@@ -506,14 +587,17 @@ input:disabled {
 
 /* Preset Pills */
 .preset-row {
+  width: 100%;
+  max-width: 100%;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
 .preset-btn {
-  flex: 1;
-  min-width: 110px;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
   padding: 8px 10px;
   border-radius: 10px;
   border: 1.5px solid var(--border);
@@ -522,6 +606,9 @@ input:disabled {
   font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
+  white-space: normal;
+  word-break: break-word;
+  text-align: center;
 }
 .preset-btn.active {
   border-color: var(--primary);
@@ -531,6 +618,8 @@ input:disabled {
 
 /* Grace Box */
 .grace-box {
+  width: 100%;
+  max-width: 100%;
   background: var(--warning-soft);
   border: 1px solid rgba(217, 119, 6, 0.3);
   border-radius: 12px;
@@ -550,22 +639,27 @@ input:disabled {
   font-weight: 800;
   color: var(--warning);
   cursor: pointer;
+  min-width: 0;
 }
 
 /* Assessment Cards Grid & Quick-Fill */
 .assessment-grid {
+  width: 100%;
+  max-width: 100%;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 @media (max-width: 560px) {
-  .assessment-grid { grid-template-columns: 1fr; gap: 8px; }
+  .assessment-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
 .sub-item-box {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 .sub-item-header {
   display: flex;
@@ -626,8 +720,10 @@ input:disabled {
 }
 .pair-inputs {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   gap: 6px;
+  width: 100%;
+  max-width: 100%;
 }
 .score-fill-wrap {
   display: flex;
@@ -695,9 +791,9 @@ input:disabled {
   .brand p { font-size: 0.6rem; }
   .hdr-icon-btn { width: 30px; height: 30px; font-size: 0.82rem; border-radius: 8px; }
   .header-tools { gap: 4px; }
-  .container { margin: 8px auto; padding: 0 8px; }
+  .container { width: 100%; max-width: 100%; margin: 8px auto; padding: 0 10px; }
   .main-nav { padding: 4px; gap: 4px; border-radius: 11px; margin-bottom: 10px; }
-  .nav-tab { padding: 7px 4px; font-size: 0.74rem; border-radius: 8px; gap: 4px; }
+  .nav-tab { padding: 7px 4px; font-size: 0.72rem; border-radius: 8px; gap: 3px; }
   .card { padding: 11px 10px; margin-bottom: 9px; border-radius: 12px; }
   .card-header { margin-bottom: 9px; gap: 6px; }
   .card-title { font-size: 0.86rem; }
@@ -712,9 +808,9 @@ input:disabled {
   }
   .subject-bar { gap: 6px; padding-bottom: 5px; margin-bottom: 8px; }
   .subject-chip, .add-subject-btn { padding: 6px 10px; font-size: 0.75rem; border-radius: 9px; }
-  .icon-btn { padding: 6px 9px; font-size: 0.74rem; border-radius: 8px; }
+  .icon-btn { padding: 6px 9px; font-size: 0.74rem; border-radius: 8px; max-width: 100%; white-space: normal; text-align: center; }
   .preset-row { gap: 5px; margin-bottom: 9px; }
-  .preset-btn { min-width: 92px; padding: 6px 8px; font-size: 0.72rem; border-radius: 8px; }
+  .preset-btn { min-width: 0; flex: 1 1 auto; padding: 6px 8px; font-size: 0.72rem; border-radius: 8px; }
   .hero-banner { padding: 12px; border-radius: 12px; margin-bottom: 10px; }
   .hero-main-num { font-size: 1.65rem; }
   .hero-badge { padding: 4px 10px; font-size: 0.72rem; }
@@ -729,9 +825,12 @@ input:disabled {
   .grade-row { padding: 8px 9px; font-size: 0.78rem; }
   .pill { padding: 3px 8px; font-size: 0.72rem; }
   .sim-box { padding: 10px; border-radius: 11px; margin-bottom: 10px; }
-.student-greeting {
-  font-size: 0.76rem;
-  }
+  .student-greeting { font-size: 0.76rem; }
+}
+@media (max-width: 390px) {
+  .brand h1 { font-size: 0.84rem; white-space: normal; }
+  .hdr-icon-btn { width: 28px; height: 28px; font-size: 0.78rem; }
+  .nav-tab { font-size: 0.67rem; padding: 6px 3px; }
 }
 
 /* Smart Status Pill Badges */
@@ -812,6 +911,169 @@ input:disabled {
   }
 }
 
+/* AI Smart Grade Importer */
+#smartImportModal .smart-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--surface-2);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.smart-tab-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s;
+  min-width: 0;
+}
+.smart-tab-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+#smartImportModal .smart-dropzone {
+  border: 2px dashed var(--border);
+  background: var(--surface-2);
+  border-radius: 14px;
+  padding: 18px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  margin-bottom: 10px;
+}
+#smartImportModal .smart-dropzone:hover,
+#smartImportModal .smart-dropzone:focus-visible,
+#smartImportModal .smart-dropzone.dragover {
+  border-color: var(--primary);
+  background: linear-gradient(135deg, var(--primary-soft), rgba(124, 58, 237, 0.09));
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.14);
+}
+#smartImportModal #smartAnalyzeBtn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+}
+#smartImportModal #smartAnalyzeBtn.loading {
+  cursor: wait;
+  pointer-events: none;
+  padding-inline-start: 42px !important;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.28);
+}
+#smartImportModal #smartAnalyzeBtn.loading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    rgba(15, 23, 42, 0.32) 0%,
+    rgba(255, 255, 255, 0.22) 45%,
+    rgba(15, 23, 42, 0.32) 100%
+  );
+  background-size: 200% 100%;
+  animation: smartBtnShimmer 1.2s ease-in-out infinite;
+  pointer-events: none;
+}
+#smartImportModal #smartAnalyzeBtn.loading::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  margin-top: -8.5px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: smartBtnSpin 0.75s linear infinite;
+  z-index: 2;
+}
+@keyframes smartBtnSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes smartBtnShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.smart-file-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 10px;
+  max-width: 100%;
+}
+.smart-file-chip span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.smart-preview-wrap {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  padding: 8px;
+  margin-bottom: 12px;
+}
+.smart-preview-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px;
+  margin-bottom: 8px;
+}
+.smart-preview-row:last-child { margin-bottom: 0; }
+.smart-preview-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  flex-wrap: wrap;
+}
+.smart-preview-top select {
+  flex: 1 1 160px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 8px;
+  font-size: 0.8rem;
+}
+.smart-preview-scores {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.smart-preview-scores .field label {
+  font-size: 0.68rem;
+  margin-bottom: 2px;
+}
+.smart-preview-scores .field input {
+  padding: 5px 6px;
+  font-size: 0.78rem;
+  text-align: center;
+}
+@media (max-width: 500px) {
+  .smart-preview-scores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* Custom Events / Schedules List */
 .event-item {
   display: flex;
@@ -823,6 +1085,14 @@ input:disabled {
   border: 1px solid var(--border);
   border-radius: 12px;
   margin-bottom: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.event-item > div {
+  min-width: 0;
+  max-width: 100%;
 }
 .event-badge {
   padding: 4px 10px;
@@ -837,6 +1107,9 @@ input:disabled {
 
 /* Simulator & Grades Table */
 .sim-box {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   background: var(--primary-soft);
   border: 1px solid rgba(37, 99, 235, 0.25);
   border-radius: 14px;
@@ -850,6 +1123,7 @@ input:disabled {
   gap: 10px;
   flex-wrap: wrap;
   margin-top: 8px;
+  max-width: 100%;
 }
 .sim-direct-input {
   display: inline-flex;
@@ -859,6 +1133,8 @@ input:disabled {
   padding: 4px 10px;
   border-radius: 10px;
   border: 1.5px solid var(--primary);
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 .sim-direct-input input {
   width: 72px;
@@ -871,6 +1147,7 @@ input:disabled {
 }
 input[type="range"] {
   width: 100%;
+  max-width: 100%;
   accent-color: var(--primary);
   margin: 10px 0 4px;
   cursor: pointer;
@@ -883,9 +1160,19 @@ input[type="range"] {
   border-bottom: 1px solid var(--border);
   font-size: 0.85rem;
   gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.grade-row > div {
+  min-width: 0;
+  max-width: 100%;
 }
 .grade-row:last-child { border-bottom: none; }
 .custom-target-box {
+  width: 100%;
+  max-width: 100%;
   margin-top: 12px;
   padding: 12px;
   border-radius: 12px;
@@ -1505,7 +1792,8 @@ input[type="range"] {
       <div class="card-header">
         <h2 class="card-title">حساب درجات أعمال السنة</h2>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="preset-btn ai-btn" id="bulkEntryBtn" onclick="openBulkEntryModal()">✨ إدخال مجمع (AI)</button>
+          <button type="button" class="preset-btn ai-btn" id="smartImportBtn" onclick="openSmartImportModal()">🤖 استيراد الدرجات بالذكاء الاصطناعي</button>
+          <button type="button" class="preset-btn" id="bulkEntryBtn" onclick="openBulkEntryModal()">✨ إدخال مجمع (AI)</button>
           <button type="button" class="preset-btn" id="modeSimpleBtn" onclick="setCwMode('simple')">إدخال سريع</button>
           <button type="button" class="preset-btn" id="modeDetailedBtn" onclick="setCwMode('detailed')">تقسيمة تفصيلية</button>
         </div>
@@ -1654,8 +1942,9 @@ input[type="range"] {
       <div class="card-header">
         <h2 class="card-title">🎓 حاسبة المعدل التراكمي (GPA Predictor)</h2>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="icon-btn ai-btn" onclick="openSmartImportModal()">🤖 استيراد الدرجات (AI)</button>
           <button type="button" class="icon-btn primary" onclick="openMagicShareModal()">🔗 مشاركة / حفظ موادي</button>
-          <select id="uniSystemSelect" style="width:auto; font-size:0.78rem;" onchange="changeUniSystem(this.value)">
+          <select id="uniSystemSelect" style="width:auto; max-width:100%; font-size:0.78rem;" onchange="changeUniSystem(this.value)">
             <option value="gpa4">نظام الساعات المعتمدة (من 4.0)</option>
             <option value="percent">نظام النسب المئوية العام (%)</option>
           </select>
@@ -1740,7 +2029,7 @@ input[type="range"] {
         <h2 class="card-title">🗄️ أرشيف الأترام السابقة</h2>
       </div>
       <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
-        <input type="text" id="archiveSemName" placeholder="اسم الترم (مثال: تانية ترم أول)" style="flex:1; min-width:160px;">
+        <input type="text" id="archiveSemName" placeholder="اسم الترم (مثال: تانية ترم أول)" style="flex:1 1 160px; min-width:0;">
         <button type="button" class="icon-btn success" onclick="openArchiveConfirmModal()">📦 ترحيل للأرشيف وبدء ترم جديد</button>
       </div>
       <div id="archiveList"></div>
@@ -2021,6 +2310,83 @@ input[type="range"] {
   </div>
 </div>
 
+<!-- MODAL: AI Smart Grade Importer -->
+<div id="smartImportModal" class="modal-backdrop">
+  <div class="modal-card" style="max-width:600px;">
+    <div class="modal-header">
+      <h3 style="margin:0; font-size:1rem; font-weight:900;">🤖 استيراد الدرجات بالذكاء الاصطناعي</h3>
+      <button type="button" class="modal-close" onclick="closeModal('smartImportModal')">✕</button>
+    </div>
+
+    <!-- Step 1: Input Tabs -->
+    <div id="smartImportStep1">
+      <div class="smart-tabs">
+        <button type="button" class="smart-tab-btn active" id="smartTabBtnAuto" onclick="switchSmartImportTab('auto')">✨ استيراد تلقائي (AI)</button>
+        <button type="button" class="smart-tab-btn" id="smartTabBtnPrompt" onclick="switchSmartImportTab('prompt')">📋 برومبت مجاني (نسخ ولصق)</button>
+      </div>
+
+      <!-- Tab 1: Auto AI Import -->
+      <div id="smartTabPanelAuto">
+        <div class="field" style="margin-bottom:10px;">
+          <label>اسم الطالب أو رقم الجلوس / الكود الجامعي (اختياري — لو الكشف للدفعة كلها)</label>
+          <input type="text" id="smartStudentIdInput" placeholder="مثال: أحمد محمد أو 20241025">
+        </div>
+
+        <div id="smartDropzone" class="smart-dropzone" onclick="document.getElementById('smartFileInput').click()">
+          <div style="font-size:1.5rem; margin-bottom:4px;">📄📸📊</div>
+          <div style="font-size:0.82rem; font-weight:800;">اسحب الملف هنا أو اضغط للاختيار</div>
+          <div style="font-size:0.7rem; color:var(--text-muted); margin-top:3px;">يدعم صور (PNG, JPG, WebP) وملفات PDF و Excel / CSV</div>
+          <input type="file" id="smartFileInput" accept="image/png,image/jpeg,image/webp,application/pdf,.xlsx,.xls,.csv" style="display:none;" onchange="handleSmartFileSelect(this.files[0])">
+        </div>
+
+        <div id="smartSelectedFileChip" class="smart-file-chip" style="display:none;">
+          <span id="smartSelectedFileName"></span>
+          <button type="button" class="asm-del-btn" onclick="clearSmartSelectedFile()" title="إزالة الملف">✕</button>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label>أو الصق نص الدرجات / الجدول مباشرة (اختياري)</label>
+          <textarea id="smartExtraTextInput" rows="3" placeholder="مثال: Circuits 1 - Mid1: 18, Mid2: 16, CW: 15, Final: 32..."></textarea>
+        </div>
+
+        <button type="button" id="smartAnalyzeBtn" class="icon-btn ai-btn" style="width:100%; justify-content:center; padding:11px;" onclick="runAutoAiGradeImport()">
+          🚀 تحليل واستخراج الدرجات
+        </button>
+      </div>
+
+      <!-- Tab 2: Free Copy-Paste Prompt -->
+      <div id="smartTabPanelPrompt" style="display:none;">
+        <p style="font-size:0.76rem; color:var(--text-muted); margin:0 0 8px; line-height:1.5;">
+          انسخ البرومبت الجاهز (يحتوي على موادك الحالية)، أرسله مع صورة أو ملف الكشف لأي شات AI مجاني، ثم الصق الرد (JSON) هنا:
+        </p>
+        <button type="button" class="icon-btn primary" style="width:100%; justify-content:center; padding:10px; margin-bottom:10px;" onclick="copySmartPromptForChat()">
+          📋 نسخ البرومبت الجاهز بموادك الحالية
+        </button>
+        <div class="field" style="margin-bottom:12px;">
+          <label>الصق كود الـ JSON الناتج هنا</label>
+          <textarea id="smartJsonPasteInput" rows="5" dir="ltr" style="font-family:monospace; font-size:0.76rem;" placeholder='{ "grades": [ { "subject_match": "دوائر كهربية 1", "mid1": 18, "mid2": 16, "coursework": 15, "final": null } ] }'></textarea>
+        </div>
+        <button type="button" class="icon-btn success" style="width:100%; justify-content:center; padding:11px;" onclick="parseManualJsonGrades()">
+          🔍 تحليل ومعاينة الدرجات
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 2: Editable Preview & Apply -->
+    <div id="smartImportStep2" style="display:none;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+        <span style="font-size:0.82rem; font-weight:800;">✅ راجع وعدّل الدرجات المستخرجة قبل التطبيق:</span>
+        <span class="pill pill-success" id="smartPreviewCountBadge">0 مواد</span>
+      </div>
+      <div id="smartPreviewRows" class="smart-preview-wrap"></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="icon-btn" style="flex:1; justify-content:center; padding:10px;" onclick="backToSmartImportStep1()">← رجوع</button>
+        <button type="button" class="icon-btn success" style="flex:2; justify-content:center; padding:10px;" onclick="applySmartImportedGrades()">✅ تطبيق الدرجات المحددة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Toast Container -->
 <div id="toastContainer" class="toast-container"></div>
 
@@ -2029,6 +2395,7 @@ input[type="range"] {
 
 <script src="/vendor/lz-string.min.js"></script>
 <script src="/vendor/qrcode.js"></script>
+<script src="/vendor/xlsx.full.min.js"></script>
 <script>
 const STORAGE_KEY = 'e3raf_mawqefak_v6_data';
 
@@ -4169,6 +4536,403 @@ async function parseBulkGradesWithAI() {
     btn.disabled = false;
     btn.innerHTML = origLabel;
   }
+}
+
+// ==========================================
+// AI Smart Grade Importer (Multimodal + Prompt Fallback)
+// ==========================================
+let smartImportState = {
+  tab: 'auto',
+  fileName: '',
+  fileMime: '',
+  fileBase64: '',
+  parsedCsvText: '',
+  previewRows: []
+};
+
+function openSmartImportModal() {
+  const stu = state.studentInfo || {};
+  const idInput = document.getElementById('smartStudentIdInput');
+  if (idInput && !idInput.value.trim()) {
+    idInput.value = [stu.name, stu.seat].filter(Boolean).join(' ').trim();
+  }
+  backToSmartImportStep1();
+  switchSmartImportTab('auto');
+  initSmartDropzoneListeners();
+  document.getElementById('smartImportModal').classList.add('open');
+}
+
+function switchSmartImportTab(tab) {
+  smartImportState.tab = tab;
+  document.getElementById('smartTabBtnAuto').classList.toggle('active', tab === 'auto');
+  document.getElementById('smartTabBtnPrompt').classList.toggle('active', tab === 'prompt');
+  document.getElementById('smartTabPanelAuto').style.display = tab === 'auto' ? 'block' : 'none';
+  document.getElementById('smartTabPanelPrompt').style.display = tab === 'prompt' ? 'block' : 'none';
+}
+
+function initSmartDropzoneListeners() {
+  const dz = document.getElementById('smartDropzone');
+  if (!dz || dz.dataset.bound === '1') return;
+  dz.dataset.bound = '1';
+  dz.addEventListener('dragover', e => {
+    e.preventDefault();
+    dz.classList.add('dragover');
+  });
+  dz.addEventListener('dragleave', () => {
+    dz.classList.remove('dragover');
+  });
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    if (e.dataTransfer?.files?.[0]) {
+      handleSmartFileSelect(e.dataTransfer.files[0]);
+    }
+  });
+}
+
+function clearSmartSelectedFile() {
+  smartImportState.fileName = '';
+  smartImportState.fileMime = '';
+  smartImportState.fileBase64 = '';
+  smartImportState.parsedCsvText = '';
+  const fileInput = document.getElementById('smartFileInput');
+  if (fileInput) fileInput.value = '';
+  const chip = document.getElementById('smartSelectedFileChip');
+  if (chip) chip.style.display = 'none';
+}
+
+async function handleSmartFileSelect(file) {
+  if (!file) return;
+  clearSmartSelectedFile();
+  const name = file.name || 'file';
+  const ext = name.split('.').pop().toLowerCase();
+
+  try {
+    if (ext === 'xlsx' || ext === 'xls' || ext === 'csv' || file.type.includes('spreadsheet') || file.type === 'text/csv') {
+      if (ext === 'csv' || file.type === 'text/csv') {
+        smartImportState.parsedCsvText = await file.text();
+      } else {
+        if (typeof XLSX === 'undefined') {
+          showToast('⚠️ تعذر تحميل مكتبة قراءة Excel');
+          return;
+        }
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array' });
+        const csvChunks = wb.SheetNames
+          .map(sheetName => {
+            const csv = XLSX.utils.sheet_to_csv(wb.Sheets[sheetName]);
+            return { sheetName, csv: (csv || '').trim() };
+          })
+          .filter(item => item.csv.length > 0)
+          .map(item => wb.SheetNames.length > 1 ? `--- Sheet: ${item.sheetName} ---\n${item.csv}` : item.csv);
+        smartImportState.parsedCsvText = csvChunks.join('\n\n');
+      }
+      smartImportState.fileName = `${name} (Excel/CSV)`;
+    } else if (file.type === 'application/pdf' || ext === 'pdf' || file.type.startsWith('image/')) {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('تعذر قراءة الملف'));
+        reader.readAsDataURL(file);
+      });
+      const commaIdx = dataUrl.indexOf(',');
+      smartImportState.fileBase64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : '';
+      smartImportState.fileMime = file.type || (ext === 'pdf' ? 'application/pdf' : 'image/png');
+      smartImportState.fileName = name;
+    } else {
+      showToast('⚠️ صيغة الملف غير مدعومة — استخدم PNG/JPG/WebP أو PDF أو Excel/CSV');
+      return;
+    }
+
+    document.getElementById('smartSelectedFileName').textContent = `📎 ${smartImportState.fileName}`;
+    document.getElementById('smartSelectedFileChip').style.display = 'flex';
+    showToast('✅ تم تجهيز الملف للتحليل');
+  } catch (err) {
+    showToast('❌ ' + (err.message || 'تعذر قراءة الملف'));
+  }
+}
+
+async function runAutoAiGradeImport() {
+  const btn = document.getElementById('smartAnalyzeBtn');
+  const studentIdentifier = (document.getElementById('smartStudentIdInput')?.value || '').trim();
+  const extraText = (document.getElementById('smartExtraTextInput')?.value || '').trim();
+  const combinedText = [smartImportState.parsedCsvText, extraText].filter(Boolean).join('\n\n');
+  const hasFileBinary = Boolean(smartImportState.fileBase64 && smartImportState.fileMime);
+
+  if (!combinedText && !hasFileBinary) {
+    showToast('⚠️ ارفع صورة / PDF / Excel أو الصق نص الدرجات أولاً');
+    return;
+  }
+
+  const origLabel = btn.innerHTML;
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.innerHTML = 'جاري استخراج ومطابقة الدرجات بالذكاء الاصطناعي...';
+
+  try {
+    const activeSubjects = state.subjects.map(s => s.name);
+    const res = await fetch('/api/parse-grades', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'smart_import',
+        activeSubjects,
+        studentIdentifier,
+        text: combinedText,
+        fileData: hasFileBinary
+          ? { mimeType: smartImportState.fileMime, base64: smartImportState.fileBase64 }
+          : null
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'تعذر تحليل الدرجات حالياً');
+    }
+
+    const grades = Array.isArray(data.grades) ? data.grades : [];
+    if (grades.length === 0) {
+      showToast('⚠️ لم يتم العثور على درجات مطابقة — تأكد من وضوح الملف أو الاسم');
+      return;
+    }
+    showSmartImportPreview(grades);
+  } catch (err) {
+    showToast('❌ ' + (err.message || 'حدث خطأ أثناء التحليل'));
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    btn.innerHTML = origLabel;
+  }
+}
+
+function copySmartPromptForChat() {
+  const activeNames = state.subjects.map(s => s.name);
+  const stuId = (document.getElementById('smartStudentIdInput')?.value || '').trim();
+  const prompt = [
+    'استخرج درجاتي من الملف/الصورة المرفقة وأرجع النتيجة بصيغة JSON فقط بدون أي نص إضافي أو markdown:',
+    '',
+    'المواد الحالية في تطبيقي (طابق كل مادة مستخرجة بأقرب اسم عربي من هذه القائمة، حتى لو مكتوبة بالإنجليزي أو مختصرة):',
+    JSON.stringify(activeNames, null, 2),
+    stuId ? `\nلو الكشف جماعي للدفعة، استخرج درجات الطالب صاحب الاسم/الكود فقط: "${stuId}". أما لو كشف فردي فاستخرج كل المواد.` : '',
+    '',
+    'التزم بالـ Schema التالية بالضبط وضع null لأي درجة غير موجودة أو لم تُعلن بدون تخمين:',
+    '{',
+    '  "grades": [',
+    '    {',
+    '      "subject_match": "string",',
+    '      "mid1": number | null,',
+    '      "mid2": number | null,',
+    '      "coursework": number | null,',
+    '      "final": number | null',
+    '    }',
+    '  ]',
+    '}'
+  ].filter(line => line !== '').join('\n');
+
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(prompt).then(() => showToast('تم النسخ! الصقه في أي شات AI 📋')).catch(() => fallbackCopy(prompt));
+  } else {
+    fallbackCopy(prompt);
+  }
+}
+
+function parseManualJsonGrades() {
+  const raw = (document.getElementById('smartJsonPasteInput')?.value || '').trim();
+  if (!raw) {
+    showToast('⚠️ الصق رد الـ JSON أولاً');
+    return;
+  }
+  try {
+    const cleaned = raw
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/```$/i, '')
+      .trim();
+    const parsed = JSON.parse(cleaned);
+    const grades = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.grades) ? parsed.grades : []);
+    if (grades.length === 0) {
+      showToast('⚠️ لم يتم العثور على مصفوفة grades صالحة في الـ JSON');
+      return;
+    }
+    showSmartImportPreview(grades);
+  } catch (err) {
+    showToast('❌ صيغة JSON غير صالحة — تأكد من نسخ الرد كاملاً');
+  }
+}
+
+function findBestSubjectMatchId(matchStr) {
+  const q = String(matchStr || '').trim().toLowerCase();
+  if (!q) return state.subjects[0]?.id || '';
+  const exact = state.subjects.find(s => (s.name || '').trim().toLowerCase() === q);
+  if (exact) return exact.id;
+  const partial = state.subjects.find(s => {
+    const sn = (s.name || '').trim().toLowerCase();
+    return sn.includes(q) || q.includes(sn);
+  });
+  return partial ? partial.id : (state.subjects[0]?.id || '');
+}
+
+function showSmartImportPreview(grades) {
+  smartImportState.previewRows = grades.map((g, idx) => ({
+    idx,
+    checked: true,
+    subjectId: findBestSubjectMatchId(g.subject_match),
+    extractedLabel: String(g.subject_match || ''),
+    mid1: g.mid1 !== null && g.mid1 !== undefined && g.mid1 !== '' ? Number(g.mid1) : null,
+    mid2: g.mid2 !== null && g.mid2 !== undefined && g.mid2 !== '' ? Number(g.mid2) : null,
+    coursework: g.coursework !== null && g.coursework !== undefined && g.coursework !== '' ? Number(g.coursework) : null,
+    final: g.final !== null && g.final !== undefined && g.final !== '' ? Number(g.final) : null
+  }));
+
+  renderSmartPreviewRows();
+  document.getElementById('smartImportStep1').style.display = 'none';
+  document.getElementById('smartImportStep2').style.display = 'block';
+}
+
+function renderSmartPreviewRows() {
+  const container = document.getElementById('smartPreviewRows');
+  const badge = document.getElementById('smartPreviewCountBadge');
+  const rows = smartImportState.previewRows || [];
+  if (badge) badge.textContent = `${rows.length} مواد`;
+
+  container.innerHTML = rows.map((row, i) => `
+    <div class="smart-preview-row">
+      <div class="smart-preview-top">
+        <input type="checkbox" ${row.checked ? 'checked' : ''} onchange="updateSmartPreviewRow(${i}, 'checked', this.checked)">
+        <select onchange="updateSmartPreviewRow(${i}, 'subjectId', this.value)">
+          ${state.subjects.map(s => `<option value="${s.id}" ${s.id === row.subjectId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
+        </select>
+        ${row.extractedLabel ? `<small style="color:var(--text-muted); font-size:0.68rem;">(${escapeHtml(row.extractedLabel)})</small>` : ''}
+      </div>
+      <div class="smart-preview-scores">
+        <div class="field">
+          <label>ميد 1</label>
+          <input type="number" inputmode="decimal" step="0.25" min="0" value="${row.mid1 ?? ''}" placeholder="—" oninput="updateSmartPreviewRow(${i}, 'mid1', this.value)">
+        </div>
+        <div class="field">
+          <label>ميد 2</label>
+          <input type="number" inputmode="decimal" step="0.25" min="0" value="${row.mid2 ?? ''}" placeholder="—" oninput="updateSmartPreviewRow(${i}, 'mid2', this.value)">
+        </div>
+        <div class="field">
+          <label>أعمال سنة</label>
+          <input type="number" inputmode="decimal" step="0.25" min="0" value="${row.coursework ?? ''}" placeholder="—" oninput="updateSmartPreviewRow(${i}, 'coursework', this.value)">
+        </div>
+        <div class="field">
+          <label>الفاينل</label>
+          <input type="number" inputmode="decimal" step="0.25" min="0" value="${row.final ?? ''}" placeholder="—" oninput="updateSmartPreviewRow(${i}, 'final', this.value)">
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateSmartPreviewRow(index, field, val) {
+  const row = smartImportState.previewRows[index];
+  if (!row) return;
+  if (field === 'checked') {
+    row.checked = !!val;
+  } else if (field === 'subjectId') {
+    row.subjectId = val;
+  } else {
+    row[field] = val === '' ? null : Math.max(0, Number(val));
+  }
+}
+
+function backToSmartImportStep1() {
+  document.getElementById('smartImportStep1').style.display = 'block';
+  document.getElementById('smartImportStep2').style.display = 'none';
+}
+
+function applySmartImportedGrades() {
+  const selected = (smartImportState.previewRows || []).filter(r => r.checked && r.subjectId);
+  if (selected.length === 0) {
+    showToast('⚠️ اختر مادة واحدة على الأقل لتطبيق الدرجات');
+    return;
+  }
+
+  let appliedCount = 0;
+
+  selected.forEach(row => {
+    const sub = state.subjects.find(s => s.id === row.subjectId);
+    if (!sub) return;
+    migrateSubjectBreakdown(sub);
+
+    const list = sub.breakdown.assessments || [];
+    const nonMidCards = list.filter(a => a.kind !== 'mid1' && a.kind !== 'mid2');
+    const nonMidMax = nonMidCards.reduce((sum, a) => sum + (Number(a.max) || 0), 0);
+
+    const onlyCombinedCoursework =
+      row.mid1 === null &&
+      row.mid2 === null &&
+      row.coursework !== null &&
+      row.coursework > nonMidMax;
+
+    if (onlyCombinedCoursework) {
+      sub.cwMode = 'simple';
+      sub.cwSimpleScore = Math.min(Number(sub.cwMax) || 60, Math.max(0, row.coursework));
+    } else {
+      sub.cwMode = 'detailed';
+
+      if (row.mid1 !== null) {
+        const m1 = list.find(a => a.kind === 'mid1');
+        if (m1) {
+          m1.tbd = false;
+          m1.score = Math.min(Number(m1.max) || 20, Math.max(0, row.mid1));
+        }
+      }
+
+      if (row.mid2 !== null) {
+        const m2 = list.find(a => a.kind === 'mid2');
+        if (m2) {
+          m2.tbd = false;
+          m2.score = Math.min(Number(m2.max) || 20, Math.max(0, row.mid2));
+        }
+      }
+
+      if (row.coursework !== null) {
+        let remaining = Math.max(0, row.coursework);
+        nonMidCards.forEach(card => {
+          const cap = Math.max(0, Number(card.max) || 0);
+          const alloc = Math.min(cap, remaining);
+          card.tbd = false;
+          card.score = Math.round(alloc * 100) / 100;
+          remaining = Math.round((remaining - alloc) * 100) / 100;
+        });
+        if (remaining > 0) {
+          let extraCard = list.find(a => a.id === 'asm_ai_extra_cw');
+          if (!extraCard) {
+            extraCard = {
+              id: 'asm_ai_extra_cw',
+              kind: 'custom',
+              name: 'أعمال سنة إضافية',
+              score: remaining,
+              max: remaining,
+              tbd: false,
+              isDefault: false
+            };
+            list.push(extraCard);
+          } else {
+            extraCard.max = Math.max(Number(extraCard.max) || 0, remaining);
+            extraCard.score = remaining;
+            extraCard.tbd = false;
+          }
+        }
+      }
+    }
+
+    if (row.final !== null) {
+      sub.simFinal = Math.min(Number(sub.finalMax) || 40, Math.max(0, row.final));
+    }
+
+    appliedCount++;
+  });
+
+  saveState();
+  renderAll();
+  if (document.getElementById('tab-gpa')?.classList.contains('active')) {
+    renderGpaTab();
+  }
+  closeModal('smartImportModal');
+  showToast(`✅ تم تطبيق الدرجات المستخرجة على ${appliedCount} مواد بنجاح!`);
 }
 
 function renderAll() {
