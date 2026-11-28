@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>اعرف موقفك | حاسبة الدرجات والـ GPA لطلاب الجامعات</title>
+<meta name="description" content="تطبيق شامل لطلاب الجامعات لحساب درجات أعمال السنة، الدرجة المطلوبة في الفاينل، متابعة الغياب، ومحاكي الـ GPA">
+<meta property="og:title" content="اعرف موقفك | حاسبة الدرجات والـ GPA لطلاب الجامعات">
+<meta property="og:description" content="تطبيق شامل لطلاب الجامعات لحساب درجات أعمال السنة، الدرجة المطلوبة في الفاينل، متابعة الغياب، ومحاكي الـ GPA">
 <meta name="theme-color" content="#1e3a8a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -32,7 +35,7 @@
   --purple: #7c3aed;
   --purple-soft: #f3e8ff;
   --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-  --radius: 16px;
+  --radius: 14px;
 }
 
 [data-theme="dark"] {
@@ -68,19 +71,19 @@ body {
   background: var(--bg);
   color: var(--text);
   transition: background 0.25s, color 0.25s;
-  padding-bottom: 80px;
+  padding-bottom: 64px;
 }
 
 /* Smart Alerts Banner */
 .smart-banner {
   background: linear-gradient(90deg, #b91c1c, #dc2626);
   color: #fff;
-  padding: 10px 16px;
+  padding: 8px 12px;
   display: none;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  font-size: 0.85rem;
+  gap: 8px;
+  font-size: 0.8rem;
   font-weight: 700;
   position: sticky;
   top: 0;
@@ -88,14 +91,14 @@ body {
   box-shadow: 0 2px 10px rgba(220, 38, 38, 0.3);
 }
 .smart-banner.active { display: flex; }
-.smart-banner-actions { display: flex; align-items: center; gap: 8px; }
+.smart-banner-actions { display: flex; align-items: center; gap: 6px; }
 .smart-banner-btn {
   background: rgba(255,255,255,0.2);
   color: #fff;
   border: none;
-  padding: 4px 10px;
-  border-radius: 8px;
-  font-size: 0.78rem;
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -103,70 +106,132 @@ body {
   background: rgba(255,255,255,0.2);
   color: #fff;
   border: none;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
   flex-shrink: 0;
 }
 
-/* Header */
+/* Compact Icon-Only Header */
 header {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 12px 16px;
-  position: sticky;
-  top: 0;
-  z-index: 900;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  padding: 7px 12px;
+  position: relative;
+  z-index: 60;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
 }
 .header-inner {
   max-width: 960px;
   margin: 0 auto;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
 }
 .brand-logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
   background: linear-gradient(135deg, #2563eb, #1e40af);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.25rem;
+  font-size: 0.95rem;
   font-weight: 900;
-  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  flex-shrink: 0;
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.brand-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 .brand h1 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 0.98rem;
   font-weight: 900;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 .brand p {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: 0.64rem;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .header-tools {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.hdr-icon-btn {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s, border-color 0.15s;
+}
+.hdr-icon-btn:hover { border-color: var(--primary); }
+.hdr-icon-btn:active { transform: scale(0.93); }
+.hdr-icon-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.hdr-icon-btn.purple { background: var(--purple); color: #fff; border-color: var(--purple); }
+.hdr-icon-btn.success { background: var(--success); color: #fff; border-color: var(--success); }
+.hdr-icon-btn[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-2px);
+  background: #0f172a;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 7px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s, transform 0.15s;
+  z-index: 999;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.hdr-icon-btn[data-tooltip]:hover::after,
+.hdr-icon-btn[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 .icon-btn {
   background: var(--surface-2);
@@ -187,37 +252,46 @@ header {
 .icon-btn.purple { background: var(--purple); color: #fff; border-color: var(--purple); }
 .icon-btn.success { background: var(--success); color: #fff; border-color: var(--success); }
 
-/* Container & Tabs */
+/* Container & Sticky Tabs */
 .container {
   max-width: 960px;
-  margin: 16px auto;
-  padding: 0 14px;
+  margin: 10px auto;
+  padding: 0 12px;
 }
 .main-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  background: var(--surface);
-  padding: 6px;
-  border-radius: 14px;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 5px;
+  border-radius: 12px;
   border: 1px solid var(--border);
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   box-shadow: var(--shadow);
+}
+[data-theme="dark"] .main-nav {
+  background: rgba(30, 41, 59, 0.88);
 }
 .nav-tab {
   border: none;
   background: transparent;
   color: var(--text-muted);
-  padding: 10px 8px;
-  border-radius: 10px;
-  font-size: 0.85rem;
+  padding: 8px 6px;
+  border-radius: 9px;
+  font-size: 0.82rem;
   font-weight: 800;
   cursor: pointer;
   transition: all 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
+  white-space: nowrap;
 }
 .nav-tab.active {
   background: var(--primary);
@@ -231,24 +305,24 @@ header {
 .subject-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   overflow-x: auto;
-  padding-bottom: 8px;
-  margin-bottom: 14px;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
 }
 .subject-chip {
   background: var(--surface);
   border: 1.5px solid var(--border);
   color: var(--text);
-  padding: 8px 14px;
-  border-radius: 12px;
-  font-size: 0.82rem;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   transition: all 0.15s;
 }
 .subject-chip.active {
@@ -260,22 +334,47 @@ header {
   background: var(--primary);
   color: #fff;
   border: none;
-  padding: 8px 14px;
-  border-radius: 12px;
-  font-size: 0.82rem;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.8rem;
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
 }
 
-/* Cards */
+/* Cards & Collapsible Student Accordion */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px;
-  margin-bottom: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
   box-shadow: var(--shadow);
+}
+.student-collapsed-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.student-greeting {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stu-toggle-btn {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
 }
 .card-header {
   display: flex;
@@ -339,6 +438,10 @@ input[type="text"], input[type="number"], input[type="date"], input[type="time"]
 }
 input:focus, select:focus, textarea:focus {
   border-color: var(--primary);
+}
+input.input-guard-warn {
+  border-color: var(--danger) !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
 }
 input:disabled {
   opacity: 0.45;
@@ -449,50 +552,264 @@ input:disabled {
   cursor: pointer;
 }
 
-/* Breakdown Item Box */
+/* Assessment Cards Grid & Quick-Fill */
+.assessment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (max-width: 560px) {
+  .assessment-grid { grid-template-columns: 1fr; gap: 8px; }
+}
 .sub-item-box {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 12px;
+  padding: 10px;
 }
 .sub-item-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  gap: 6px;
+  margin-bottom: 7px;
   font-size: 0.8rem;
   font-weight: 800;
+}
+.asm-title-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  padding: 3px 5px !important;
+  font-size: 0.82rem !important;
+  font-weight: 800 !important;
+  border-radius: 7px !important;
+}
+.asm-title-input:focus {
+  background: var(--surface) !important;
+  border-color: var(--primary) !important;
+}
+.asm-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.asm-del-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--danger);
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.asm-del-btn:hover {
+  background: var(--danger-soft);
 }
 .tbd-check {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--warning);
   cursor: pointer;
+  white-space: nowrap;
 }
 .pair-inputs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 6px;
+}
+.score-fill-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+.score-fill-wrap input {
+  flex: 1;
+  min-width: 0;
+}
+.quick-fill-btn {
+  background: var(--success-soft);
+  color: var(--success);
+  border: 1px solid rgba(22, 163, 74, 0.3);
+  border-radius: 9px;
+  padding: 0 9px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.1s;
+}
+.quick-fill-btn:active { transform: scale(0.93); }
+.quick-fill-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.max-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.max-input-wrap .mini-tag {
+  position: absolute;
+  right: 8px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.max-input-wrap input {
+  padding-right: 26px !important;
+}
+.add-assessment-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1.5px dashed var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.add-assessment-btn:hover {
+  background: rgba(37, 99, 235, 0.14);
 }
 
-/* Quiz Row */
-.quiz-row {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr auto auto;
-  gap: 6px;
-  align-items: center;
-  margin-bottom: 8px;
-  background: var(--surface-2);
-  padding: 8px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
+/* Mobile Scaling (max-width: 640px) */
+@media (max-width: 640px) {
+  :root { --radius: 12px; }
+  body { padding-bottom: 54px; }
+  header { padding: 6px 10px; }
+  .brand-logo { width: 28px; height: 28px; font-size: 0.88rem; border-radius: 8px; }
+  .brand h1 { font-size: 0.9rem; }
+  .brand p { font-size: 0.6rem; }
+  .hdr-icon-btn { width: 30px; height: 30px; font-size: 0.82rem; border-radius: 8px; }
+  .header-tools { gap: 4px; }
+  .container { margin: 8px auto; padding: 0 8px; }
+  .main-nav { padding: 4px; gap: 4px; border-radius: 11px; margin-bottom: 10px; }
+  .nav-tab { padding: 7px 4px; font-size: 0.74rem; border-radius: 8px; gap: 4px; }
+  .card { padding: 11px 10px; margin-bottom: 9px; border-radius: 12px; }
+  .card-header { margin-bottom: 9px; gap: 6px; }
+  .card-title { font-size: 0.86rem; }
+  .card-title::before { width: 3px; height: 15px; }
+  .grid-2, .grid-3, .grid-4 { gap: 8px; }
+  .field { gap: 3px; }
+  .field label { font-size: 0.7rem; }
+  input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+    padding: 7px 9px;
+    font-size: 0.8rem;
+    border-radius: 8px;
+  }
+  .subject-bar { gap: 6px; padding-bottom: 5px; margin-bottom: 8px; }
+  .subject-chip, .add-subject-btn { padding: 6px 10px; font-size: 0.75rem; border-radius: 9px; }
+  .icon-btn { padding: 6px 9px; font-size: 0.74rem; border-radius: 8px; }
+  .preset-row { gap: 5px; margin-bottom: 9px; }
+  .preset-btn { min-width: 92px; padding: 6px 8px; font-size: 0.72rem; border-radius: 8px; }
+  .hero-banner { padding: 12px; border-radius: 12px; margin-bottom: 10px; }
+  .hero-main-num { font-size: 1.65rem; }
+  .hero-badge { padding: 4px 10px; font-size: 0.72rem; }
+  .hero-stats { gap: 6px; margin-top: 10px; padding-top: 10px; }
+  .hero-stat-box { padding: 7px 5px; border-radius: 9px; }
+  .hero-stat-box span { font-size: 0.65rem; }
+  .hero-stat-box strong { font-size: 0.88rem; }
+  .sub-item-box { padding: 8px; border-radius: 10px; }
+  .asm-title-input { font-size: 0.78rem !important; }
+  .tbd-check { font-size: 0.68rem; }
+  .add-assessment-btn { padding: 8px 10px; font-size: 0.76rem; }
+  .grade-row { padding: 8px 9px; font-size: 0.78rem; }
+  .pill { padding: 3px 8px; font-size: 0.72rem; }
+  .sim-box { padding: 10px; border-radius: 11px; margin-bottom: 10px; }
+.student-greeting {
+  font-size: 0.76rem;
+  }
 }
-@media (max-width: 560px) {
-  .quiz-row { grid-template-columns: 1fr 1fr; }
+
+/* Smart Status Pill Badges */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.status-green { background: var(--success-soft); color: var(--success); border: 1px solid rgba(22, 163, 74, 0.25); }
+.status-amber { background: var(--warning-soft); color: var(--warning); border: 1px solid rgba(217, 119, 6, 0.28); }
+.status-red { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(220, 38, 38, 0.28); }
+.subject-chip .status-pill {
+  font-size: 0.64rem;
+  padding: 1px 6px;
+}
+
+/* QR Code & Planner Boxes */
+.qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: 8px;
+}
+.qr-box canvas {
+  max-width: 190px;
+  height: auto;
+  border-radius: 6px;
+}
+.planner-result-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+.planner-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.ai-btn {
+  background: linear-gradient(135deg, var(--purple), var(--primary));
+  color: #fff !important;
+  border-color: transparent !important;
+}
+.hero-standing-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #ffffff;
+  backdrop-filter: blur(4px);
+}
+@media (max-width: 640px) {
+  .hero-standing-pill {
+    font-size: 0.68rem;
+    padding: 3px 8px;
+  }
 }
 
 /* Custom Events / Schedules List */
@@ -932,78 +1249,91 @@ input[type="range"] {
   <div class="header-inner">
     <div class="brand">
       <div class="brand-logo">🎓</div>
-      <div>
-        <h1>اعرف موقفك</h1>
+      <div class="brand-text">
+        <div class="brand-title-row">
+          <h1>اعرف موقفك</h1>
+        </div>
         <p>حاسبة الدرجات والـ GPA لطلاب الجامعات</p>
       </div>
     </div>
     <div class="header-tools">
-      <button type="button" class="icon-btn primary" onclick="startTour()">؟ جولة</button>
-      <button type="button" class="icon-btn" onclick="openGradingScaleModal()">⚙️ اللائحة</button>
-      <button type="button" class="icon-btn purple" onclick="openShareCardModal()">🖼️ كارت</button>
-      <button type="button" class="icon-btn success" onclick="openPrintOptionsModal()" title="تصدير كشف رسمي PDF">🖨️ كشف PDF</button>
-      <button type="button" class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="تبديل الوضع الليلي/النهاري">🌙</button>
+      <button type="button" class="hdr-icon-btn primary" onclick="startTour()" title="جولة سريعة" data-tooltip="جولة سريعة" aria-label="جولة سريعة">؟</button>
+      <button type="button" class="hdr-icon-btn" onclick="openGradingScaleModal()" title="اللائحة" data-tooltip="اللائحة" aria-label="اللائحة">⚙️</button>
+      <button type="button" class="hdr-icon-btn purple" onclick="openShareCardModal()" title="كارت المشاركة" data-tooltip="كارت المشاركة" aria-label="كارت المشاركة">🖼️</button>
+      <button type="button" class="hdr-icon-btn success" onclick="openPrintOptionsModal()" title="كشف PDF" data-tooltip="كشف PDF" aria-label="كشف PDF">🖨️</button>
+      <button type="button" class="hdr-icon-btn" id="themeBtn" onclick="toggleTheme()" title="تغيير المظهر" data-tooltip="تغيير المظهر" aria-label="تغيير المظهر">🌙</button>
     </div>
   </div>
 </header>
 
 <div class="container">
-  <!-- Student Profile Card -->
-  <div class="card" id="studentProfileCard" style="padding:12px 16px; margin-bottom:14px;">
-    <div class="card-header" style="margin-bottom:10px;">
-      <h2 class="card-title">🪪 بيانات الطالب (تُحفظ تلقائياً وتظهر في كشف الطباعة وكارت المشاركة)</h2>
+  <!-- Collapsible Student Profile Card -->
+  <div class="card" id="studentProfileCard" style="margin-bottom:10px;">
+    <div id="studentCollapsedBar" class="student-collapsed-bar" style="display:none;">
+      <span class="student-greeting" id="studentGreetingText">أهلاً يا طالبنا العزيز</span>
+      <button type="button" class="stu-toggle-btn" onclick="toggleStudentCard(false)">تعديل ✏️</button>
     </div>
-    <div class="grid-4">
-      <div class="field">
-        <label>اسم الطالب</label>
-        <input type="text" id="stuName" placeholder="اكتب اسمك..." oninput="updateStudentInfo('name', this.value)">
+    <div id="studentExpandedBody">
+      <div class="card-header" style="margin-bottom:10px;">
+        <h2 class="card-title">🪪 بيانات الطالب (تُحفظ تلقائياً)</h2>
+        <button type="button" class="stu-toggle-btn" onclick="toggleStudentCard(true)">طي ▴</button>
       </div>
-      <div class="field">
-        <label>رقم الجلوس</label>
-        <input type="text" id="stuSeat" placeholder="مثال: 1024" oninput="updateStudentInfo('seat', this.value)">
+      <div class="grid-4">
+        <div class="field">
+          <label>اسم الطالب</label>
+          <input type="text" id="stuName" placeholder="اكتب اسمك..." oninput="updateStudentInfo('name', this.value)">
+        </div>
+        <div class="field">
+          <label>رقم الجلوس</label>
+          <input type="text" id="stuSeat" placeholder="مثال: 1024" oninput="updateStudentInfo('seat', this.value)">
+        </div>
+        <div class="field">
+          <label>التخصص (أقسام الهندسة)</label>
+          <select id="stuDept" onchange="updateStudentInfo('dept', this.value)">
+            <option value="">-- اختر التخصص --</option>
+            <option value="إعدادي هندسة (عام)">إعدادي هندسة (عام)</option>
+            <option value="الهندسة الكهربائية والتحكم">الهندسة الكهربائية والتحكم</option>
+            <option value="هندسة الاتصالات">هندسة الاتصالات</option>
+            <option value="هندسة الالكترونيات">هندسة الالكترونيات</option>
+            <option value="هندسة القوى والآلات الكهربية">هندسة القوى والآلات الكهربية</option>
+            <option value="هندسة الحاسبات والنظم">هندسة الحاسبات والنظم</option>
+            <option value="هندسة القوى الميكانيكية">هندسة القوى الميكانيكية</option>
+            <option value="هندسة الإنتاج والتصميم الميكانيكي">هندسة الإنتاج والتصميم الميكانيكي</option>
+            <option value="هندسة الميكاترونيات">هندسة الميكاترونيات</option>
+            <option value="الهندسة المدنية (إنشاءات / أشغال عامة)">الهندسة المدنية (إنشاءات / أشغال عامة)</option>
+            <option value="الهندسة المعمارية">الهندسة المعمارية</option>
+            <option value="هندسة المساحة والجيوماتكس">هندسة المساحة والجيوماتكس</option>
+            <option value="الهندسة الصناعية والإدارية">الهندسة الصناعية والإدارية</option>
+            <option value="الهندسة الطبية والحيوية">الهندسة الطبية والحيوية</option>
+            <option value="الهندسة الكيميائية">الهندسة الكيميائية</option>
+            <option value="هندسة البترول والتعدين والفلزات">هندسة البترول والتعدين والفلزات</option>
+            <option value="هندسة الطيران والفضاء">هندسة الطيران والفضاء</option>
+            <option value="الهندسة البحرية وعمارة السفن">الهندسة البحرية وعمارة السفن</option>
+            <option value="الهندسة الزراعية">الهندسة الزراعية</option>
+            <option value="هندسة الغزل والنسيج">هندسة الغزل والنسيج</option>
+            <option value="الهندسة النووية والإشعاعية">الهندسة النووية والإشعاعية</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>الفرقة الدراسية</label>
+          <select id="stuYear" onchange="updateStudentInfo('year', this.value)">
+            <option value="">-- اختر الفرقة --</option>
+            <option value="الفرقة الإعدادية">الفرقة الإعدادية</option>
+            <option value="الفرقة الأولى">الفرقة الأولى</option>
+            <option value="الفرقة الثانية">الفرقة الثانية</option>
+            <option value="الفرقة الثالثة">الفرقة الثالثة</option>
+            <option value="الفرقة الرابعة">الفرقة الرابعة</option>
+          </select>
+        </div>
       </div>
-      <div class="field">
-        <label>التخصص (أقسام الهندسة)</label>
-        <select id="stuDept" onchange="updateStudentInfo('dept', this.value)">
-          <option value="">-- اختر التخصص --</option>
-          <option value="إعدادي هندسة (عام)">إعدادي هندسة (عام)</option>
-          <option value="الهندسة الكهربائية والتحكم">الهندسة الكهربائية والتحكم</option>
-          <option value="هندسة الاتصالات">هندسة الاتصالات</option>
-          <option value="هندسة الالكترونيات">هندسة الالكترونيات</option>
-          <option value="هندسة القوى والآلات الكهربية">هندسة القوى والآلات الكهربية</option>
-          <option value="هندسة الحاسبات والنظم">هندسة الحاسبات والنظم</option>
-          <option value="هندسة القوى الميكانيكية">هندسة القوى الميكانيكية</option>
-          <option value="هندسة الإنتاج والتصميم الميكانيكي">هندسة الإنتاج والتصميم الميكانيكي</option>
-          <option value="هندسة الميكاترونيات">هندسة الميكاترونيات</option>
-          <option value="الهندسة المدنية (إنشاءات / أشغال عامة)">الهندسة المدنية (إنشاءات / أشغال عامة)</option>
-          <option value="الهندسة المعمارية">الهندسة المعمارية</option>
-          <option value="هندسة المساحة والجيوماتكس">هندسة المساحة والجيوماتكس</option>
-          <option value="الهندسة الصناعية والإدارية">الهندسة الصناعية والإدارية</option>
-          <option value="الهندسة الطبية والحيوية">الهندسة الطبية والحيوية</option>
-          <option value="الهندسة الكيميائية">الهندسة الكيميائية</option>
-          <option value="هندسة البترول والتعدين والفلزات">هندسة البترول والتعدين والفلزات</option>
-          <option value="هندسة الطيران والفضاء">هندسة الطيران والفضاء</option>
-          <option value="الهندسة البحرية وعمارة السفن">الهندسة البحرية وعمارة السفن</option>
-          <option value="الهندسة الزراعية">الهندسة الزراعية</option>
-          <option value="هندسة الغزل والنسيج">هندسة الغزل والنسيج</option>
-          <option value="الهندسة النووية والإشعاعية">الهندسة النووية والإشعاعية</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>الفرقة الدراسية</label>
-        <select id="stuYear" onchange="updateStudentInfo('year', this.value)">
-          <option value="">-- اختر الفرقة --</option>
-          <option value="الفرقة الإعدادية">الفرقة الإعدادية</option>
-          <option value="الفرقة الأولى">الفرقة الأولى</option>
-          <option value="الفرقة الثانية">الفرقة الثانية</option>
-          <option value="الفرقة الثالثة">الفرقة الثالثة</option>
-          <option value="الفرقة الرابعة">الفرقة الرابعة</option>
-        </select>
+      <div id="curriculumPresetRow" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <span id="curriculumPresetLabel" style="font-size:0.75rem; font-weight:700; color:var(--text-muted);"></span>
+        <button type="button" class="icon-btn primary" onclick="openCurriculumConfirmModal()">⚡ تحميل مواد الترم تلقائياً</button>
       </div>
     </div>
   </div>
 
-  <!-- Main Navigation -->
+  <!-- Main Sticky Navigation -->
   <nav class="main-nav" id="tour-nav">
     <button type="button" class="nav-tab active" data-tab="subject" onclick="switchMainTab('subject')">📊 حساب المادة</button>
     <button type="button" class="nav-tab" data-tab="radar" onclick="switchMainTab('radar')">🎯 رادار الامتحانات</button>
@@ -1012,60 +1342,72 @@ input[type="range"] {
 
   <!-- TAB 1: SUBJECT CALCULATOR -->
   <section id="tab-subject" class="tab-section active">
-    <!-- Subject Chips -->
+    <!-- Subject Chips with Smart Status Badges -->
     <div class="subject-bar" id="subjectBar"></div>
 
-    <!-- Subject Info, Quick Notes/Links & Custom Schedules -->
+    <!-- Collapsible Subject Info Card with Smart Status Badge -->
     <div class="card" id="tour-subject-info">
-      <div class="grid-3">
-        <div class="field">
-          <label>اسم المادة</label>
-          <input type="text" id="subName" oninput="updateSubjectField('name', this.value)" placeholder="مثال: دوائر كهربية">
+      <div class="card-header" style="margin-bottom:8px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0;">
+          <h2 class="card-title" id="activeSubjectHeaderTitle">بيانات المادة</h2>
+          <span class="status-pill status-amber" id="activeSubjectStatusPill">🟡 ...</span>
         </div>
-        <div class="field">
-          <label>الساعات المعتمدة</label>
-          <select id="subCredits" onchange="updateSubjectField('credits', Number(this.value))">
-            <option value="1">1 ساعة</option>
-            <option value="2">2 ساعة</option>
-            <option value="3">3 ساعات</option>
-            <option value="4">4 ساعات</option>
-            <option value="5">5 ساعات</option>
-            <option value="6">6 ساعات</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>مشاركة وإدارة المادة</label>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="icon-btn" style="flex:1; justify-content:center;" onclick="openBatchModal()" title="مشاركة أو استيراد مادة/ترم">📤 مشاركة/استيراد</button>
-            <button type="button" class="icon-btn" style="color:var(--danger);" onclick="deleteCurrentSubject()" title="حذف المادة">🗑️</button>
-          </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" class="stu-toggle-btn" id="subjectInfoToggleBtn" onclick="toggleSubjectInfoCard()">طي ▴</button>
         </div>
       </div>
 
-      <!-- Quick Study Notes & Drive/Telegram Link -->
-      <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
-        <div class="grid-2">
+      <div id="subjectInfoBody">
+        <div class="grid-3">
           <div class="field">
-            <label>📝 ملاحظات سريعة (اسم الدكتور / المعيد / ميعاد السكشن)</label>
-            <input type="text" id="subNotes" oninput="updateSubjectField('notes', this.value)" placeholder="مثال: د. أحمد - سكشن الأحد 10 ص مدرج 2">
+            <label>اسم المادة</label>
+            <input type="text" id="subName" oninput="updateSubjectField('name', this.value)" placeholder="مثال: دوائر كهربية">
           </div>
           <div class="field">
-            <label>🔗 رابط الماتريال / درايف المحاضرات</label>
+            <label>الساعات المعتمدة</label>
+            <select id="subCredits" onchange="updateSubjectField('credits', Number(this.value))">
+              <option value="1">1 ساعة</option>
+              <option value="2">2 ساعة</option>
+              <option value="3">3 ساعات</option>
+              <option value="4">4 ساعات</option>
+              <option value="5">5 ساعات</option>
+              <option value="6">6 ساعات</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>مشاركة وإدارة المادة</label>
             <div style="display:flex; gap:6px;">
-              <input type="text" id="subDriveLink" oninput="updateSubjectField('driveLink', this.value)" placeholder="https://drive.google.com/...">
-              <button type="button" class="icon-btn primary" onclick="openSubjectDriveLink()" title="فتح الرابط">فتح ↗</button>
+              <button type="button" class="icon-btn" style="flex:1; justify-content:center;" onclick="openMagicShareModal()" title="مشاركة أو حفظ موادي">🔗 مشاركة / حفظ</button>
+              <button type="button" class="icon-btn" style="color:var(--danger);" onclick="deleteCurrentSubject()" title="حذف المادة">🗑️</button>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Custom Schedules / Events Manager -->
-      <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-          <span style="font-size:0.84rem; font-weight:800;">📅 مواعيد وتنبيهات المادة (كويز، ميد، فاينل...)</span>
-          <button type="button" class="icon-btn primary" onclick="openEventModal()">+ إضافة ميعاد / تنبيه</button>
+        <!-- Quick Study Notes & Drive/Telegram Link -->
+        <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+          <div class="grid-2">
+            <div class="field">
+              <label>📝 ملاحظات سريعة (اسم الدكتور / المعيد / ميعاد السكشن)</label>
+              <input type="text" id="subNotes" oninput="updateSubjectField('notes', this.value)" placeholder="مثال: د. أحمد - سكشن الأحد 10 ص مدرج 2">
+            </div>
+            <div class="field">
+              <label>🔗 رابط الماتريال / درايف المحاضرات</label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="subDriveLink" oninput="updateSubjectField('driveLink', this.value)" placeholder="https://drive.google.com/...">
+                <button type="button" class="icon-btn primary" onclick="openSubjectDriveLink()" title="فتح الرابط">فتح ↗</button>
+              </div>
+            </div>
+          </div>
         </div>
-        <div id="subjectEventsList"></div>
+
+        <!-- Custom Schedules / Events Manager -->
+        <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <span style="font-size:0.84rem; font-weight:800;">📅 مواعيد وتنبيهات المادة (كويز، ميد، فاينل...)</span>
+            <button type="button" class="icon-btn primary" onclick="openEventModal()">+ إضافة ميعاد / تنبيه</button>
+          </div>
+          <div id="subjectEventsList"></div>
+        </div>
       </div>
     </div>
 
@@ -1076,6 +1418,7 @@ input[type="range"] {
           <div style="font-size:0.82rem; opacity:0.9; font-weight:700;" id="heroSubtitle">المطلوب في الفاينل لتعدي الصافي:</div>
           <div class="hero-main-num" id="heroMainVal">22 / 60</div>
           <div style="font-size:0.82rem; opacity:0.92; font-weight:700;" id="heroDesc">موقفك مطمئن — محتاج 36.7% من الفاينل</div>
+          <div id="heroStandingBadge" class="hero-standing-pill">📊 أدخل أول درجة لحساب مستواك الحالي</div>
         </div>
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
           <span class="hero-badge" id="heroFunBadge">😎 في الأمان</span>
@@ -1102,9 +1445,13 @@ input[type="range"] {
     <div class="card" id="tour-dist">
       <div class="card-header">
         <h2 class="card-title">نظام توزيع الدرجات والرأفة</h2>
-        <span class="pill pill-success" id="totalMaxBadge">المجموع: 100</span>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="icon-btn" style="padding:4px 8px; font-size:0.72rem;" onclick="openResetDistConfirmModal()" title="إعادة ضبط المادة للتقسيمة الافتراضية 60 أعمال / 40 فاينل">🔄 إعادة ضبط التقسيمة الافتراضية</button>
+          <span class="pill pill-success" id="totalMaxBadge">المجموع: 100</span>
+        </div>
       </div>
       <div class="preset-row">
+        <button type="button" class="preset-btn" id="pre-60-40" onclick="applyDistPreset(60,40)">60 أعمال / 40 فاينل</button>
         <button type="button" class="preset-btn" id="pre-40-60" onclick="applyDistPreset(40,60)">40 أعمال / 60 فاينل</button>
         <button type="button" class="preset-btn" id="pre-30-70" onclick="applyDistPreset(30,70)">30 أعمال / 70 فاينل</button>
         <button type="button" class="preset-btn" id="pre-50-50" onclick="applyDistPreset(50,50)">50 أعمال / 50 فاينل</button>
@@ -1113,11 +1460,11 @@ input[type="range"] {
       <div class="grid-4">
         <div class="field">
           <label>درجة أعمال السنة</label>
-          <input type="number" id="cwMax" min="0" step="0.5" oninput="updateDistField('cwMax', this.value)">
+          <input type="number" inputmode="decimal" id="cwMax" min="0" step="0.5" oninput="updateDistField('cwMax', this.value)">
         </div>
         <div class="field">
           <label>درجة الفاينل</label>
-          <input type="number" id="finalMax" min="1" step="0.5" oninput="updateDistField('finalMax', this.value)">
+          <input type="number" inputmode="decimal" id="finalMax" min="1" step="0.5" oninput="updateDistField('finalMax', this.value)">
         </div>
         <div class="field">
           <label>نسبة النجاح بالمادة</label>
@@ -1157,7 +1504,8 @@ input[type="range"] {
     <div class="card" id="tour-cw">
       <div class="card-header">
         <h2 class="card-title">حساب درجات أعمال السنة</h2>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="preset-btn ai-btn" id="bulkEntryBtn" onclick="openBulkEntryModal()">✨ إدخال مجمع (AI)</button>
           <button type="button" class="preset-btn" id="modeSimpleBtn" onclick="setCwMode('simple')">إدخال سريع</button>
           <button type="button" class="preset-btn" id="modeDetailedBtn" onclick="setCwMode('detailed')">تقسيمة تفصيلية</button>
         </div>
@@ -1167,86 +1515,29 @@ input[type="range"] {
       <div id="cwSimpleArea" style="display:none;">
         <div class="field">
           <label>مجموع درجاتك في أعمال السنة حتى الآن</label>
-          <input type="number" id="cwSimpleScore" step="0.25" min="0" oninput="updateSimpleCw(this.value)">
+          <input type="number" inputmode="decimal" id="cwSimpleScore" step="0.25" min="0" oninput="updateSimpleCw(this.value, this)">
         </div>
       </div>
 
       <!-- Detailed CW Mode -->
       <div id="cwDetailedArea">
-        <div class="grid-2">
-          <!-- Midterm 1 -->
-          <div class="sub-item-box">
-            <div class="sub-item-header">
-              <span>الميدتيرم الأول</span>
-              <label class="tbd-check">
-                <input type="checkbox" id="mid1Tbd" onchange="updateBreakdown('mid1', 'tbd', this.checked)"> لسه مامتحناش
-              </label>
-            </div>
-            <div class="pair-inputs">
-              <input type="number" id="mid1Score" placeholder="درجتك" step="0.25" min="0" oninput="updateBreakdown('mid1', 'score', this.value)">
-              <input type="number" id="mid1Max" placeholder="العظمى" step="0.5" min="0" oninput="updateBreakdown('mid1', 'max', this.value)">
-            </div>
-          </div>
-
-          <!-- Midterm 2 -->
-          <div class="sub-item-box">
-            <div class="sub-item-header">
-              <span>الميدتيرم الثاني</span>
-              <label class="tbd-check">
-                <input type="checkbox" id="mid2Tbd" onchange="updateBreakdown('mid2', 'tbd', this.checked)"> غير محدد / لسه
-              </label>
-            </div>
-            <div class="pair-inputs">
-              <input type="number" id="mid2Score" placeholder="درجتك" step="0.25" min="0" oninput="updateBreakdown('mid2', 'score', this.value)">
-              <input type="number" id="mid2Max" placeholder="العظمى" step="0.5" min="0" oninput="updateBreakdown('mid2', 'max', this.value)">
-            </div>
-          </div>
-
-          <!-- Sheets / Practical -->
-          <div class="sub-item-box">
-            <div class="sub-item-header">
-              <span>الشيتات / العملي</span>
-              <label class="tbd-check">
-                <input type="checkbox" id="sheetsTbd" onchange="updateBreakdown('sheets', 'tbd', this.checked)"> غير محدد
-              </label>
-            </div>
-            <div class="pair-inputs">
-              <input type="number" id="sheetsScore" placeholder="درجتك" step="0.25" min="0" oninput="updateBreakdown('sheets', 'score', this.value)">
-              <input type="number" id="sheetsMax" placeholder="العظمى" step="0.5" min="0" oninput="updateBreakdown('sheets', 'max', this.value)">
-            </div>
-          </div>
-
-          <!-- Bonus -->
-          <div class="sub-item-box">
-            <div class="sub-item-header">
-              <span>درجات بونص / حضور</span>
-            </div>
-            <input type="number" id="bonusScore" placeholder="0" step="0.25" min="0" oninput="updateBonus(this.value)">
-          </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+          <span style="font-size:0.76rem; color:var(--text-muted); font-weight:700;">عدّل أي عنوان أو درجة عظمى بحرية، أو اضغط ✓ لتعبئة الدرجة النهائية فوراً</span>
+          <select id="bestQuizzesCount" style="width:auto; padding:5px 8px; font-size:0.74rem;" onchange="updateBestQuizzes(this.value)">
+            <option value="0" selected>جمع كل الكويزات (تلقائي)</option>
+            <option value="1">أحسن 1 كويز</option>
+            <option value="2">أحسن 2 كويز</option>
+            <option value="3">أحسن 3 كويزات</option>
+            <option value="4">أحسن 4 كويزات</option>
+          </select>
         </div>
-
-        <!-- Quizzes Section (Default: Sum all quizzes automatically) -->
-        <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <span style="font-size:0.82rem; font-weight:800;">الكويزات (يتم جمع درجات الكويزات تلقائياً):</span>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <select id="bestQuizzesCount" style="width:auto; padding:6px 10px; font-size:0.78rem;" onchange="updateBestQuizzes(this.value)">
-                <option value="0" selected>جمع كل الكويزات (تلقائي)</option>
-                <option value="1">أحسن 1 كويز</option>
-                <option value="2">أحسن 2 كويز</option>
-                <option value="3">أحسن 3 كويزات</option>
-                <option value="4">أحسن 4 كويزات</option>
-              </select>
-              <button type="button" class="icon-btn primary" onclick="addQuiz()">+ كويز</button>
-            </div>
-          </div>
-          <div id="quizzesContainer"></div>
-        </div>
+        <div id="assessmentsContainer" class="assessment-grid"></div>
+        <button type="button" class="add-assessment-btn" onclick="addCustomAssessment()">+ إضافة بند / كارت تقييم جديد</button>
       </div>
 
-      <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; font-size:0.84rem; font-weight:800; color:var(--primary);">
-        <span id="cwSummaryText">المضمون من الممتحن: 0 / 40</span>
-        <span id="tbdRemainingText" style="color:var(--warning); font-size:0.78rem;"></span>
+      <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; font-size:0.82rem; font-weight:800; color:var(--primary); flex-wrap:wrap; gap:6px;">
+        <span id="cwSummaryText">المضمون من الممتحن: 0 / 60</span>
+        <span id="tbdRemainingText" style="color:var(--warning); font-size:0.75rem;"></span>
       </div>
 
       <!-- Grade History / Milestones -->
@@ -1278,7 +1569,7 @@ input[type="range"] {
         <div class="sim-controls-row">
           <div class="sim-direct-input">
             <span style="font-size:0.76rem; font-weight:800; color:var(--text-muted);">درجة الفاينل:</span>
-            <input type="number" id="simFinalInput" min="0" step="0.5" oninput="updateSimDirectInput(this.value)">
+            <input type="number" inputmode="decimal" id="simFinalInput" min="0" step="0.5" oninput="updateSimDirectInput(this.value, this)">
             <span style="font-size:0.85rem; font-weight:900;" id="simFinalMaxLabel">/ 60</span>
           </div>
           <span style="font-size:0.85rem; font-weight:900;" id="simTotalDisplay">مجموعك النهائي المتوقع: 70 / 100 (70%)</span>
@@ -1307,7 +1598,7 @@ input[type="range"] {
             </div>
             <div class="field" id="customTargetValContainer">
               <label id="customTargetValLabel">النسبة المئوية المطلوبة (%)</label>
-              <input type="number" id="customTargetVal" step="0.5" min="0" max="100" value="88" oninput="saveCustomTargetVal(this.value)">
+              <input type="number" inputmode="decimal" id="customTargetVal" step="0.5" min="0" max="100" value="88" oninput="saveCustomTargetVal(this.value, this)">
             </div>
           </div>
           <div id="customTargetResult" class="grade-row" style="background:var(--surface); border-radius:10px; border:1px solid var(--border);"></div>
@@ -1324,11 +1615,11 @@ input[type="range"] {
       <div class="grid-3">
         <div class="field">
           <label>إجمالي محاضرات/سكاشن الترم</label>
-          <input type="number" id="totalLectures" min="1" oninput="updateAbsenceField('totalLectures', this.value)">
+          <input type="number" inputmode="decimal" id="totalLectures" min="1" oninput="updateAbsenceField('totalLectures', this.value)">
         </div>
         <div class="field">
           <label>نسبة الحرمان باللائحة (%)</label>
-          <input type="number" id="deprivationPercent" min="1" max="100" oninput="updateAbsenceField('deprivationPercent', this.value)">
+          <input type="number" inputmode="decimal" id="deprivationPercent" min="1" max="100" oninput="updateAbsenceField('deprivationPercent', this.value)">
         </div>
         <div class="field">
           <label>مرات غيابك المسجلة</label>
@@ -1357,25 +1648,28 @@ input[type="range"] {
     </div>
   </section>
 
-  <!-- TAB 3: GPA, RESCUE & ARCHIVE -->
+  <!-- TAB 3: GPA, TARGET PLANNER, RESCUE & ARCHIVE -->
   <section id="tab-gpa" class="tab-section">
     <div class="card">
       <div class="card-header">
         <h2 class="card-title">🎓 حاسبة المعدل التراكمي (GPA Predictor)</h2>
-        <select id="uniSystemSelect" style="width:auto; font-size:0.78rem;" onchange="changeUniSystem(this.value)">
-          <option value="gpa4">نظام الساعات المعتمدة (من 4.0)</option>
-          <option value="percent">نظام النسب المئوية العام (%)</option>
-        </select>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="icon-btn primary" onclick="openMagicShareModal()">🔗 مشاركة / حفظ موادي</button>
+          <select id="uniSystemSelect" style="width:auto; font-size:0.78rem;" onchange="changeUniSystem(this.value)">
+            <option value="gpa4">نظام الساعات المعتمدة (من 4.0)</option>
+            <option value="percent">نظام النسب المئوية العام (%)</option>
+          </select>
+        </div>
       </div>
 
       <div class="grid-2" style="margin-bottom:14px;">
         <div class="field">
           <label>المعدل التراكمي السابق (CGPA)</label>
-          <input type="number" id="prevGpa" step="0.01" min="0" max="4" placeholder="مثال: 2.85" oninput="updateGpaSettings('prevGpa', this.value)">
+          <input type="number" inputmode="decimal" id="prevGpa" step="0.01" min="0" max="4" placeholder="مثال: 2.85" oninput="updateGpaSettings('prevGpa', this.value, this)">
         </div>
         <div class="field">
           <label>إجمالي الساعات المنجزة سابقاً</label>
-          <input type="number" id="prevCredits" step="1" min="0" placeholder="مثال: 36" oninput="updateGpaSettings('prevCredits', this.value)">
+          <input type="number" inputmode="decimal" id="prevCredits" step="1" min="0" placeholder="مثال: 36" oninput="updateGpaSettings('prevCredits', this.value, this)">
         </div>
       </div>
 
@@ -1399,6 +1693,29 @@ input[type="range"] {
       <div id="gpaSubjectsTable"></div>
     </div>
 
+    <!-- Target GPA Simulator ("محاكي الـ GPA المستهدف") -->
+    <div class="card" id="targetGpaPlannerCard">
+      <div class="card-header">
+        <h2 class="card-title">🎯 محاكي التارجت (محاكي الـ GPA المستهدف)</h2>
+        <span class="pill pill-success" id="plannerStatusPill">تخطيط ذكي</span>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>معدلك التراكمي الحالي</label>
+          <input type="number" inputmode="decimal" id="plannerCurGpa" step="0.01" min="0" max="4" placeholder="مثال: 2.75" oninput="syncPlannerInput('prevGpa', this.value, this)">
+        </div>
+        <div class="field">
+          <label>الساعات المنجزة سابقاً</label>
+          <input type="number" inputmode="decimal" id="plannerCurCredits" step="1" min="0" placeholder="مثال: 45" oninput="syncPlannerInput('prevCredits', this.value, this)">
+        </div>
+        <div class="field">
+          <label id="plannerTargetLabel">التارجت التراكمي المطلوب</label>
+          <input type="number" inputmode="decimal" id="plannerTargetGpa" step="0.05" min="0" max="4" value="3.20" oninput="renderTargetGpaPlanner(this)">
+        </div>
+      </div>
+      <div id="targetPlannerResult" class="planner-result-box"></div>
+    </div>
+
     <!-- Cross-Subject Rescue Balancer -->
     <div class="card">
       <div class="card-header">
@@ -1407,7 +1724,7 @@ input[type="range"] {
       <div class="grid-2">
         <div class="field">
           <label>المعدل الفصلي المستهدف</label>
-          <input type="number" id="targetSemGpa" step="0.05" min="0" max="4" value="3.00" oninput="renderGpaTab()">
+          <input type="number" inputmode="decimal" id="targetSemGpa" step="0.05" min="0" max="4" value="3.00" oninput="renderGpaTab(this)">
         </div>
         <div class="field">
           <label>المادة اللي ناوي تعوّض فيها</label>
@@ -1422,9 +1739,9 @@ input[type="range"] {
       <div class="card-header">
         <h2 class="card-title">🗄️ أرشيف الأترام السابقة</h2>
       </div>
-      <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <input type="text" id="archiveSemName" placeholder="اسم الترم (مثال: تانية ترم أول)">
-        <button type="button" class="icon-btn success" onclick="archiveCurrentSemester()">📦 أرشفة الترم وبدء ترم جديد</button>
+      <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+        <input type="text" id="archiveSemName" placeholder="اسم الترم (مثال: تانية ترم أول)" style="flex:1; min-width:160px;">
+        <button type="button" class="icon-btn success" onclick="openArchiveConfirmModal()">📦 ترحيل للأرشيف وبدء ترم جديد</button>
       </div>
       <div id="archiveList"></div>
     </div>
@@ -1479,38 +1796,128 @@ input[type="range"] {
   </div>
 </div>
 
-<!-- MODAL: Batch Share & Backup -->
-<div id="batchModal" class="modal-backdrop">
+<!-- MODAL: Magic Link, WhatsApp & QR Sharing -->
+<div id="magicShareModal" class="modal-backdrop">
   <div class="modal-card">
     <div class="modal-header">
-      <h3 style="margin:0; font-size:1rem; font-weight:900;">👥 مشاركة الدفعة والنسخ الاحتياطي</h3>
-      <button type="button" class="modal-close" onclick="closeModal('batchModal')">✕</button>
+      <h3 style="margin:0; font-size:1rem; font-weight:900;">🔗 مشاركة / حفظ موادي (Magic Link)</h3>
+      <button type="button" class="modal-close" onclick="closeModal('magicShareModal')">✕</button>
     </div>
 
-    <div style="margin-bottom:14px;">
-      <h4 style="margin:0 0 6px; font-size:0.88rem;">1️⃣ مشاركة رابط مباشر للدفعة (بدون درجاتك)</h4>
-      <p style="font-size:0.76rem; color:var(--text-muted); margin:0 0 8px;">انسخ الرابط وابعته على جروب الدفعة؛ بمجرد ما زميلك يفتحه هيتحمّل عنده المواد والتقسيمة والمواعيد تلقائياً.</p>
-      <div class="grid-2">
-        <button type="button" class="icon-btn primary" style="justify-content:center;" onclick="copySemesterLink()">🔗 نسخ رابط الترم الكامل</button>
-        <button type="button" class="icon-btn" style="justify-content:center;" onclick="copySubjectLink()">📘 نسخ رابط المادة الحالية</button>
-      </div>
+    <p style="font-size:0.78rem; color:var(--text-muted); margin:0 0 10px; line-height:1.5;">
+      احفظ جدولك ودرجاتك في رابط سحري واحد أو شاركه مع زمايلك على واتساب أو بكود QR بدون أي ملفات.
+    </p>
+
+    <div style="margin-bottom:12px; padding:9px 11px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border);">
+      <label class="tbd-check" style="font-size:0.78rem; color:var(--text);">
+        <input type="checkbox" id="magicIncludeGrades" checked onchange="refreshMagicShareModal()">
+        تضمين درجاتي الحالية (للحفظ الشخصي — شيل العلامة لمشاركة الجدول فاضي للدفعة)
+      </label>
     </div>
 
-    <div style="margin-bottom:14px; padding-top:12px; border-top:1px solid var(--border);">
-      <h4 style="margin:0 0 6px; font-size:0.88rem;">2️⃣ استيراد كود أو رابط من زميلك</h4>
-      <textarea id="importCodeInput" rows="2" placeholder="الصق الرابط أو الكود هنا..."></textarea>
-      <button type="button" class="icon-btn purple" style="width:100%; justify-content:center; margin-top:8px;" onclick="importSharedCode()">📥 استيراد البيانات</button>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+      <a id="whatsappShareAnchor" href="#" target="_blank" rel="noopener noreferrer" class="icon-btn success" style="justify-content:center; padding:11px; text-decoration:none;">
+        💬 إرسال موادي على واتساب
+      </a>
+      <button type="button" class="icon-btn primary" style="justify-content:center; padding:11px;" onclick="copyMagicLink()">
+        🔗 نسخ الرابط السحري
+      </button>
     </div>
 
-    <div style="padding-top:12px; border-top:1px solid var(--border);">
-      <h4 style="margin:0 0 6px; font-size:0.88rem;">3️⃣ النسخ الاحتياطي الشخصي (ملف JSON)</h4>
-      <div class="grid-2">
-        <button type="button" class="icon-btn" style="justify-content:center;" onclick="exportBackupJson()">⬇️ تحميل نسخة احتياطية</button>
-        <label class="icon-btn" style="justify-content:center; cursor:pointer;">
-          ⬆️ استرجاع من ملف
-          <input type="file" accept=".json" style="display:none;" onchange="importBackupJson(event)">
-        </label>
-      </div>
+    <div style="padding-top:12px; border-top:1px solid var(--border); text-align:center;">
+      <div style="font-size:0.84rem; font-weight:800; margin-bottom:4px;">📱 كود QR للمشاركة السريعة</div>
+      <div style="font-size:0.72rem; color:var(--text-muted);">خلي زميلك يمسح الكود بكاميرا الموبايل لتحميل المواد فوراً</div>
+      <div id="magicQrContainer" class="qr-box"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Confirm Magic Link Import -->
+<div id="importConfirmModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 style="margin:0; font-size:1rem; font-weight:900;">📥 استيراد جدول مواد مشترك</h3>
+      <button type="button" class="modal-close" onclick="cancelPendingImport()">✕</button>
+    </div>
+    <p style="font-size:0.86rem; font-weight:800; margin:0 0 8px;">تم اكتشاف جدول مواد مشترك، هل تريد تحميله؟</p>
+    <div id="importConfirmPreview" style="font-size:0.78rem; color:var(--text-muted); background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:14px; max-height:160px; overflow-y:auto;"></div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button type="button" class="icon-btn primary" style="justify-content:center; padding:11px;" onclick="confirmPendingImport('replace')">🔄 استبدال موادي الحالية بهذا الجدول</button>
+      <button type="button" class="icon-btn purple" style="justify-content:center; padding:11px;" onclick="confirmPendingImport('merge')">➕ دمج مع موادي الحالية</button>
+      <button type="button" class="icon-btn" style="justify-content:center;" onclick="cancelPendingImport()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: AI Bulk Grade Entry -->
+<div id="bulkEntryModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 style="margin:0; font-size:1rem; font-weight:900;">✨ الإدخال المجمع بالذكاء الاصطناعي</h3>
+      <button type="button" class="modal-close" onclick="closeModal('bulkEntryModal')">✕</button>
+    </div>
+    <p style="font-size:0.78rem; color:var(--text-muted); margin:0 0 10px; line-height:1.5;">
+      الصق درجاتك بأي صيغة (عربي أو إنجليزي) وسيقوم الذكاء الاصطناعي بتحليلها وتعبئة كروت التقييم تلقائياً.
+    </p>
+    <div class="field" style="margin-bottom:12px;">
+      <label>قائمة الدرجات</label>
+      <textarea id="bulkGradesInput" rows="5" placeholder="مثال:&#10;Quiz 1: 4/5&#10;Midterm 1: 18/20&#10;Attendance: 5/5&#10;Project: 4.5/5&#10;كويز 2: لسه"></textarea>
+    </div>
+    <button type="button" id="bulkParseBtn" class="icon-btn ai-btn" style="width:100%; justify-content:center; padding:12px;" onclick="parseBulkGradesWithAI()">
+      ✨ تحليل وتعبئة الكروت تلقائياً
+    </button>
+  </div>
+</div>
+
+<!-- MODAL: Confirm Curriculum Auto-Load -->
+<div id="curriculumConfirmModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 style="margin:0; font-size:1rem; font-weight:900;">⚡ تحميل مواد الترم تلقائياً</h3>
+      <button type="button" class="modal-close" onclick="closeModal('curriculumConfirmModal')">✕</button>
+    </div>
+    <p id="curriculumConfirmTitle" style="font-size:0.84rem; font-weight:800; margin:0 0 8px;"></p>
+    <div id="curriculumConfirmList" style="font-size:0.78rem; color:var(--text-muted); background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:14px; max-height:180px; overflow-y:auto;"></div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button type="button" class="icon-btn primary" style="justify-content:center; padding:11px;" onclick="applyCurriculumPreset('replace')">🔄 استبدال المواد الحالية بهذا الترم</button>
+      <button type="button" class="icon-btn purple" style="justify-content:center; padding:11px;" onclick="applyCurriculumPreset('merge')">➕ إضافة إلى موادي الحالية</button>
+      <button type="button" class="icon-btn" style="justify-content:center;" onclick="closeModal('curriculumConfirmModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Confirm Reset Subject Distribution (60/40) -->
+<div id="resetDistConfirmModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 style="margin:0; font-size:1rem; font-weight:900;">🔄 إعادة ضبط التقسيمة الافتراضية</h3>
+      <button type="button" class="modal-close" onclick="closeModal('resetDistConfirmModal')">✕</button>
+    </div>
+    <p id="resetDistConfirmDesc" style="font-size:0.82rem; color:var(--text-muted); margin:0 0 14px; line-height:1.6;">
+      سيتم إعادة ضبط هذه المادة إلى التقسيمة الافتراضية المعتمدة (60 أعمال سنة / 40 فاينل): الميدتيرم الأول (20)، الميدتيرم الثاني (20)، كويز 1 (5)، كويز 2 (5)، الحضور (5)، وأسايمنت / مشروع (5).
+    </p>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button type="button" class="icon-btn primary" style="justify-content:center; padding:11px;" onclick="confirmResetSubjectDistribution()">✅ تأكيد إعادة الضبط (60/40)</button>
+      <button type="button" class="icon-btn" style="justify-content:center;" onclick="closeModal('resetDistConfirmModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Confirm Archive Semester & Start Fresh -->
+<div id="archiveConfirmModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 style="margin:0; font-size:1rem; font-weight:900;">📦 ترحيل للأرشيف وبدء ترم جديد</h3>
+      <button type="button" class="modal-close" onclick="closeModal('archiveConfirmModal')">✕</button>
+    </div>
+    <p id="archiveConfirmTitle" style="font-size:0.86rem; font-weight:800; margin:0 0 8px;"></p>
+    <div id="archiveConfirmSummary" style="font-size:0.78rem; color:var(--text-muted); background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px; max-height:180px; overflow-y:auto;"></div>
+    <p style="font-size:0.76rem; color:var(--warning); font-weight:700; margin:0 0 14px; line-height:1.5;">
+      سيتم حفظ كل المواد والساعات والمعدل المحسوب في الأرشيف الدائم، وتحديث رصيدك التراكمي تلقائياً، ثم تفريغ مساحة العمل لبدء الترم الجديد.
+    </p>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button type="button" class="icon-btn success" style="justify-content:center; padding:11px;" onclick="confirmArchiveSemester()">✅ تأكيد الترحيل وبدء ترم جديد</button>
+      <button type="button" class="icon-btn" style="justify-content:center;" onclick="closeModal('archiveConfirmModal')">إلغاء</button>
     </div>
   </div>
 </div>
@@ -1620,16 +2027,55 @@ input[type="range"] {
 <!-- Dedicated Official Grade Sheet for Print / PDF -->
 <div id="officialPrintReport"></div>
 
+<script src="/vendor/lz-string.min.js"></script>
+<script src="/vendor/qrcode.js"></script>
 <script>
 const STORAGE_KEY = 'e3raf_mawqefak_v6_data';
+
+function createDefaultAssessments() {
+  const uid = () => Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+  return [
+    { id: 'asm_mid1_' + uid(), kind: 'mid1', name: 'الميدتيرم الأول', score: '', max: 20, tbd: false, isDefault: true },
+    { id: 'asm_mid2_' + uid(), kind: 'mid2', name: 'الميدتيرم الثاني', score: '', max: 20, tbd: false, isDefault: true },
+    { id: 'asm_q1_' + uid(), kind: 'quiz', name: 'كويز 1', score: '', max: 5, tbd: false, isDefault: true },
+    { id: 'asm_q2_' + uid(), kind: 'quiz', name: 'كويز 2', score: '', max: 5, tbd: false, isDefault: true },
+    { id: 'asm_att_' + uid(), kind: 'attendance', name: 'الحضور', score: '', max: 5, tbd: false, isDefault: true },
+    { id: 'asm_asn_' + uid(), kind: 'assignment', name: 'أسايمنت / مشروع', score: '', max: 5, tbd: false, isDefault: true }
+  ];
+}
+
+function migrateSubjectBreakdown(sub) {
+  if (!sub.breakdown) sub.breakdown = {};
+  if (Array.isArray(sub.breakdown.assessments)) return;
+  const b = sub.breakdown;
+  const list = [];
+  if (b.mid1) {
+    list.push({ id: 'asm_mid1', kind: 'mid1', name: 'الميدتيرم الأول', score: b.mid1.score ?? '', max: b.mid1.max ?? 20, tbd: !!b.mid1.tbd, isDefault: true });
+  }
+  if (b.mid2) {
+    list.push({ id: 'asm_mid2', kind: 'mid2', name: 'الميدتيرم الثاني', score: b.mid2.score ?? '', max: b.mid2.max ?? 20, tbd: !!b.mid2.tbd, isDefault: true });
+  }
+  if (Array.isArray(b.quizzes)) {
+    b.quizzes.forEach((q, idx) => {
+      list.push({ id: q.id || ('asm_q_' + idx), kind: 'quiz', name: q.name || ('كويز ' + (idx + 1)), score: q.score ?? '', max: q.max ?? 5, tbd: !!q.tbd, isDefault: idx < 2 });
+    });
+  }
+  if (b.sheets) {
+    list.push({ id: 'asm_sheets', kind: 'assignment', name: 'الشيتات / العملي', score: b.sheets.score ?? '', max: b.sheets.max ?? 10, tbd: !!b.sheets.tbd, isDefault: true });
+  }
+  if (Number(b.bonus) > 0) {
+    list.push({ id: 'asm_bonus', kind: 'custom', name: 'درجات بونص', score: Number(b.bonus), max: Number(b.bonus), tbd: false, isDefault: false });
+  }
+  sub.breakdown.assessments = list.length > 0 ? list : createDefaultAssessments();
+}
 
 function createDefaultSubject(name = 'مادة جديدة', credits = 3) {
   return {
     id: 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
     name,
     credits,
-    cwMax: 40,
-    finalMax: 60,
+    cwMax: 60,
+    finalMax: 40,
     passPercent: 50,
     finalMinPercent: 30,
     graceEnabled: false,
@@ -1637,19 +2083,12 @@ function createDefaultSubject(name = 'مادة جديدة', credits = 3) {
     cwMode: 'detailed',
     cwSimpleScore: 0,
     breakdown: {
-      mid1: { score: '', max: 15, tbd: false },
-      mid2: { score: '', max: 10, tbd: true },
-      sheets: { score: '', max: 10, tbd: false },
-      bonus: 0,
-      bestQuizzes: 0, // Default: Sum all quizzes automatically
-      quizzes: [
-        { id: 'q1', name: 'كويز 1', score: '', max: 5, tbd: false },
-        { id: 'q2', name: 'كويز 2', score: '', max: 5, tbd: true }
-      ]
+      bestQuizzes: 0,
+      assessments: createDefaultAssessments()
     },
     events: [],
     milestones: [],
-    simFinal: 35,
+    simFinal: 25,
     customTarget: {
       enabled: false,
       type: 'percent',
@@ -1676,6 +2115,13 @@ let state = {
   archive: []
 };
 
+let studentCardCollapsed = false;
+
+function hasSavedStudentInfo(info) {
+  if (!info) return false;
+  return Boolean((info.name || '').trim() || (info.seat || '').trim() || (info.dept || '').trim() || (info.year || '').trim());
+}
+
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1692,19 +2138,23 @@ function loadState() {
   } catch (e) {}
   if (!state.subjects || state.subjects.length === 0) {
     const s1 = createDefaultSubject('Principle of Electrical Engineering', 3);
-    s1.breakdown.mid1 = { score: 12, max: 15, tbd: false };
-    s1.breakdown.sheets = { score: 8, max: 10, tbd: false };
-    s1.breakdown.quizzes[0] = { id: 'q1', name: 'كويز 1', score: 4, max: 5, tbd: false };
+    s1.breakdown.assessments[0].score = 16;
+    s1.breakdown.assessments[2].score = 4;
+    s1.breakdown.assessments[4].score = 5;
     state.subjects = [s1];
     state.activeSubjectId = s1.id;
+  } else {
+    state.subjects.forEach(migrateSubjectBreakdown);
   }
   if (!state.activeSubjectId || !state.subjects.find(s => s.id === state.activeSubjectId)) {
     state.activeSubjectId = state.subjects[0].id;
   }
+  studentCardCollapsed = hasSavedStudentInfo(state.studentInfo);
 }
 
 function getActiveSubject() {
   const sub = state.subjects.find(s => s.id === state.activeSubjectId) || state.subjects[0];
+  migrateSubjectBreakdown(sub);
   if (!sub.customTarget) sub.customTarget = { enabled: false, type: 'percent', val: 88 };
   return sub;
 }
@@ -1721,6 +2171,17 @@ function showToast(msg, duration = 4000) {
   if (duration > 0) {
     setTimeout(() => { if (el.parentNode) el.remove(); }, duration);
   }
+}
+
+function flashInputGuard(inputEl, message) {
+  if (inputEl && inputEl.classList) {
+    inputEl.classList.add('input-guard-warn');
+    if (inputEl._guardTimer) clearTimeout(inputEl._guardTimer);
+    inputEl._guardTimer = setTimeout(() => {
+      inputEl.classList.remove('input-guard-warn');
+    }, 1800);
+  }
+  if (message) showToast(message, 2800);
 }
 
 // Theme Toggle
@@ -1743,44 +2204,71 @@ function switchMainTab(tabName) {
   if (tabName === 'gpa') renderGpaTab();
 }
 
+function isQuizAssessment(item) {
+  return item.kind === 'quiz' || /كويز|quiz/i.test(item.name || '');
+}
+
 // Calculations Engine
 function calculateSubjectStats(sub) {
+  migrateSubjectBreakdown(sub);
   const cwMax = Number(sub.cwMax) || 0;
-  const finalMax = Number(sub.finalMax) || 60;
+  const finalMax = Number(sub.finalMax) || 40;
   const totalMax = cwMax + finalMax;
 
   let earnedCw = 0;
   let testedCwMax = 0;
   let tbdCwMax = 0;
+  let gradedCwEarned = 0;
+  let gradedCwMax = 0;
 
   if (sub.cwMode === 'simple') {
     earnedCw = Number(sub.cwSimpleScore) || 0;
     testedCwMax = cwMax;
+    if (sub.cwSimpleScore !== '' && sub.cwSimpleScore !== null && sub.cwSimpleScore !== undefined) {
+      gradedCwEarned = earnedCw;
+      gradedCwMax = cwMax;
+    }
   } else {
     const b = sub.breakdown;
-    const m1Max = Number(b.mid1.max) || 0;
-    if (b.mid1.tbd) { tbdCwMax += m1Max; }
-    else { earnedCw += Number(b.mid1.score) || 0; testedCwMax += m1Max; }
-
-    const m2Max = Number(b.mid2.max) || 0;
-    if (b.mid2.tbd) { tbdCwMax += m2Max; }
-    else { earnedCw += Number(b.mid2.score) || 0; testedCwMax += m2Max; }
-
-    const shMax = Number(b.sheets.max) || 0;
-    if (b.sheets.tbd) { tbdCwMax += shMax; }
-    else { earnedCw += Number(b.sheets.score) || 0; testedCwMax += shMax; }
-
-    const quizzes = b.quizzes || [];
+    const assessments = b.assessments || [];
     const bestN = Number(b.bestQuizzes) || 0;
-    const activeQuizzes = quizzes.filter(q => !q.tbd);
-    const tbdQuizzes = quizzes.filter(q => q.tbd);
+
+    const quizItems = assessments.filter(isQuizAssessment);
+    const otherItems = assessments.filter(a => !isQuizAssessment(a));
+
+    otherItems.forEach(item => {
+      const mx = Number(item.max) || 0;
+      if (item.tbd) {
+        tbdCwMax += mx;
+      } else {
+        const hasVal = item.score !== '' && item.score !== null && item.score !== undefined;
+        const sc = Number(item.score) || 0;
+        earnedCw += sc;
+        testedCwMax += mx;
+        if (hasVal) {
+          gradedCwEarned += sc;
+          gradedCwMax += mx;
+        }
+      }
+    });
+
+    const activeQuizzes = quizItems.filter(q => !q.tbd);
+    const tbdQuizzes = quizItems.filter(q => q.tbd);
 
     if (bestN > 0) {
       const sortedActive = [...activeQuizzes].sort((a, z) => (Number(z.score) || 0) - (Number(a.score) || 0));
       const takenCount = Math.min(bestN, sortedActive.length);
       for (let i = 0; i < takenCount; i++) {
-        earnedCw += Number(sortedActive[i].score) || 0;
-        testedCwMax += Number(sortedActive[i].max) || 0;
+        const q = sortedActive[i];
+        const hasVal = q.score !== '' && q.score !== null && q.score !== undefined;
+        const sc = Number(q.score) || 0;
+        const mx = Number(q.max) || 0;
+        earnedCw += sc;
+        testedCwMax += mx;
+        if (hasVal) {
+          gradedCwEarned += sc;
+          gradedCwMax += mx;
+        }
       }
       const remainingSlots = Math.max(0, bestN - takenCount);
       for (let i = 0; i < Math.min(remainingSlots, tbdQuizzes.length); i++) {
@@ -1788,15 +2276,20 @@ function calculateSubjectStats(sub) {
       }
     } else {
       activeQuizzes.forEach(q => {
-        earnedCw += Number(q.score) || 0;
-        testedCwMax += Number(q.max) || 0;
+        const hasVal = q.score !== '' && q.score !== null && q.score !== undefined;
+        const sc = Number(q.score) || 0;
+        const mx = Number(q.max) || 0;
+        earnedCw += sc;
+        testedCwMax += mx;
+        if (hasVal) {
+          gradedCwEarned += sc;
+          gradedCwMax += mx;
+        }
       });
       tbdQuizzes.forEach(q => {
         tbdCwMax += Number(q.max) || 0;
       });
     }
-
-    earnedCw += Number(b.bonus) || 0;
   }
 
   const graceMarks = sub.graceEnabled ? (totalMax * (Number(sub.gracePercent) || 0) / 100) : 0;
@@ -1814,6 +2307,8 @@ function calculateSubjectStats(sub) {
   const abs = Number(sub.absences) || 0;
   const remainingAbs = maxAllowedAbs - abs;
 
+  const currentStandingPct = gradedCwMax > 0 ? Math.min(100, (gradedCwEarned / gradedCwMax) * 100) : null;
+
   return {
     cwMax,
     finalMax,
@@ -1821,6 +2316,9 @@ function calculateSubjectStats(sub) {
     earnedCw: Math.round(earnedCw * 100) / 100,
     testedCwMax,
     tbdCwMax,
+    gradedCwEarned: Math.round(gradedCwEarned * 100) / 100,
+    gradedCwMax,
+    currentStandingPct,
     graceMarks,
     passTotal,
     finalMinRequired,
@@ -1886,15 +2384,40 @@ function getFunBadge(stats) {
   return '😎 في الأمان';
 }
 
-// Render Subject Chips
+function getSubjectStatusBadge(sub) {
+  const st = calculateSubjectStats(sub);
+  if (st.earnedCw + st.graceMarks >= st.passTotal || st.reqFinalPass <= st.finalMax * 0.35) {
+    return { text: '🟢 مضمونة', cls: 'status-pill status-green' };
+  }
+  if (st.reqFinalPass > st.finalMax * 0.75) {
+    return { text: `🔴 خطر (محتاج ${st.reqFinalPass}/${st.finalMax})`, cls: 'status-pill status-red' };
+  }
+  return { text: `🟡 محتاج ${st.reqFinalPass}/${st.finalMax} فاينل`, cls: 'status-pill status-amber' };
+}
+
+let subjectInfoCollapsed = false;
+
+function toggleSubjectInfoCard() {
+  subjectInfoCollapsed = !subjectInfoCollapsed;
+  const body = document.getElementById('subjectInfoBody');
+  const btn = document.getElementById('subjectInfoToggleBtn');
+  if (body) body.style.display = subjectInfoCollapsed ? 'none' : 'block';
+  if (btn) btn.textContent = subjectInfoCollapsed ? 'تعديل ▾' : 'طي ▴';
+}
+
+// Render Subject Chips with Smart Status Badges
 function renderSubjectBar() {
   const bar = document.getElementById('subjectBar');
-  bar.innerHTML = state.subjects.map(s => `
-    <button type="button" class="subject-chip ${s.id === state.activeSubjectId ? 'active' : ''}" onclick="selectSubject('${s.id}')">
-      <span>📘</span>
-      <span>${escapeHtml(s.name || 'بدون اسم')}</span>
-    </button>
-  `).join('') + `<button type="button" class="add-subject-btn" onclick="addNewSubject()">+ مادة جديدة</button>`;
+  bar.innerHTML = state.subjects.map(s => {
+    const badge = getSubjectStatusBadge(s);
+    return `
+      <button type="button" class="subject-chip ${s.id === state.activeSubjectId ? 'active' : ''}" onclick="selectSubject('${s.id}')">
+        <span>📘</span>
+        <span>${escapeHtml(s.name || 'بدون اسم')}</span>
+        <span class="${badge.cls}">${badge.text}</span>
+      </button>
+    `;
+  }).join('') + `<button type="button" class="add-subject-btn" onclick="addNewSubject()">+ مادة جديدة</button>`;
 }
 
 function selectSubject(id) {
@@ -1966,6 +2489,32 @@ function updateGracePercent(val) {
   updateCalculatedUI();
 }
 
+function openResetDistConfirmModal() {
+  const sub = getActiveSubject();
+  const desc = document.getElementById('resetDistConfirmDesc');
+  if (desc) {
+    desc.textContent = `سيتم إعادة ضبط مادة «${sub.name || 'المادة الحالية'}» إلى التقسيمة الافتراضية المعتمدة (60 أعمال سنة / 40 فاينل): الميدتيرم الأول (20)، الميدتيرم الثاني (20)، كويز 1 (5)، كويز 2 (5)، الحضور (5)، وأسايمنت / مشروع (5).`;
+  }
+  document.getElementById('resetDistConfirmModal').classList.add('open');
+}
+
+function confirmResetSubjectDistribution() {
+  const sub = getActiveSubject();
+  sub.cwMax = 60;
+  sub.finalMax = 40;
+  sub.cwMode = 'detailed';
+  sub.cwSimpleScore = 0;
+  sub.simFinal = Math.min(Number(sub.simFinal) || 24, 40);
+  sub.breakdown = {
+    bestQuizzes: 0,
+    assessments: createDefaultAssessments()
+  };
+  saveState();
+  closeModal('resetDistConfirmModal');
+  renderAll();
+  showToast('🔄 تم إعادة ضبط التقسيمة الافتراضية (60/40) بنجاح');
+}
+
 function setCwMode(mode) {
   const sub = getActiveSubject();
   sub.cwMode = mode;
@@ -1974,28 +2523,24 @@ function setCwMode(mode) {
   updateCalculatedUI();
 }
 
-function updateSimpleCw(val) {
+function updateSimpleCw(val, inputEl) {
   const sub = getActiveSubject();
-  sub.cwSimpleScore = Number(val) || 0;
-  saveState();
-  updateCalculatedUI();
-}
-
-function updateBreakdown(key, prop, val) {
-  const sub = getActiveSubject();
-  if (prop === 'tbd') {
-    sub.breakdown[key].tbd = val;
-    document.getElementById(key + 'Score').disabled = val;
+  const maxCw = Number(sub.cwMax) || 0;
+  if (val === '') {
+    sub.cwSimpleScore = 0;
   } else {
-    sub.breakdown[key][prop] = val === '' ? '' : Number(val);
+    let num = Number(val);
+    if (isNaN(num) || num < 0) {
+      num = 0;
+      if (inputEl) inputEl.value = 0;
+      flashInputGuard(inputEl, '⚠️ الدرجة لا يمكن أن تكون أقل من صفر');
+    } else if (num > maxCw) {
+      num = maxCw;
+      if (inputEl) inputEl.value = maxCw;
+      flashInputGuard(inputEl, `⚠️ الدرجة تم ضبطها للحد الأقصى لأعمال السنة (${maxCw})`);
+    }
+    sub.cwSimpleScore = num;
   }
-  saveState();
-  updateCalculatedUI();
-}
-
-function updateBonus(val) {
-  const sub = getActiveSubject();
-  sub.breakdown.bonus = Number(val) || 0;
   saveState();
   updateCalculatedUI();
 }
@@ -2007,40 +2552,90 @@ function updateBestQuizzes(val) {
   updateCalculatedUI();
 }
 
-function addQuiz() {
+function addCustomAssessment() {
   const sub = getActiveSubject();
-  const idx = sub.breakdown.quizzes.length + 1;
-  sub.breakdown.quizzes.push({
-    id: 'q_' + Date.now(),
-    name: 'كويز ' + idx,
+  sub.breakdown.assessments.push({
+    id: 'asm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+    kind: 'custom',
+    name: '',
     score: '',
     max: 5,
-    tbd: false
+    tbd: false,
+    isDefault: false
   });
   saveState();
   renderCwArea();
   updateCalculatedUI();
 }
 
-function updateQuiz(id, prop, val) {
+function updateAssessment(id, prop, val, inputEl) {
   const sub = getActiveSubject();
-  const q = sub.breakdown.quizzes.find(item => item.id === id);
-  if (!q) return;
+  const item = (sub.breakdown.assessments || []).find(a => a.id === id);
+  if (!item) return;
   if (prop === 'tbd') {
-    q.tbd = val;
+    item.tbd = val;
     renderCwArea();
   } else if (prop === 'name') {
-    q.name = val;
+    item.name = val;
+  } else if (prop === 'score') {
+    if (val === '') {
+      item.score = '';
+    } else {
+      let num = Number(val);
+      const maxAllowed = Math.max(0, Number(item.max) || 0);
+      if (isNaN(num) || num < 0) {
+        num = 0;
+        if (inputEl) inputEl.value = 0;
+        flashInputGuard(inputEl, '⚠️ الدرجة لا يمكن أن تكون سالبة');
+      } else if (num > maxAllowed) {
+        num = maxAllowed;
+        if (inputEl) inputEl.value = maxAllowed;
+        flashInputGuard(inputEl, `⚠️ الدرجة لا يمكن أن تتجاوز العظمى (${maxAllowed})`);
+      }
+      item.score = num;
+    }
+  } else if (prop === 'max') {
+    if (val === '') {
+      item.max = 0;
+    } else {
+      let newMax = Number(val);
+      if (isNaN(newMax) || newMax < 0) {
+        newMax = 0;
+        if (inputEl) inputEl.value = 0;
+        flashInputGuard(inputEl, '⚠️ الدرجة العظمى لا يمكن أن تكون سالبة');
+      }
+      item.max = newMax;
+      if (item.score !== '' && Number(item.score) > newMax) {
+        item.score = newMax;
+        renderCwArea();
+        showToast(`⚠️ تم ضبط درجتك إلى العظمى الجديدة (${newMax})`, 2600);
+      }
+    }
   } else {
-    q[prop] = val === '' ? '' : Number(val);
+    item[prop] = val === '' ? '' : Number(val);
   }
   saveState();
   updateCalculatedUI();
 }
 
-function removeQuiz(id) {
+function quickFillAssessment(id) {
   const sub = getActiveSubject();
-  sub.breakdown.quizzes = sub.breakdown.quizzes.filter(item => item.id !== id);
+  const item = (sub.breakdown.assessments || []).find(a => a.id === id);
+  if (!item) return;
+  item.tbd = false;
+  item.score = Number(item.max) || 0;
+  saveState();
+  renderCwArea();
+  updateCalculatedUI();
+}
+
+function removeAssessment(id) {
+  const sub = getActiveSubject();
+  if ((sub.breakdown.assessments || []).length <= 1) {
+    showToast('⚠️ لازم يفضل بند تقييم واحد على الأقل');
+    return;
+  }
+  sub.breakdown.assessments = sub.breakdown.assessments.filter(a => a.id !== id);
   saveState();
   renderCwArea();
   updateCalculatedUI();
@@ -2225,12 +2820,21 @@ function updateSimSlider(val) {
   updateCalculatedUI();
 }
 
-function updateSimDirectInput(val) {
+function updateSimDirectInput(val, inputEl) {
   const sub = getActiveSubject();
-  const maxFin = Number(sub.finalMax) || 60;
+  const maxFin = Number(sub.finalMax) || 40;
   let num = Number(val);
-  if (isNaN(num)) num = 0;
-  num = Math.max(0, Math.min(maxFin, num));
+  if (isNaN(num) || num < 0) {
+    num = 0;
+    if (val !== '') {
+      if (inputEl) inputEl.value = 0;
+      flashInputGuard(inputEl, '⚠️ درجة الفاينل لا يمكن أن تكون سالبة');
+    }
+  } else if (num > maxFin) {
+    num = maxFin;
+    if (inputEl) inputEl.value = maxFin;
+    flashInputGuard(inputEl, `⚠️ درجة الفاينل لا يمكن أن تتجاوز (${maxFin})`);
+  }
   sub.simFinal = num;
   saveState();
   updateCalculatedUI();
@@ -2252,7 +2856,7 @@ function renderCustomTargetInputField() {
   if (type === 'percent') {
     container.innerHTML = `
       <label>النسبة المئوية المطلوبة (%)</label>
-      <input type="number" id="customTargetVal" step="0.5" min="0" max="100" value="${sub.customTarget.val || 88}" oninput="saveCustomTargetVal(this.value)">
+      <input type="number" inputmode="decimal" id="customTargetVal" step="0.5" min="0" max="100" value="${sub.customTarget.val || 88}" oninput="saveCustomTargetVal(this.value, this)">
     `;
   } else if (type === 'grade') {
     const grades = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-'];
@@ -2260,7 +2864,7 @@ function renderCustomTargetInputField() {
     sub.customTarget.val = cur;
     container.innerHTML = `
       <label>التقدير المطلوب (شامل + و -)</label>
-      <select id="customTargetVal" onchange="saveCustomTargetVal(this.value)">
+      <select id="customTargetVal" onchange="saveCustomTargetVal(this.value, this)">
         ${grades.map(g => `<option value="${g}" ${g === cur ? 'selected' : ''}>تقدير ${g}</option>`).join('')}
       </select>
     `;
@@ -2269,7 +2873,7 @@ function renderCustomTargetInputField() {
     sub.customTarget.val = curGpa;
     container.innerHTML = `
       <label>نقاط GPA المستهدفة (من 4.0)</label>
-      <input type="number" id="customTargetVal" step="0.1" min="0" max="4" value="${curGpa}" oninput="saveCustomTargetVal(this.value)">
+      <input type="number" inputmode="decimal" id="customTargetVal" step="0.1" min="0" max="4" value="${curGpa}" oninput="saveCustomTargetVal(this.value, this)">
     `;
   }
 }
@@ -2282,9 +2886,22 @@ function updateCustomTarget() {
   updateCalculatedUI();
 }
 
-function saveCustomTargetVal(val) {
+function saveCustomTargetVal(val, inputEl) {
   const sub = getActiveSubject();
-  sub.customTarget.val = val;
+  const type = sub.customTarget.type || 'percent';
+  let finalVal = val;
+  if (type === 'percent' && val !== '') {
+    let n = Number(val);
+    if (n < 0) { n = 0; if (inputEl) inputEl.value = 0; flashInputGuard(inputEl, '⚠️ النسبة لا تقل عن 0%'); }
+    else if (n > 100) { n = 100; if (inputEl) inputEl.value = 100; flashInputGuard(inputEl, '⚠️ النسبة لا تتجاوز 100%'); }
+    finalVal = n;
+  } else if (type === 'gpa' && val !== '') {
+    let n = Number(val);
+    if (n < 0) { n = 0; if (inputEl) inputEl.value = 0; flashInputGuard(inputEl, '⚠️ نقاط GPA لا تقل عن 0'); }
+    else if (n > 4) { n = 4; if (inputEl) inputEl.value = 4; flashInputGuard(inputEl, '⚠️ نقاط GPA لا تتجاوز 4.00'); }
+    finalVal = n;
+  }
+  sub.customTarget.val = finalVal;
   saveState();
   updateCalculatedUI();
 }
@@ -2301,34 +2918,30 @@ function renderCwArea() {
   document.getElementById('cwSimpleScore').value = sub.cwSimpleScore || '';
 
   const b = sub.breakdown;
-  document.getElementById('mid1Score').value = b.mid1.score;
-  document.getElementById('mid1Max').value = b.mid1.max;
-  document.getElementById('mid1Tbd').checked = !!b.mid1.tbd;
-  document.getElementById('mid1Score').disabled = !!b.mid1.tbd;
-
-  document.getElementById('mid2Score').value = b.mid2.score;
-  document.getElementById('mid2Max').value = b.mid2.max;
-  document.getElementById('mid2Tbd').checked = !!b.mid2.tbd;
-  document.getElementById('mid2Score').disabled = !!b.mid2.tbd;
-
-  document.getElementById('sheetsScore').value = b.sheets.score;
-  document.getElementById('sheetsMax').value = b.sheets.max;
-  document.getElementById('sheetsTbd').checked = !!b.sheets.tbd;
-  document.getElementById('sheetsScore').disabled = !!b.sheets.tbd;
-
-  document.getElementById('bonusScore').value = b.bonus || 0;
   document.getElementById('bestQuizzesCount').value = b.bestQuizzes ?? 0;
 
-  const qContainer = document.getElementById('quizzesContainer');
-  qContainer.innerHTML = (b.quizzes || []).map(q => `
-    <div class="quiz-row">
-      <input type="text" value="${escapeHtml(q.name)}" onchange="updateQuiz('${q.id}', 'name', this.value)" placeholder="اسم الكويز">
-      <input type="number" value="${q.score}" ${q.tbd ? 'disabled' : ''} step="0.25" min="0" oninput="updateQuiz('${q.id}', 'score', this.value)" placeholder="درجتك">
-      <input type="number" value="${q.max}" step="0.5" min="0" oninput="updateQuiz('${q.id}', 'max', this.value)" placeholder="العظمى">
-      <label class="tbd-check">
-        <input type="checkbox" ${q.tbd ? 'checked' : ''} onchange="updateQuiz('${q.id}', 'tbd', this.checked)"> لسه
-      </label>
-      <button type="button" class="icon-btn" style="padding:6px 9px; color:var(--danger);" onclick="removeQuiz('${q.id}')">✕</button>
+  const container = document.getElementById('assessmentsContainer');
+  container.innerHTML = (b.assessments || []).map(item => `
+    <div class="sub-item-box">
+      <div class="sub-item-header">
+        <input type="text" class="asm-title-input" value="${escapeHtml(item.name)}" onchange="updateAssessment('${item.id}', 'name', this.value)" placeholder="اسم البند (مثلاً: عملي، شفوي، بونص...)">
+        <div class="asm-actions">
+          <label class="tbd-check">
+            <input type="checkbox" ${item.tbd ? 'checked' : ''} onchange="updateAssessment('${item.id}', 'tbd', this.checked)"> لسه مامتحناش
+          </label>
+          <button type="button" class="asm-del-btn" onclick="removeAssessment('${item.id}')" title="حذف البند">✕</button>
+        </div>
+      </div>
+      <div class="pair-inputs">
+        <div class="score-fill-wrap">
+          <input type="number" inputmode="decimal" value="${item.score}" ${item.tbd ? 'disabled' : ''} placeholder="درجتك" step="0.25" min="0" max="${item.max}" oninput="updateAssessment('${item.id}', 'score', this.value, this)">
+          <button type="button" class="quick-fill-btn" ${item.tbd ? 'disabled' : ''} onclick="quickFillAssessment('${item.id}')" title="تعبئة الدرجة النهائية">✓</button>
+        </div>
+        <div class="max-input-wrap">
+          <span class="mini-tag">من</span>
+          <input type="number" inputmode="decimal" value="${item.max}" placeholder="العظمى" step="0.5" min="0" oninput="updateAssessment('${item.id}', 'max', this.value, this)">
+        </div>
+      </div>
     </div>
   `).join('');
 }
@@ -2338,13 +2951,25 @@ function updateCalculatedUI() {
   const sub = getActiveSubject();
   const stats = calculateSubjectStats(sub);
 
+  document.getElementById('pre-60-40').classList.toggle('active', stats.cwMax === 60 && stats.finalMax === 40);
   document.getElementById('pre-40-60').classList.toggle('active', stats.cwMax === 40 && stats.finalMax === 60);
   document.getElementById('pre-30-70').classList.toggle('active', stats.cwMax === 30 && stats.finalMax === 70);
   document.getElementById('pre-50-50').classList.toggle('active', stats.cwMax === 50 && stats.finalMax === 50);
-  const isCustom = !((stats.cwMax === 40 && stats.finalMax === 60) || (stats.cwMax === 30 && stats.finalMax === 70) || (stats.cwMax === 50 && stats.finalMax === 50));
+  const isCustom = !((stats.cwMax === 60 && stats.finalMax === 40) || (stats.cwMax === 40 && stats.finalMax === 60) || (stats.cwMax === 30 && stats.finalMax === 70) || (stats.cwMax === 50 && stats.finalMax === 50));
   document.getElementById('pre-custom').classList.toggle('active', isCustom);
 
   document.getElementById('totalMaxBadge').textContent = 'المجموع: ' + stats.totalMax;
+
+  // Sync Active Subject Card Header & Smart Status Badges
+  const titleEl = document.getElementById('activeSubjectHeaderTitle');
+  if (titleEl) titleEl.textContent = (sub.name || 'بيانات المادة') + ` (${sub.credits || 3} ساعات)`;
+  const statusPill = document.getElementById('activeSubjectStatusPill');
+  const activeBadge = getSubjectStatusBadge(sub);
+  if (statusPill) {
+    statusPill.textContent = activeBadge.text;
+    statusPill.className = activeBadge.cls;
+  }
+  renderSubjectBar();
 
   // Hero Banner
   document.getElementById('heroMainVal').textContent = `${stats.reqFinalPass} / ${stats.finalMax}`;
@@ -2353,6 +2978,19 @@ function updateCalculatedUI() {
     document.getElementById('heroDesc').textContent = `⚠️ المطلوب (${stats.reqFinalPass}) أكبر من درجة الفاينل (${stats.finalMax}) — فعل محاكي الرأفة!`;
   } else {
     document.getElementById('heroDesc').textContent = `موقفك ${stats.reqFinalPass <= stats.finalMax * 0.5 ? 'مطمئن' : 'يحتاج تركيز'} — محتاج ${reqPct}% من الفاينل`;
+  }
+
+  // Real-Time Current Standing Mode Indicator
+  const standingBadge = document.getElementById('heroStandingBadge');
+  if (standingBadge) {
+    if (stats.currentStandingPct !== null) {
+      const pctRounded = Math.round(stats.currentStandingPct * 10) / 10;
+      const pctStr = Number.isInteger(pctRounded) ? String(pctRounded) : pctRounded.toFixed(1);
+      const standingGrade = getGradeInfo(stats.currentStandingPct, sub.passPercent);
+      standingBadge.textContent = `📊 نسبتك الحالية من اللي امتحنته لحد دلوقتي: ${pctStr}% (تقدير ${standingGrade.letter})`;
+    } else {
+      standingBadge.textContent = '📊 أدخل أول درجة لحساب مستواك الحالي من الممتحن';
+    }
   }
 
   document.getElementById('heroFunBadge').textContent = getFunBadge(stats);
@@ -2581,24 +3219,45 @@ function changeUniSystem(val) {
   renderGpaTab();
 }
 
-function updateGpaSettings(field, val) {
-  state[field] = Number(val) || 0;
+function updateGpaSettings(field, val, inputEl) {
+  const maxGpa = state.uniSystem === 'percent' ? 100 : 4.0;
+  let num = Number(val) || 0;
+  if (num < 0) {
+    num = 0;
+    if (inputEl) inputEl.value = 0;
+    flashInputGuard(inputEl, '⚠️ القيمة لا يمكن أن تكون سالبة');
+  } else if (field === 'prevGpa' && num > maxGpa) {
+    num = maxGpa;
+    if (inputEl) inputEl.value = maxGpa;
+    flashInputGuard(inputEl, `⚠️ المعدل لا يمكن أن يتجاوز ${maxGpa}`);
+  }
+  state[field] = num;
   saveState();
   renderGpaTab();
 }
 
-function renderGpaTab() {
+function renderGpaTab(sourceInputEl) {
   document.getElementById('uniSystemSelect').value = state.uniSystem;
   const isPctSys = state.uniSystem === 'percent';
+  const maxAllowed = isPctSys ? 100 : 4.0;
   const prevGpaEl = document.getElementById('prevGpa');
   const targetSemEl = document.getElementById('targetSemGpa');
-  prevGpaEl.max = isPctSys ? 100 : 4;
+  prevGpaEl.max = maxAllowed;
   prevGpaEl.placeholder = isPctSys ? 'مثال: 82.5' : 'مثال: 2.85';
-  targetSemEl.max = isPctSys ? 100 : 4;
+  targetSemEl.max = maxAllowed;
   if (isPctSys && Number(targetSemEl.value) <= 4) targetSemEl.value = 85;
-  if (!isPctSys && Number(targetSemEl.value) > 4) targetSemEl.value = 3.00;
-  prevGpaEl.value = state.prevGpa || '';
-  document.getElementById('prevCredits').value = state.prevCredits || '';
+  if (!isPctSys && Number(targetSemEl.value) > 4) {
+    if (sourceInputEl === targetSemEl) {
+      targetSemEl.value = 4.0;
+      flashInputGuard(targetSemEl, '⚠️ المعدل المستهدف لا يتجاوز 4.00');
+    } else {
+      targetSemEl.value = 3.00;
+    }
+  }
+  if (Number(targetSemEl.value) < 0) targetSemEl.value = 0;
+  if (document.activeElement !== prevGpaEl) prevGpaEl.value = state.prevGpa || '';
+  const prevCreditsEl = document.getElementById('prevCredits');
+  if (document.activeElement !== prevCreditsEl) prevCreditsEl.value = state.prevCredits || '';
 
   let semCredits = 0;
   let semPoints = 0;
@@ -2617,11 +3276,14 @@ function renderGpaTab() {
     semPoints += g.gpa * cr;
     semPercentWeighted += pct * cr;
 
+    const statusBadge = getSubjectStatusBadge(sub);
+
     return `
       <div class="grade-row">
-        <div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <strong>${escapeHtml(sub.name)}</strong>
-          <small style="color:var(--text-muted); margin-right:6px;">(${cr} ساعات)</small>
+          <small style="color:var(--text-muted);">(${cr} ساعات)</small>
+          <span class="${statusBadge.cls}">${statusBadge.text}</span>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
           <span>${pct.toFixed(1)}%</span>
@@ -2634,18 +3296,25 @@ function renderGpaTab() {
   document.getElementById('gpaSubjectsTable').innerHTML = rowsHtml;
   document.getElementById('semCreditsVal').textContent = semCredits + ' ساعة';
 
+  // Sync Target GPA Planner inputs and render planner
+  const pCurGpa = document.getElementById('plannerCurGpa');
+  const pCurCr = document.getElementById('plannerCurCredits');
+  if (pCurGpa) { pCurGpa.max = maxAllowed; if (document.activeElement !== pCurGpa) pCurGpa.value = state.prevGpa || ''; }
+  if (pCurCr && document.activeElement !== pCurCr) pCurCr.value = state.prevCredits || '';
+  renderTargetGpaPlanner();
+
   if (state.uniSystem === 'gpa4') {
     const semGpa = semCredits > 0 ? (semPoints / semCredits) : 0;
     const prevPts = (Number(state.prevGpa) || 0) * (Number(state.prevCredits) || 0);
     const totCr = (Number(state.prevCredits) || 0) + semCredits;
-    const newCgpa = totCr > 0 ? ((prevPts + semPoints) / totCr) : semGpa;
+    const newCgpa = totCr > 0 ? Math.min(4.0, (prevPts + semPoints) / totCr) : semGpa;
     document.getElementById('semGpaVal').textContent = semGpa.toFixed(2);
     document.getElementById('newCgpaVal').textContent = newCgpa.toFixed(2);
   } else {
     const semPct = semCredits > 0 ? (semPercentWeighted / semCredits) : 0;
     const prevPts = (Number(state.prevGpa) || 0) * (Number(state.prevCredits) || 0);
     const totCr = (Number(state.prevCredits) || 0) + semCredits;
-    const newPct = totCr > 0 ? ((prevPts + semPercentWeighted) / totCr) : semPct;
+    const newPct = totCr > 0 ? Math.min(100, (prevPts + semPercentWeighted) / totCr) : semPct;
     document.getElementById('semGpaVal').textContent = semPct.toFixed(1) + '%';
     document.getElementById('newCgpaVal').textContent = newPct.toFixed(1) + '%';
   }
@@ -2692,36 +3361,103 @@ function renderGpaTab() {
   if (!state.archive || state.archive.length === 0) {
     archEl.innerHTML = `<div style="font-size:0.78rem; color:var(--text-muted); text-align:center;">لا توجد أترام مؤرشفة بعد.</div>`;
   } else {
-    archEl.innerHTML = state.archive.map(a => `
-      <div class="event-item">
-        <div>
-          <strong>${escapeHtml(a.name)}</strong>
-          <div style="font-size:0.75rem; color:var(--text-muted);">${a.subjectsCount} مواد • ${a.credits} ساعة</div>
+    archEl.innerHTML = state.archive.map(a => {
+      const subPills = Array.isArray(a.subjects) && a.subjects.length > 0
+        ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;">
+            ${a.subjects.map(s => `<span style="font-size:0.68rem; background:var(--surface); border:1px solid var(--border); padding:2px 6px; border-radius:6px;">${escapeHtml(s.name)} (${s.letter || (s.pct + '%')})</span>`).join('')}
+           </div>`
+        : '';
+      return `
+        <div class="event-item" style="align-items:flex-start;">
+          <div style="flex:1; min-width:0;">
+            <strong>${escapeHtml(a.name)}</strong>
+            <div style="font-size:0.75rem; color:var(--text-muted);">${a.subjectsCount} مواد • ${a.credits} ساعة${a.date ? ' • ' + escapeHtml(a.date) : ''}</div>
+            ${subPills}
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <span class="pill pill-success">المعدل: ${a.gpa}${a.uniSystem === 'percent' ? '%' : ''}</span>
+            <button type="button" class="icon-btn" style="padding:3px 7px; color:var(--danger);" onclick="deleteArchivedSemester('${a.id}')" title="حذف من الأرشيف">✕</button>
+          </div>
         </div>
-        <span class="pill pill-success">المعدل: ${a.gpa}</span>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 }
 
-function archiveCurrentSemester() {
-  const nameInput = document.getElementById('archiveSemName');
-  const semName = nameInput.value.trim() || ('ترم ' + ((state.archive || []).length + 1));
-  const semGpa = Number(document.getElementById('semGpaVal').textContent.replace('%', '')) || 0;
+function computeCurrentSemesterSummary() {
+  const isPctSys = state.uniSystem === 'percent';
   let semCredits = 0;
-  state.subjects.forEach(s => semCredits += (Number(s.credits) || 3));
+  let semPoints = 0;
+  let semPercentWeighted = 0;
+  const archivedSubjects = state.subjects.map(sub => {
+    const st = calculateSubjectStats(sub);
+    const totalEst = Math.min(st.totalMax, st.earnedCw + sub.simFinal + st.graceMarks);
+    const pct = st.totalMax > 0 ? (totalEst / st.totalMax) * 100 : 0;
+    const g = sub.simFinal < st.finalMinRequired
+      ? { letter: 'F', gpa: 0 }
+      : getGradeInfo(pct, sub.passPercent);
+    const cr = Number(sub.credits) || 3;
+    semCredits += cr;
+    semPoints += g.gpa * cr;
+    semPercentWeighted += pct * cr;
+    return {
+      name: sub.name,
+      credits: cr,
+      pct: Math.round(pct * 10) / 10,
+      letter: g.letter,
+      gpa: g.gpa
+    };
+  });
+  const semGpaRaw = semCredits > 0
+    ? (isPctSys ? (semPercentWeighted / semCredits) : (semPoints / semCredits))
+    : 0;
+  const semGpa = Math.round(semGpaRaw * 100) / 100;
+  return { isPctSys, semCredits, semGpa, archivedSubjects };
+}
+
+function openArchiveConfirmModal() {
+  const nameInput = document.getElementById('archiveSemName');
+  const semName = (nameInput?.value || '').trim() || ('ترم ' + ((state.archive || []).length + 1));
+  const summary = computeCurrentSemesterSummary();
+  const unit = summary.isPctSys ? '%' : ' / 4.00';
+
+  document.getElementById('archiveConfirmTitle').textContent = `هل تريد ترحيل «${semName}» للأرشيف وبدء ترم جديد؟`;
+  document.getElementById('archiveConfirmSummary').innerHTML = `
+    <div style="display:flex; justify-content:space-between; font-weight:800; color:var(--text); padding-bottom:6px; margin-bottom:6px; border-bottom:1px solid var(--border);">
+      <span>المعدل المحسوب: ${summary.semGpa}${unit}</span>
+      <span>${summary.archivedSubjects.length} مواد • ${summary.semCredits} ساعة</span>
+    </div>
+    ${summary.archivedSubjects.map((s, idx) => `
+      <div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid var(--border);">
+        <strong>${idx + 1}. ${escapeHtml(s.name)} (${s.credits} س)</strong>
+        <span>${s.pct}% — ${s.letter}</span>
+      </div>
+    `).join('')}
+  `;
+  document.getElementById('archiveConfirmModal').classList.add('open');
+}
+
+function confirmArchiveSemester() {
+  const nameInput = document.getElementById('archiveSemName');
+  const semName = (nameInput?.value || '').trim() || ('ترم ' + ((state.archive || []).length + 1));
+  const summary = computeCurrentSemesterSummary();
 
   const prevPts = (Number(state.prevGpa) || 0) * (Number(state.prevCredits) || 0);
-  const newTotCr = (Number(state.prevCredits) || 0) + semCredits;
-  const newCgpa = newTotCr > 0 ? Math.round(((prevPts + (semGpa * semCredits)) / newTotCr) * 100) / 100 : semGpa;
+  const newTotCr = (Number(state.prevCredits) || 0) + summary.semCredits;
+  const maxAllowed = summary.isPctSys ? 100 : 4.0;
+  const rawNewCgpa = newTotCr > 0 ? ((prevPts + (summary.semGpa * summary.semCredits)) / newTotCr) : summary.semGpa;
+  const newCgpa = Math.min(maxAllowed, Math.round(rawNewCgpa * 100) / 100);
 
   if (!state.archive) state.archive = [];
   state.archive.push({
     id: 'arch_' + Date.now(),
     name: semName,
-    gpa: semGpa,
-    credits: semCredits,
-    subjectsCount: state.subjects.length
+    gpa: summary.semGpa,
+    credits: summary.semCredits,
+    subjectsCount: summary.archivedSubjects.length,
+    uniSystem: state.uniSystem,
+    date: new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }),
+    subjects: summary.archivedSubjects
   });
 
   state.prevGpa = newCgpa;
@@ -2729,99 +3465,286 @@ function archiveCurrentSemester() {
   const fresh = createDefaultSubject('مادة 1', 3);
   state.subjects = [fresh];
   state.activeSubjectId = fresh.id;
-  nameInput.value = '';
+  if (nameInput) nameInput.value = '';
   saveState();
+  closeModal('archiveConfirmModal');
   renderAll();
   renderGpaTab();
-  showToast('📦 تم أرشفة الترم وتحديث رصيدك التراكمي تلقائياً');
+  showToast('📦 تم ترحيل الترم للأرشيف وبدء ترم جديد بنجاح!');
 }
 
-// Batch Share & Backup
-function openBatchModal() {
-  document.getElementById('batchModal').classList.add('open');
+function deleteArchivedSemester(id) {
+  state.archive = (state.archive || []).filter(a => a.id !== id);
+  saveState();
+  renderGpaTab();
+  showToast('🗑️ تم حذف الترم من الأرشيف');
 }
 
-function shareSubjectTemplate() {
-  const sub = getActiveSubject();
-  const clean = {
-    type: 'subject_template',
-    name: sub.name,
-    credits: sub.credits,
-    cwMax: sub.cwMax,
-    finalMax: sub.finalMax,
-    passPercent: sub.passPercent,
-    finalMinPercent: sub.finalMinPercent,
-    events: sub.events || []
+// Target GPA Simulator ("محاكي الـ GPA المستهدف")
+function syncPlannerInput(field, val, inputEl) {
+  const maxGpa = state.uniSystem === 'percent' ? 100 : 4.0;
+  let num = Number(val) || 0;
+  if (num < 0) {
+    num = 0;
+    if (inputEl) inputEl.value = 0;
+    flashInputGuard(inputEl, '⚠️ القيمة لا يمكن أن تكون سالبة');
+  } else if (field === 'prevGpa' && num > maxGpa) {
+    num = maxGpa;
+    if (inputEl) inputEl.value = maxGpa;
+    flashInputGuard(inputEl, `⚠️ المعدل لا يمكن أن يتجاوز ${maxGpa}`);
+  }
+  state[field] = num;
+  saveState();
+  const mainEl = document.getElementById(field);
+  if (mainEl) mainEl.value = state[field] || '';
+  renderGpaTab();
+}
+
+function formatArabicSubjectCount(count, letter) {
+  if (count === 1) return `${letter} في مادة واحدة`;
+  if (count === 2) return `${letter} في مادتين`;
+  if (count <= 10) return `${letter} في ${count} مواد`;
+  return `${letter} في ${count} مادة`;
+}
+
+function renderTargetGpaPlanner(sourceInputEl) {
+  const box = document.getElementById('targetPlannerResult');
+  const pill = document.getElementById('plannerStatusPill');
+  const targetInput = document.getElementById('plannerTargetGpa');
+  const targetLabel = document.getElementById('plannerTargetLabel');
+  if (!box || !targetInput) return;
+
+  const isPctSys = state.uniSystem === 'percent';
+  const maxAllowed = isPctSys ? 100 : 4.0;
+  targetInput.max = maxAllowed;
+  targetInput.step = isPctSys ? 0.5 : 0.05;
+  if (targetLabel) targetLabel.textContent = isPctSys ? 'النسبة التراكمية المستهدفة (%)' : 'التارجت التراكمي المطلوب';
+  if (isPctSys && Number(targetInput.value) <= 4 && sourceInputEl !== targetInput) targetInput.value = 85;
+  if (!isPctSys && Number(targetInput.value) > 4) {
+    if (sourceInputEl === targetInput) {
+      targetInput.value = 4.0;
+      flashInputGuard(targetInput, '⚠️ التارجت التراكمي لا يتجاوز 4.00');
+    } else {
+      targetInput.value = 3.20;
+    }
+  }
+  if (Number(targetInput.value) < 0) {
+    targetInput.value = 0;
+    if (sourceInputEl === targetInput) flashInputGuard(targetInput, '⚠️ القيمة لا يمكن أن تكون سالبة');
+  }
+
+  const curGpa = Math.min(maxAllowed, Math.max(0, Number(document.getElementById('plannerCurGpa')?.value ?? state.prevGpa) || 0));
+  const curCr = Math.max(0, Number(document.getElementById('plannerCurCredits')?.value ?? state.prevCredits) || 0);
+  const targetGpa = Math.min(maxAllowed, Math.max(0, Number(targetInput.value) || 0));
+
+  let semCr = 0;
+  state.subjects.forEach(s => { semCr += (Number(s.credits) || 3); });
+  if (semCr <= 0) {
+    box.innerHTML = '⚠️ أضف مواد أولاً لحساب الخطة المطلوبة.';
+    return;
+  }
+
+  const totalCr = curCr + semCr;
+  const reqSemGpa = ((targetGpa * totalCr) - (curGpa * curCr)) / semCr;
+  const maxAchievable = ((maxAllowed * semCr) + (curGpa * curCr)) / totalCr;
+
+  if (reqSemGpa <= 0) {
+    if (pill) { pill.textContent = 'متحقق بالفعل ✅'; pill.className = 'pill pill-success'; }
+    box.innerHTML = `✅ هدفك (<strong>${targetGpa}</strong>) مضمون بالفعل بناءً على رصيدك السابق! أي معدل فصلي ناجح هيحافظلك على الهدف.`;
+    return;
+  }
+
+  if (reqSemGpa > maxAllowed) {
+    if (pill) { pill.textContent = 'غير ممكن في ترم واحد ⚠️'; pill.className = 'pill pill-danger'; }
+    const fmtReq = isPctSys ? reqSemGpa.toFixed(1) + '%' : reqSemGpa.toFixed(2);
+    const fmtMax = isPctSys ? maxAchievable.toFixed(1) + '%' : maxAchievable.toFixed(2);
+    box.innerHTML = `
+      <div style="color:var(--danger); font-weight:800;">⚠️ الهدف (${targetGpa}) صعب تحقيقه في ترم واحد فقط!</div>
+      <div style="margin-top:4px;">هتحتاج معدل فصلي <strong>${fmtReq}</strong> وده أعلى من الحد الأقصى (${maxAllowed}).</div>
+      <div style="margin-top:4px; color:var(--primary); font-weight:700;">💡 أقصى معدل تراكمي تقدر توصله الترم ده لو قفلت كل المواد هو <strong>${fmtMax}</strong>.</div>
+    `;
+    return;
+  }
+
+  if (isPctSys) {
+    if (pill) { pill.textContent = `محتاج ${reqSemGpa.toFixed(1)}%`; pill.className = 'pill pill-warning'; }
+    box.innerHTML = `
+      <div>🎯 للوصول لتراكمي <strong>${targetGpa.toFixed(1)}%</strong>: محتاج متوسط فصلي <strong>${reqSemGpa.toFixed(1)}%</strong> في مواد الترم الحالي (${state.subjects.length} مواد • ${semCr} ساعة).</div>
+    `;
+    return;
+  }
+
+  // Find a balanced combination of letter grades from getGradeScale()
+  const scaleDesc = [...getGradeScale()].sort((a, b) => b.gpa - a.gpa);
+  const scaleAsc = [...scaleDesc].reverse();
+
+  // Start each subject at the lowest grade >= reqSemGpa - 0.5 (or lowest passing grade)
+  const assignments = state.subjects.map(s => {
+    const cr = Number(s.credits) || 3;
+    let idx = scaleAsc.findIndex(g => g.gpa >= Math.max(0.7, reqSemGpa - 0.5));
+    if (idx < 0) idx = 0;
+    return { name: s.name, cr, idx };
+  });
+
+  const calcAvg = () => {
+    const pts = assignments.reduce((sum, a) => sum + scaleAsc[a.idx].gpa * a.cr, 0);
+    return pts / semCr;
   };
-  const code = btoa(unescape(encodeURIComponent(JSON.stringify(clean))));
-  navigator.clipboard?.writeText(code);
-  showToast('🔗 تم نسخ كود قالب المادة! ابعته لزمايلك يلصقوه في «الدفعة / حفظ»');
+
+  // Step up subjects evenly until weighted GPA >= reqSemGpa
+  let guard = 0;
+  while (calcAvg() + 1e-6 < reqSemGpa && guard < 200) {
+    guard++;
+    // Pick the subject with lowest current grade index (and highest credit hours to reach efficiently)
+    let bestPick = -1;
+    let lowestIdx = Infinity;
+    for (let i = 0; i < assignments.length; i++) {
+      if (assignments[i].idx < scaleAsc.length - 1) {
+        if (bestPick === -1 || assignments[i].idx < lowestIdx || (assignments[i].idx === lowestIdx && assignments[i].cr > assignments[bestPick].cr)) {
+          lowestIdx = assignments[i].idx;
+          bestPick = i;
+        }
+      }
+    }
+    if (bestPick === -1) break;
+    assignments[bestPick].idx++;
+  }
+
+  // Group counts by letter grade (highest to lowest)
+  const counts = {};
+  assignments.forEach(a => {
+    const letter = scaleAsc[a.idx].letter;
+    counts[letter] = (counts[letter] || 0) + 1;
+  });
+  const phrases = scaleDesc
+    .filter(g => counts[g.letter])
+    .map(g => formatArabicSubjectCount(counts[g.letter], g.letter));
+
+  const avgAchieved = calcAvg();
+  if (pill) {
+    pill.textContent = `محتاج ${reqSemGpa.toFixed(2)} فصلي`;
+    pill.className = reqSemGpa >= 3.5 ? 'pill pill-warning' : 'pill pill-success';
+  }
+
+  box.innerHTML = `
+    <div>🎯 للوصول لتراكمي <strong>${targetGpa.toFixed(2)}</strong>: محتاج متوسط فصلي <strong>${reqSemGpa.toFixed(2)} / 4.00</strong> هذا الترم.</div>
+    <div style="margin-top:6px; color:var(--primary); font-weight:800;">💡 مثلاً: محتاج تجيب ${phrases.join(' و ')} <small style="color:var(--text-muted); font-weight:600;">(يحقق ${avgAchieved.toFixed(2)})</small></div>
+    <div class="planner-chips">
+      ${assignments.map(a => `<span class="pill pill-success" style="font-size:0.72rem;">${escapeHtml(a.name)}: ${scaleAsc[a.idx].letter}</span>`).join('')}
+    </div>
+  `;
 }
 
-function copySemesterPack() {
-  const pack = {
-    type: 'semester_pack',
+// Magic Link, WhatsApp & QR Sharing
+function buildMagicPayload(includeGrades) {
+  return {
+    v: 1,
+    uniSystem: state.uniSystem,
+    prevGpa: includeGrades ? state.prevGpa : 0,
+    prevCredits: includeGrades ? state.prevCredits : 0,
     subjects: state.subjects.map(s => ({
-      name: s.name,
-      credits: s.credits,
-      cwMax: s.cwMax,
-      finalMax: s.finalMax,
-      passPercent: s.passPercent,
-      finalMinPercent: s.finalMinPercent,
-      events: s.events || []
+      n: s.name,
+      c: s.credits,
+      cw: s.cwMax,
+      f: s.finalMax,
+      p: s.passPercent,
+      fm: s.finalMinPercent,
+      m: includeGrades ? s.cwMode : 'detailed',
+      ss: includeGrades ? s.cwSimpleScore : 0,
+      sf: includeGrades ? s.simFinal : Math.round((s.finalMax || 40) * 0.6),
+      tl: s.totalLectures,
+      dp: s.deprivationPercent,
+      ab: includeGrades ? s.absences : 0,
+      a: (s.breakdown?.assessments || []).map(x => ({
+        k: x.kind,
+        n: x.name,
+        sc: includeGrades ? x.score : '',
+        mx: x.max,
+        tb: includeGrades ? !!x.tbd : false,
+        df: !!x.isDefault
+      })),
+      e: s.events || []
     }))
   };
-  const code = btoa(unescape(encodeURIComponent(JSON.stringify(pack))));
-  navigator.clipboard?.writeText(code);
-  showToast('📋 تم نسخ كود حزمة الترم بالكامل! جاهز للمشاركة مع الدفعة');
 }
 
-function importSharedCode() {
-  let raw = document.getElementById('importCodeInput').value.trim();
-  if (!raw) return;
-  if (raw.includes('#share=')) {
-    raw = raw.split('#share=')[1].trim();
+function getMagicShareUrl() {
+  const includeGrades = !!document.getElementById('magicIncludeGrades')?.checked;
+  const payload = buildMagicPayload(includeGrades);
+  const json = JSON.stringify(payload);
+  const compressed = (typeof LZString !== 'undefined')
+    ? LZString.compressToEncodedURIComponent(json)
+    : btoa(unescape(encodeURIComponent(json)));
+  const baseUrl = window.location.href.split('#')[0];
+  return baseUrl + '#data=' + compressed;
+}
+
+function openMagicShareModal() {
+  document.getElementById('magicShareModal').classList.add('open');
+  refreshMagicShareModal();
+}
+
+function openBatchModal() {
+  openMagicShareModal();
+}
+
+function refreshMagicShareModal() {
+  const magicUrl = getMagicShareUrl();
+  const waAnchor = document.getElementById('whatsappShareAnchor');
+  if (waAnchor) {
+    const stuName = (state.studentInfo?.name || '').trim();
+    const prefix = stuName ? `جدول ومواد ${stuName} على تطبيق «اعرف موقفك» 🎓` : 'جدول المواد على تطبيق «اعرف موقفك» 🎓';
+    const msg = `${prefix}\nافتح الرابط السحري لتحميل المواد مباشرة:\n${magicUrl}`;
+    waAnchor.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
   }
-  try {
-    const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
-    if (applyDecodedSharePayload(decoded)) {
-      closeModal('batchModal');
-    }
-  } catch (e) {
-    showToast('❌ الرابط أو الكود غير صحيح، تأكد من نسخه بالكامل');
-  }
-}
 
-function exportBackupJson() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'e3raf-mawqefak-backup.json';
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast('⬇️ تم تحميل ملف النسخة الاحتياطية');
-}
-
-function importBackupJson(ev) {
-  const file = ev.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
+  const qrBox = document.getElementById('magicQrContainer');
+  if (qrBox && typeof qrcode === 'function') {
     try {
-      const parsed = JSON.parse(reader.result);
-      if (parsed && Array.isArray(parsed.subjects)) {
-        state = { ...state, ...parsed };
-        saveState();
-        renderAll();
-        closeModal('batchModal');
-        showToast('✅ تم استرجاع بياناتك بنجاح');
+      const qr = qrcode(0, 'M');
+      qr.addData(magicUrl);
+      qr.make();
+      const modules = qr.getModuleCount();
+      const cellSize = Math.max(3, Math.floor(190 / (modules + 4)));
+      const size = (modules + 4) * cellSize;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#0f172a';
+      for (let r = 0; r < modules; r++) {
+        for (let c = 0; c < modules; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect((c + 2) * cellSize, (r + 2) * cellSize, cellSize, cellSize);
+          }
+        }
       }
+      qrBox.innerHTML = '';
+      qrBox.appendChild(canvas);
     } catch (e) {
-      showToast('❌ ملف النسخة الاحتياطية غير صالح');
+      qrBox.innerHTML = '<span style="font-size:0.74rem; color:var(--text-muted);">الرابط طويل جداً لـ QR — استخدم النسخ أو واتساب</span>';
     }
-  };
-  reader.readAsText(file);
+  }
+}
+
+function copyMagicLink() {
+  const url = getMagicShareUrl();
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(url).then(() => showToast('تم النسخ! 🔗')).catch(() => fallbackCopy(url));
+  } else {
+    fallbackCopy(url);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast('تم النسخ! 🔗'); } catch (e) {}
+  ta.remove();
 }
 
 // Shareable Canvas Card
@@ -2925,18 +3848,19 @@ function downloadShareCard() {
 // Demo Data & Tour
 function loadDemoData() {
   const s1 = createDefaultSubject('دوائر كهربية 1', 3);
-  s1.breakdown.mid1 = { score: 13, max: 15, tbd: false };
-  s1.breakdown.sheets = { score: 9, max: 10, tbd: false };
-  s1.breakdown.quizzes = [
-    { id: 'd1', name: 'كويز 1', score: 4.5, max: 5, tbd: false },
-    { id: 'd2', name: 'كويز 2', score: 4, max: 5, tbd: false }
-  ];
+  s1.breakdown.assessments[0].score = 17;
+  s1.breakdown.assessments[1].score = 16;
+  s1.breakdown.assessments[2].score = 4.5;
+  s1.breakdown.assessments[3].score = 4;
+  s1.breakdown.assessments[4].score = 5;
+  s1.breakdown.assessments[5].score = 4.5;
   const dSoon = new Date(Date.now() + 4 * 86400000).toISOString().slice(0, 10);
   s1.events = [{ id: 'ev1', title: 'امتحان الفاينل', date: dSoon, time: '09:00', tbd: false, note: 'مدرج 1' }];
 
   const s2 = createDefaultSubject('رياضيات هندسية 3', 3);
-  s2.breakdown.mid1 = { score: 7, max: 15, tbd: false };
-  s2.breakdown.sheets = { score: 5, max: 10, tbd: false };
+  s2.breakdown.assessments[0].score = 10;
+  s2.breakdown.assessments[1].tbd = true;
+  s2.breakdown.assessments[2].score = 3;
   s2.absences = 3;
 
   const s3 = createDefaultSubject('تصميم منطقي (Logic)', 3);
@@ -3020,6 +3944,231 @@ function updateStudentInfo(field, val) {
   if (!state.studentInfo) state.studentInfo = { name: '', seat: '', dept: '', year: '' };
   state.studentInfo[field] = val;
   saveState();
+  renderStudentCardState();
+}
+
+function toggleStudentCard(collapse) {
+  studentCardCollapsed = collapse;
+  renderStudentCardState();
+}
+
+function renderStudentCardState() {
+  const stu = state.studentInfo || { name: '', seat: '', dept: '', year: '' };
+  const nameText = (stu.name || '').trim() || 'طالبنا العزيز';
+  const details = [stu.dept, stu.year].filter(Boolean).join(' - ');
+  const greeting = details ? `أهلاً يا ${nameText} • ${details}` : `أهلاً يا ${nameText}`;
+  const greetingEl = document.getElementById('studentGreetingText');
+  if (greetingEl) greetingEl.textContent = greeting;
+
+  const collapsedBar = document.getElementById('studentCollapsedBar');
+  const expandedBody = document.getElementById('studentExpandedBody');
+  if (collapsedBar && expandedBody) {
+    collapsedBar.style.display = studentCardCollapsed ? 'flex' : 'none';
+    expandedBody.style.display = studentCardCollapsed ? 'none' : 'block';
+  }
+
+  const presetRow = document.getElementById('curriculumPresetRow');
+  const presetLabel = document.getElementById('curriculumPresetLabel');
+  if (presetRow) {
+    if ((stu.dept || '').trim() && (stu.year || '').trim()) {
+      presetRow.style.display = 'flex';
+      if (presetLabel) presetLabel.textContent = `📚 منهج مقترح جاهز لـ ${stu.dept} (${stu.year})`;
+    } else {
+      presetRow.style.display = 'none';
+    }
+  }
+}
+
+// External Curriculum Presets loaded dynamically from subjects.json
+const FALLBACK_CURRICULUM_DATA = {
+  tracks: {
+    prep: [
+      { name: 'رياضيات هندسية 1', credits: 3 },
+      { name: 'فيزياء هندسية', credits: 3 },
+      { name: 'كيمياء هندسية', credits: 2 },
+      { name: 'ميكانيكا هندسية (استاتيكا)', credits: 3 },
+      { name: 'رسم هندسي وإسقاط', credits: 3 },
+      { name: 'مبادئ البرمجة والحاسب', credits: 2 }
+    ],
+    elec_1: [
+      { name: 'دوائر كهربية 1', credits: 3 },
+      { name: 'رياضيات هندسية 3', credits: 3 },
+      { name: 'إلكترونيات فيزيائية', credits: 3 },
+      { name: 'برمجة وهياكل بيانات', credits: 3 },
+      { name: 'ميكانيكا هندسية (ديناميكا)', credits: 3 }
+    ]
+  },
+  custom: {}
+};
+
+let curriculumData = null;
+let curriculumFetchPromise = null;
+
+async function loadCurriculumData() {
+  if (curriculumData) return curriculumData;
+  if (!curriculumFetchPromise) {
+    curriculumFetchPromise = fetch('/subjects.json', { cache: 'no-cache' })
+      .then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(json => {
+        if (json && (json.tracks || json.custom)) {
+          curriculumData = json;
+          return curriculumData;
+        }
+        throw new Error('Invalid subjects.json structure');
+      })
+      .catch(() => {
+        curriculumData = FALLBACK_CURRICULUM_DATA;
+        return curriculumData;
+      });
+  }
+  return curriculumFetchPromise;
+}
+
+function resolveCurriculumPreset(dept, year) {
+  const data = curriculumData || FALLBACK_CURRICULUM_DATA;
+  const customKey = `${dept}__${year}`;
+  if (data.custom && Array.isArray(data.custom[customKey]) && data.custom[customKey].length > 0) {
+    return data.custom[customKey];
+  }
+  const tracks = data.tracks || FALLBACK_CURRICULUM_DATA.tracks;
+  if (year === 'الفرقة الإعدادية' || dept === 'إعدادي هندسة (عام)') {
+    return tracks.prep || FALLBACK_CURRICULUM_DATA.tracks.prep;
+  }
+  const yrNum = year === 'الفرقة الأولى' ? 1
+    : year === 'الفرقة الثانية' ? 2
+    : year === 'الفرقة الثالثة' ? 3 : 4;
+
+  let track = 'elec';
+  if (/حاسبات|اتصالات|الكترونيات/.test(dept)) track = 'comp';
+  else if (/ميكانيك|إنتاج|ميكاترونيات|طيران|بحرية/.test(dept)) track = 'mech';
+  else if (/مدنية|معمارية|مساحة/.test(dept)) track = 'civil';
+  else if (/كهرب|قوى والآلات/.test(dept)) track = 'elec';
+
+  return tracks[`${track}_${yrNum}`] || tracks[`elec_${yrNum}`] || FALLBACK_CURRICULUM_DATA.tracks.elec_1;
+}
+
+async function openCurriculumConfirmModal() {
+  const stu = state.studentInfo || {};
+  if (!stu.dept || !stu.year) {
+    showToast('⚠️ اختر التخصص والفرقة الدراسية أولاً');
+    return;
+  }
+  await loadCurriculumData();
+  const items = resolveCurriculumPreset(stu.dept, stu.year);
+  document.getElementById('curriculumConfirmTitle').textContent = `هل تريد تحميل مواد «${stu.dept}» (${stu.year})؟`;
+  document.getElementById('curriculumConfirmList').innerHTML = items.map((s, idx) =>
+    `<div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--border);">
+      <strong>${idx + 1}. ${escapeHtml(s.name)}</strong>
+      <span>${s.credits} ساعات</span>
+    </div>`
+  ).join('');
+  document.getElementById('curriculumConfirmModal').classList.add('open');
+}
+
+function applyCurriculumPreset(mode) {
+  const stu = state.studentInfo || {};
+  const items = resolveCurriculumPreset(stu.dept, stu.year);
+  const newSubjects = items.map(item => createDefaultSubject(item.name, Number(item.credits) || 3));
+  if (mode === 'replace') {
+    state.subjects = newSubjects;
+  } else {
+    state.subjects = state.subjects.concat(newSubjects);
+  }
+  state.activeSubjectId = newSubjects[0].id;
+  saveState();
+  closeModal('curriculumConfirmModal');
+  renderAll();
+  showToast(`⚡ تم تحميل ${newSubjects.length} مواد بنظام 60/40 بنجاح!`);
+}
+
+// AI Bulk Grade Entry
+function openBulkEntryModal() {
+  document.getElementById('bulkEntryModal').classList.add('open');
+}
+
+async function parseBulkGradesWithAI() {
+  const inputEl = document.getElementById('bulkGradesInput');
+  const btn = document.getElementById('bulkParseBtn');
+  const text = (inputEl?.value || '').trim();
+  if (!text) {
+    showToast('⚠️ الصق قائمة الدرجات أولاً');
+    return;
+  }
+
+  const sub = getActiveSubject();
+  migrateSubjectBreakdown(sub);
+  sub.cwMode = 'detailed';
+
+  const origLabel = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '⏳ جاري التحليل وتعبئة الكروت...';
+
+  try {
+    const res = await fetch('/api/parse-grades', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text,
+        existingAssessments: (sub.breakdown.assessments || []).map(a => ({
+          id: a.id,
+          name: a.name,
+          max: a.max
+        }))
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'تعذر تحليل الدرجات حالياً');
+    }
+
+    const items = Array.isArray(data.items) ? data.items : [];
+    if (items.length === 0) {
+      showToast('⚠️ لم يتم التعرف على درجات واضحة في النص');
+      return;
+    }
+
+    let updatedCount = 0;
+    let addedCount = 0;
+
+    items.forEach(parsed => {
+      const target = parsed.matchedId
+        ? sub.breakdown.assessments.find(a => a.id === parsed.matchedId)
+        : null;
+
+      if (target) {
+        if (parsed.max > 0) target.max = Number(parsed.max);
+        target.tbd = !!parsed.tbd;
+        target.score = parsed.tbd ? '' : Number(parsed.score);
+        updatedCount++;
+      } else {
+        sub.breakdown.assessments.push({
+          id: 'asm_ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          kind: /كويز|quiz/i.test(parsed.name || '') ? 'quiz' : 'custom',
+          name: parsed.name || 'بند تقييم',
+          score: parsed.tbd ? '' : Number(parsed.score),
+          max: Number(parsed.max) || 5,
+          tbd: !!parsed.tbd,
+          isDefault: false
+        });
+        addedCount++;
+      }
+    });
+
+    saveState();
+    renderAll();
+    closeModal('bulkEntryModal');
+    inputEl.value = '';
+    showToast(`✨ تم تعبئة ${updatedCount + addedCount} بنود تقييم بنجاح!`);
+  } catch (err) {
+    showToast('❌ ' + (err.message || 'حدث خطأ أثناء التحليل'));
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = origLabel;
+  }
 }
 
 function renderAll() {
@@ -3029,6 +4178,7 @@ function renderAll() {
   document.getElementById('stuSeat').value = stu.seat || '';
   document.getElementById('stuDept').value = stu.dept || '';
   document.getElementById('stuYear').value = stu.year || '';
+  renderStudentCardState();
   document.documentElement.setAttribute('data-theme', state.theme || 'light');
   document.getElementById('themeBtn').textContent = state.theme === 'light' ? '🌙' : '☀️';
 
@@ -3082,11 +4232,11 @@ function renderGradingScaleEditor() {
       <strong style="text-align:center; color:var(--primary);">${item.letter}</strong>
       <div>
         <span style="font-size:0.7rem; color:var(--text-muted); display:block;">من نسبة (%)</span>
-        <input type="number" class="gs-pct-input" data-idx="${idx}" value="${item.minPct}" step="0.5" min="0" max="100" style="padding:6px 8px;">
+        <input type="number" inputmode="decimal" class="gs-pct-input" data-idx="${idx}" value="${item.minPct}" step="0.5" min="0" max="100" style="padding:6px 8px;">
       </div>
       <div>
         <span style="font-size:0.7rem; color:var(--text-muted); display:block;">النقاط (GPA)</span>
-        <input type="number" class="gs-gpa-input" data-idx="${idx}" value="${item.gpa}" step="0.05" min="0" max="4" style="padding:6px 8px;">
+        <input type="number" inputmode="decimal" class="gs-gpa-input" data-idx="${idx}" value="${item.gpa}" step="0.05" min="0" max="4" style="padding:6px 8px;">
       </div>
     </div>
   `).join('');
@@ -3110,11 +4260,11 @@ function saveCustomGradeScale() {
   const current = JSON.parse(JSON.stringify(getGradeScale()));
   document.querySelectorAll('.gs-pct-input').forEach(inp => {
     const idx = Number(inp.dataset.idx);
-    current[idx].minPct = Number(inp.value) || 0;
+    current[idx].minPct = Math.min(100, Math.max(0, Number(inp.value) || 0));
   });
   document.querySelectorAll('.gs-gpa-input').forEach(inp => {
     const idx = Number(inp.dataset.idx);
-    current[idx].gpa = Number(inp.value) || 0;
+    current[idx].gpa = Math.min(4, Math.max(0, Number(inp.value) || 0));
   });
   state.customGradeScale = current;
   saveState();
@@ -3165,7 +4315,8 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
 
     const headCols = state.subjects.map(s => `<th>${escapeHtml(s.name)}</th>`).join('');
     const valCols = state.subjects.map(s => {
-      const item = (s.breakdown && s.breakdown[key]) ? s.breakdown[key] : { score: '', max: 0, tbd: true };
+      migrateSubjectBreakdown(s);
+      const item = (s.breakdown.assessments || []).find(a => a.kind === key) || { score: '', max: 0, tbd: true };
       const maxVal = Number(item.max) || 0;
       sumMax += maxVal;
       if (item.tbd || item.score === '' || s.cwMode === 'simple') {
@@ -3224,19 +4375,31 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
       let mid2Cell = '—';
       let sheetsCell = '—';
       let quizCell = '—';
+      let bonusCell = '—';
 
       if (sub.cwMode === 'detailed') {
-        const b = sub.breakdown;
-        if (!b.mid1.tbd && b.mid1.score !== '') mid1Cell = `${b.mid1.score} / ${b.mid1.max}`;
-        if (!b.mid2.tbd && b.mid2.score !== '') mid2Cell = `${b.mid2.score} / ${b.mid2.max}`;
-        if (!b.sheets.tbd && b.sheets.score !== '') sheetsCell = `${b.sheets.score} / ${b.sheets.max}`;
+        const list = sub.breakdown.assessments || [];
+        const m1 = list.find(a => a.kind === 'mid1');
+        const m2 = list.find(a => a.kind === 'mid2');
+        if (m1 && !m1.tbd && m1.score !== '') mid1Cell = `${m1.score} / ${m1.max}`;
+        if (m2 && !m2.tbd && m2.score !== '') mid2Cell = `${m2.score} / ${m2.max}`;
 
-        const activeQ = (b.quizzes || []).filter(q => !q.tbd && q.score !== '');
-        if (activeQ.length > 0) {
-          const qSum = activeQ.reduce((acc, q) => acc + (Number(q.score) || 0), 0);
-          const qMaxSum = activeQ.reduce((acc, q) => acc + (Number(q.max) || 0), 0);
+        const quizList = list.filter(a => isQuizAssessment(a) && !a.tbd && a.score !== '');
+        if (quizList.length > 0) {
+          const qSum = quizList.reduce((acc, q) => acc + (Number(q.score) || 0), 0);
+          const qMaxSum = quizList.reduce((acc, q) => acc + (Number(q.max) || 0), 0);
           quizCell = `${Math.round(qSum * 100) / 100} / ${qMaxSum}`;
         }
+
+        const otherList = list.filter(a => a.kind !== 'mid1' && a.kind !== 'mid2' && (mode !== 'cw' || a.kind !== 'attendance') && !isQuizAssessment(a) && !a.tbd && a.score !== '');
+        if (otherList.length > 0) {
+          const oSum = otherList.reduce((acc, o) => acc + (Number(o.score) || 0), 0);
+          const oMaxSum = otherList.reduce((acc, o) => acc + (Number(o.max) || 0), 0);
+          sheetsCell = `${Math.round(oSum * 100) / 100} / ${oMaxSum}`;
+        }
+
+        const attItem = list.find(a => a.kind === 'attendance' && !a.tbd && a.score !== '');
+        if (attItem) bonusCell = `${attItem.score} / ${attItem.max}`;
       }
 
       const reqPassCell = st.reqFinalPass > st.finalMax ? 'رأفة/مستحيل' : `${st.reqFinalPass} / ${st.finalMax}`;
@@ -3251,7 +4414,7 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
             <td>${mid2Cell}</td>
             <td>${sheetsCell}</td>
             <td>${quizCell}</td>
-            <td>${sub.breakdown?.bonus || 0}</td>
+            <td>${bonusCell}</td>
             <td class="opr-highlight-col">${st.earnedCw} / ${st.cwMax}</td>
           </tr>
         `;
@@ -3283,9 +4446,9 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
               <th>الساعات</th>
               <th>الميد الأول</th>
               <th>الميد الثاني</th>
-              <th>الشيتات/العملي</th>
+              <th>أسايمنت/عملي</th>
               <th>الكويزات</th>
-              <th>البونص</th>
+              <th>الحضور</th>
               <th>مجموع أعمال السنة</th>
             </tr>
           </thead>
@@ -3412,92 +4575,112 @@ window.addEventListener('beforeprint', () => {
 });
 
 
-function buildShareUrl(payloadObj) {
-  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payloadObj))));
-  const baseUrl = window.location.href.split('#')[0];
-  return baseUrl + '#share=' + encoded;
-}
+let pendingImportData = null;
 
-function copySubjectLink() {
-  const sub = getActiveSubject();
-  const clean = {
-    type: 'subject_template',
-    name: sub.name,
-    credits: sub.credits,
-    cwMax: sub.cwMax,
-    finalMax: sub.finalMax,
-    passPercent: sub.passPercent,
-    finalMinPercent: sub.finalMinPercent,
-    events: sub.events || []
-  };
-  const link = buildShareUrl(clean);
-  navigator.clipboard?.writeText(link);
-  showToast('🔗 تم نسخ رابط المادة المباشر! ابعته لزمايلك');
-}
-
-function copySemesterLink() {
-  const pack = {
-    type: 'semester_pack',
-    subjects: state.subjects.map(s => ({
-      name: s.name,
-      credits: s.credits,
-      cwMax: s.cwMax,
-      finalMax: s.finalMax,
-      passPercent: s.passPercent,
-      finalMinPercent: s.finalMinPercent,
-      events: s.events || []
-    }))
-  };
-  const link = buildShareUrl(pack);
-  navigator.clipboard?.writeText(link);
-  showToast('🔗 تم نسخ رابط حزمة الترم بالكامل! جاهز للمشاركة على جروب الدفعة');
-}
-
-function applyDecodedSharePayload(decoded) {
-  if (decoded.type === 'subject_template') {
-    const s = createDefaultSubject(decoded.name, decoded.credits);
-    s.cwMax = decoded.cwMax;
-    s.finalMax = decoded.finalMax;
-    s.passPercent = decoded.passPercent;
-    s.finalMinPercent = decoded.finalMinPercent;
-    s.events = decoded.events || [];
-    state.subjects.push(s);
-    state.activeSubjectId = s.id;
-    saveState();
-    renderAll();
-    showToast('✅ تم استيراد مادة «' + s.name + '» بنجاح');
-    return true;
-  } else if (decoded.type === 'semester_pack' && Array.isArray(decoded.subjects)) {
-    const imported = decoded.subjects.map(item => {
-      const s = createDefaultSubject(item.name, item.credits);
-      s.cwMax = item.cwMax;
-      s.finalMax = item.finalMax;
-      s.passPercent = item.passPercent;
-      s.finalMinPercent = item.finalMinPercent;
-      s.events = item.events || [];
+function decodeCompactMagicPayload(decoded) {
+  if (!decoded || !Array.isArray(decoded.subjects)) return null;
+  return {
+    uniSystem: decoded.uniSystem || 'gpa4',
+    prevGpa: Number(decoded.prevGpa) || 0,
+    prevCredits: Number(decoded.prevCredits) || 0,
+    subjects: decoded.subjects.map(item => {
+      const s = createDefaultSubject(item.n || item.name || 'مادة', Number(item.c ?? item.credits) || 3);
+      s.cwMax = Number(item.cw ?? item.cwMax) || 60;
+      s.finalMax = Number(item.f ?? item.finalMax) || 40;
+      s.passPercent = Number(item.p ?? item.passPercent) || 50;
+      s.finalMinPercent = Number(item.fm ?? item.finalMinPercent) ?? 30;
+      s.cwMode = item.m || 'detailed';
+      s.cwSimpleScore = Number(item.ss) || 0;
+      s.simFinal = Number(item.sf) || Math.round(s.finalMax * 0.6);
+      s.totalLectures = Number(item.tl) || 14;
+      s.deprivationPercent = Number(item.dp) || 25;
+      s.absences = Number(item.ab) || 0;
+      const rawAsm = item.a || item.assessments;
+      if (Array.isArray(rawAsm) && rawAsm.length > 0) {
+        s.breakdown.assessments = rawAsm.map((x, idx) => ({
+          id: 'asm_m_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 4),
+          kind: x.k || x.kind || 'custom',
+          name: x.n || x.name || 'بند تقييم',
+          score: x.sc !== undefined ? x.sc : '',
+          max: Number(x.mx ?? x.max) || 5,
+          tbd: !!(x.tb ?? x.tbd),
+          isDefault: !!(x.df ?? x.isDefault)
+        }));
+      }
+      s.events = item.e || item.events || [];
       return s;
-    });
-    if (imported.length > 0) {
-      state.subjects = imported;
-      state.activeSubjectId = imported[0].id;
-      saveState();
-      renderAll();
-      showToast('✅ تم تحميل حزمة الترم بالكامل (' + imported.length + ' مواد)');
-      return true;
-    }
+    })
+  };
+}
+
+function showImportConfirmModal(normalizedPayload) {
+  pendingImportData = normalizedPayload;
+  const previewEl = document.getElementById('importConfirmPreview');
+  if (previewEl) {
+    previewEl.innerHTML = normalizedPayload.subjects.map((s, idx) =>
+      `<div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid var(--border);">
+        <strong>${idx + 1}. ${escapeHtml(s.name)}</strong>
+        <span>${s.credits} ساعات</span>
+      </div>`
+    ).join('');
   }
-  return false;
+  document.getElementById('importConfirmModal').classList.add('open');
+}
+
+function confirmPendingImport(mode) {
+  if (!pendingImportData) return;
+  if (mode === 'replace') {
+    state.subjects = pendingImportData.subjects;
+    state.uniSystem = pendingImportData.uniSystem || state.uniSystem;
+    if (pendingImportData.prevGpa) state.prevGpa = pendingImportData.prevGpa;
+    if (pendingImportData.prevCredits) state.prevCredits = pendingImportData.prevCredits;
+    state.activeSubjectId = state.subjects[0].id;
+  } else {
+    state.subjects = state.subjects.concat(pendingImportData.subjects);
+    state.activeSubjectId = pendingImportData.subjects[0].id;
+  }
+  const count = pendingImportData.subjects.length;
+  pendingImportData = null;
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+  saveState();
+  closeModal('importConfirmModal');
+  renderAll();
+  showToast(`✅ تم تحميل ${count} مواد بنجاح!`);
+}
+
+function cancelPendingImport() {
+  pendingImportData = null;
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+  closeModal('importConfirmModal');
 }
 
 function checkUrlHashImport() {
   const hash = window.location.hash || '';
-  if (hash.startsWith('#share=')) {
+  if (hash.startsWith('#data=')) {
+    const raw = hash.slice(6).trim();
+    if (!raw) return;
+    try {
+      const jsonStr = (typeof LZString !== 'undefined')
+        ? LZString.decompressFromEncodedURIComponent(raw)
+        : decodeURIComponent(escape(atob(raw)));
+      if (!jsonStr) return;
+      const decoded = JSON.parse(jsonStr);
+      const normalized = decodeCompactMagicPayload(decoded);
+      if (normalized && normalized.subjects.length > 0) {
+        showImportConfirmModal(normalized);
+      }
+    } catch (e) {}
+  } else if (hash.startsWith('#share=')) {
     const raw = hash.slice(7).trim();
     if (!raw) return;
     try {
       const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
-      if (applyDecodedSharePayload(decoded)) {
-        history.replaceState(null, '', window.location.pathname + window.location.search);
+      if (decoded.type === 'subject_template') {
+        const normalized = decodeCompactMagicPayload({ subjects: [decoded] });
+        if (normalized) showImportConfirmModal(normalized);
+      } else if (decoded.type === 'semester_pack' && Array.isArray(decoded.subjects)) {
+        const normalized = decodeCompactMagicPayload(decoded);
+        if (normalized) showImportConfirmModal(normalized);
       }
     } catch (e) {}
   }
@@ -3612,6 +4795,7 @@ function initPwaOffline() {
 loadState();
 checkUrlHashImport();
 renderAll();
+loadCurriculumData();
 initPwaOffline();
 if (!state.onboarded) {
   state.onboarded = true;

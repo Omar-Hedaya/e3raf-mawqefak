@@ -1,0 +1,8 @@
+{
+  "name": "اعرف موقفك | حاسبة الدرجات والـ GPA لطلاب الجامعات",
+  "description": "تطبيق شامل لطلاب الجامعات لحساب درجات أعمال السنة، الدرجة المطلوبة في الفاينل، متابعة الغياب، ومحاكي الـ GPA",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

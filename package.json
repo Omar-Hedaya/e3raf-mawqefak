@@ -1,15 +1,24 @@
 {
   "name": "e3raf-mawqefak",
   "version": "1.0.0",
+  "type": "module",
   "description": "حاسبة درجات وموقف الطلاب",
-  "main": "index.html",
+  "main": "server.ts",
   "scripts": {
-    "dev": "serve . -l tcp://0.0.0.0:3000 -s -n --no-port-switching",
-    "start": "serve . -l tcp://0.0.0.0:3000 -s -n --no-port-switching",
-    "build": "node -e \"const fs=require('fs'); if(!fs.existsSync('index.html')) process.exit(1); console.log('Static build verified: index.html');\"",
-    "lint": "node -e \"const fs=require('fs'); const html=fs.readFileSync('index.html','utf8'); const m=html.match(/<script>([\\s\\S]*?)<\\/script>/); if(!m) process.exit(1); new Function(m[1]); console.log('Syntax check passed');\""
+    "dev": "tsx watch server.ts",
+    "start": "node server.ts",
+    "build": "tsc --noEmit && node -e \"const fs=require('fs'); if(!fs.existsSync('index.html')) process.exit(1); console.log('Build verified');\"",
+    "lint": "tsc --noEmit && node -e \"const fs=require('fs'); const html=fs.readFileSync('index.html','utf8'); const m=html.match(/<script>([\\s\\S]*?)<\\/script>/); if(!m) process.exit(1); new Function(m[1]); console.log('Syntax check passed');\""
   },
   "dependencies": {
-    "serve": "^14.2.1"
+    "@google/genai": "^3.6.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "express": "^5.3.0",
+    "lz-string": "^1.5.0",
+    "qrcode-generator": "^2.0.4",
+    "serve": "^14.2.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
   }
 }
