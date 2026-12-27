@@ -160,7 +160,7 @@ header {
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  background: linear-gradient(135deg, #2563eb, #1e40af);
+  background: transparent;
   color: #fff;
   display: flex;
   align-items: center;
@@ -168,7 +168,13 @@ header {
   font-size: 0.95rem;
   font-weight: 900;
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  overflow: hidden;
   flex-shrink: 0;
+}
+.brand-logo svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 .brand-text {
   display: flex;
@@ -1755,23 +1761,21 @@ input[type="range"] {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  background: radial-gradient(circle at 50% 30%, #1d4ed8 0%, #0f172a 55%, #020617 100%);
+  background-color: #0f172a;
   color: #fff;
   opacity: 1;
   overflow: hidden;
-  transition: opacity 0.45s ease;
+  transition: opacity 0.42s ease;
   will-change: opacity;
 }
 #appSplash::before {
   content: '';
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 300px;
-  height: 300px;
-  transform: translate(-50%, -62%);
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.32) 0%, rgba(37, 99, 235, 0.1) 45%, transparent 72%);
+  inset: 0;
+  background: radial-gradient(circle at 50% 35%, rgba(29, 78, 216, 0.48) 0%, rgba(15, 23, 42, 0.2) 52%, rgba(2, 6, 23, 0.5) 100%);
   pointer-events: none;
+  opacity: 0;
+  animation: splashGlowIn 0.5s ease 0.05s both;
 }
 #appSplash.is-hidden {
   opacity: 0;
@@ -1785,10 +1789,12 @@ input[type="range"] {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 18px 48px rgba(37, 99, 235, 0.45), 0 0 0 10px rgba(255, 255, 255, 0.05);
+  opacity: 1;
+  transform: scale(1);
+  box-shadow: 0 18px 48px rgba(37, 99, 235, 0.38), 0 0 0 10px rgba(255, 255, 255, 0.04);
   overflow: hidden;
-  will-change: transform, opacity;
-  animation: splashBounceIn 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  will-change: transform, box-shadow;
+  animation: splashLogoSettle 0.6s ease both;
 }
 .splash-badge svg {
   width: 100%;
@@ -1802,7 +1808,7 @@ input[type="range"] {
   letter-spacing: 0.2px;
   margin-top: 4px;
   will-change: transform, opacity;
-  animation: splashFadeUp 0.55s ease 0.16s both;
+  animation: splashFadeUp 0.42s ease 0.08s both;
 }
 .splash-tagline {
   position: relative;
@@ -1811,7 +1817,7 @@ input[type="range"] {
   opacity: 0.78;
   margin-top: -6px;
   will-change: transform, opacity;
-  animation: splashFadeUp 0.55s ease 0.26s both;
+  animation: splashFadeUp 0.42s ease 0.16s both;
 }
 .splash-progress {
   position: relative;
@@ -1821,6 +1827,7 @@ input[type="range"] {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.18);
   overflow: hidden;
+  animation: splashGlowIn 0.35s ease 0.12s both;
 }
 .splash-progress-fill {
   width: 100%;
@@ -1829,19 +1836,45 @@ input[type="range"] {
   background: linear-gradient(90deg, #93c5fd, #ffffff, #60a5fa);
   transform-origin: right center;
   will-change: transform;
-  animation: splashLoadBar 0.95s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: splashLoadBar 0.65s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
-@keyframes splashBounceIn {
-  0% { opacity: 0; transform: scale(0.55); }
-  70% { opacity: 1; transform: scale(1.08); }
-  100% { opacity: 1; transform: scale(1); }
+.welcome-logo-badge {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 10px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.28);
+}
+.welcome-logo-badge svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.footer-brand-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+@keyframes splashGlowIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes splashLogoSettle {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.03); }
+  100% { transform: scale(1); }
 }
 @keyframes splashFadeUp {
-  0% { opacity: 0; transform: translateY(14px); }
+  0% { opacity: 0; transform: translateY(10px); }
   100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes splashLoadBar {
-  0% { transform: scaleX(0.08); }
+  0% { transform: scaleX(0.12); }
   100% { transform: scaleX(1); }
 }
 @keyframes fadeInUp {
@@ -1869,9 +1902,11 @@ input[type="range"] {
 }
 @media (prefers-reduced-motion: reduce) {
   #appSplash,
+  #appSplash::before,
   .splash-badge,
   .splash-title,
   .splash-tagline,
+  .splash-progress,
   .splash-progress-fill,
   .tab-section.active,
   .card,
@@ -2323,36 +2358,41 @@ input[type="range"] {
 </head>
 <body>
 
+<!-- Reusable Brand Logo Emblem Sprite -->
+<svg width="0" height="0" style="position:absolute; width:0; height:0; overflow:hidden;" aria-hidden="true">
+  <defs>
+    <linearGradient id="brandCapBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <radialGradient id="brandCapGlow" cx="50%" cy="22%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brandCapGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <symbol id="brand-cap-emblem" viewBox="0 0 100 100">
+    <rect width="100" height="100" rx="24" fill="url(#brandCapBg)"/>
+    <rect width="100" height="100" rx="24" fill="url(#brandCapGlow)"/>
+    <rect x="2" y="2" width="96" height="96" rx="22" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
+    <path d="M50 24L84 40L50 56L16 40Z" fill="#ffffff"/>
+    <path d="M50 24L84 40L50 48L16 40Z" fill="#e2e8f0" fill-opacity="0.45"/>
+    <path d="M30 48.5V62.5C30 68.5 39 73 50 73C61 73 70 68.5 70 62.5V48.5L50 58Z" fill="#dbeafe"/>
+    <path d="M50 58L70 48.5V62.5C70 68.5 61 73 50 73Z" fill="#bfdbfe" fill-opacity="0.6"/>
+    <path d="M50 40L76 46V64" fill="none" stroke="url(#brandCapGold)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="50" cy="40" r="3" fill="#fde047"/>
+    <circle cx="76" cy="65.5" r="3.6" fill="#fbbf24"/>
+  </symbol>
+</svg>
+
 <!-- Custom Animated Splash Screen -->
 <div id="appSplash" aria-hidden="true">
   <div class="splash-badge">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="84" height="84" role="img" aria-label="اعرف موقفك">
-      <defs>
-        <linearGradient id="splashIconBg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#0f172a"/>
-          <stop offset="50%" stop-color="#1e3a8a"/>
-          <stop offset="100%" stop-color="#2563eb"/>
-        </linearGradient>
-        <radialGradient id="splashIconGlow" cx="50%" cy="22%" r="60%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
-          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="splashIconGold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#fde047"/>
-          <stop offset="100%" stop-color="#f59e0b"/>
-        </linearGradient>
-      </defs>
-      <rect width="100" height="100" rx="24" fill="url(#splashIconBg)"/>
-      <rect width="100" height="100" rx="24" fill="url(#splashIconGlow)"/>
-      <rect x="2" y="2" width="96" height="96" rx="22" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
-      <path d="M50 24L84 40L50 56L16 40Z" fill="#ffffff"/>
-      <path d="M50 24L84 40L50 48L16 40Z" fill="#e2e8f0" fill-opacity="0.45"/>
-      <path d="M30 48.5V62.5C30 68.5 39 73 50 73C61 73 70 68.5 70 62.5V48.5L50 58Z" fill="#dbeafe"/>
-      <path d="M50 58L70 48.5V62.5C70 68.5 61 73 50 73Z" fill="#bfdbfe" fill-opacity="0.6"/>
-      <path d="M50 40L76 46V64" fill="none" stroke="url(#splashIconGold)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="50" cy="40" r="3" fill="#fde047"/>
-      <circle cx="76" cy="65.5" r="3.6" fill="#fbbf24"/>
-    </svg>
+    <svg viewBox="0 0 100 100" width="92" height="92" role="img" aria-label="اعرف موقفك"><use href="#brand-cap-emblem"/></svg>
   </div>
   <div class="splash-title">اعرف موقفك</div>
   <div class="splash-tagline">رفيقك الذكي للدرجات والـ GPA</div>
@@ -2371,7 +2411,7 @@ input[type="range"] {
 <header>
   <div class="header-inner">
     <div class="brand">
-      <div class="brand-logo">🎓</div>
+      <div class="brand-logo"><svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><use href="#brand-cap-emblem"/></svg></div>
       <div class="brand-text">
         <div class="brand-title-row">
           <h1>اعرف موقفك</h1>
@@ -2971,7 +3011,7 @@ input[type="range"] {
   </section>
   <!-- App Footer -->
   <footer class="no-print" style="text-align:center; padding:18px 10px 8px; color:var(--text-muted); font-size:0.78rem; border-top:1px solid var(--border); margin-top:20px;">
-    <div style="font-weight:800; color:var(--text); margin-bottom:4px;">🎓 اعرف موقفك — رفيقك الذكي في الجامعة</div>
+    <div class="footer-brand-row"><svg viewBox="0 0 100 100" width="18" height="18" aria-hidden="true" style="flex-shrink:0;"><use href="#brand-cap-emblem"/></svg><span>اعرف موقفك — رفيقك الذكي في الجامعة</span></div>
     <div>
       عندك اقتراح أو تعديل في لائحة كليتك؟
       <a href="https://t.me/ai_summary_help" target="_blank" rel="noopener" style="color:var(--primary); font-weight:800; text-decoration:none;">تواصل معنا عبر تليجرام ↗</a>
@@ -3175,7 +3215,7 @@ input[type="range"] {
 <!-- MODAL: Welcome / Onboarding -->
 <div id="welcomeModal" class="modal-backdrop">
   <div class="modal-card" style="text-align:center;">
-    <div style="font-size:2.5rem; margin-bottom:6px;">🎓</div>
+    <div class="welcome-logo-badge"><svg viewBox="0 0 100 100" width="56" height="56" aria-hidden="true"><use href="#brand-cap-emblem"/></svg></div>
     <h2 style="margin:0 0 6px; font-size:1.2rem; font-weight:900;">أهلاً بيك في «اعرف موقفك»</h2>
     <p style="font-size:0.84rem; color:var(--text-muted); line-height:1.6;">أداتك الذكية لحساب درجات أعمال السنة، الدرجة المطلوبة في الفاينل لكل تقدير، الغياب، والمعدل التراكمي.</p>
     <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px;">
@@ -5872,7 +5912,65 @@ function renderShareCanvas() {
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
   ctx.font = 'bold 24px "Noto Sans Arabic", sans-serif';
-  ctx.fillText('🎓 اعرف موقفك', 270, 85);
+  const titleText = 'اعرف موقفك';
+  const textW = ctx.measureText(titleText).width;
+  const iconSize = 30;
+  const gap = 8;
+  const totalHeaderW = iconSize + gap + textW;
+  const startX = 270 - totalHeaderW / 2;
+  // Draw matching brand squircle emblem
+  const ex = startX;
+  const ey = 62;
+  const s = iconSize;
+  const bgGrad = ctx.createLinearGradient(ex, ey, ex + s, ey + s);
+  bgGrad.addColorStop(0, '#0f172a');
+  bgGrad.addColorStop(0.5, '#1e3a8a');
+  bgGrad.addColorStop(1, '#2563eb');
+  ctx.fillStyle = bgGrad;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(ex, ey, s, s, s * 0.24);
+  else ctx.rect(ex, ey, s, s);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  // White mortarboard
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(ex + s * 0.50, ey + s * 0.24);
+  ctx.lineTo(ex + s * 0.84, ey + s * 0.40);
+  ctx.lineTo(ex + s * 0.50, ey + s * 0.56);
+  ctx.lineTo(ex + s * 0.16, ey + s * 0.40);
+  ctx.closePath();
+  ctx.fill();
+  // Cap base
+  ctx.fillStyle = '#dbeafe';
+  ctx.beginPath();
+  ctx.moveTo(ex + s * 0.30, ey + s * 0.49);
+  ctx.lineTo(ex + s * 0.50, ey + s * 0.58);
+  ctx.lineTo(ex + s * 0.70, ey + s * 0.49);
+  ctx.lineTo(ex + s * 0.70, ey + s * 0.63);
+  ctx.quadraticCurveTo(ex + s * 0.50, ey + s * 0.74, ex + s * 0.30, ey + s * 0.63);
+  ctx.closePath();
+  ctx.fill();
+  // Gold tassel
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(ex + s * 0.50, ey + s * 0.40);
+  ctx.lineTo(ex + s * 0.76, ey + s * 0.46);
+  ctx.lineTo(ex + s * 0.76, ey + s * 0.64);
+  ctx.stroke();
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath();
+  ctx.arc(ex + s * 0.76, ey + s * 0.655, s * 0.036, 0, Math.PI * 2);
+  ctx.fill();
+  // Header title text
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'left';
+  ctx.fillText(titleText, ex + iconSize + gap, 85);
+  ctx.textAlign = 'center';
 
   if (shareCardType === 'subject') {
     const sub = getActiveSubject();
@@ -7818,12 +7916,12 @@ initPwaOffline();
   const splash = document.getElementById('appSplash');
   if (!splash) return;
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const delay = reduced ? 200 : 1000;
+  const delay = reduced ? 180 : 700;
   setTimeout(() => {
     splash.classList.add('is-hidden');
     setTimeout(() => {
       if (splash.parentNode) splash.remove();
-    }, reduced ? 50 : 500);
+    }, reduced ? 50 : 450);
   }, delay);
 })();
 if (!state.onboarded) {
