@@ -2114,6 +2114,14 @@ input[type="range"] {
           <div id="stuYearReadonly" class="stu-readonly-value" style="display:none;"></div>
         </div>
       </div>
+      <div id="globalUniSystemRow" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <label for="globalUniSystemSelect" style="font-size:0.78rem; font-weight:800; color:var(--text);">⚖️ نظام التقديرات</label>
+        <select id="globalUniSystemSelect" style="flex:1 1 200px; max-width:260px; font-size:0.8rem;" onchange="changeUniSystem(this.value)">
+          <option value="gpa4">كريديت (GPA 4.0)</option>
+          <option value="percent">نسبة مئوية (%)</option>
+          <option value="german">النظام الألماني (0.7 – 5.0)</option>
+        </select>
+      </div>
       <div id="curriculumPresetRow" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
         <span id="curriculumPresetLabel" style="font-size:0.75rem; font-weight:700; color:var(--text-muted);"></span>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -2462,8 +2470,9 @@ input[type="range"] {
           <button type="button" class="icon-btn ai-btn" onclick="openSmartImportModal()">🤖 استيراد الدرجات (AI)</button>
           <button type="button" class="icon-btn primary" onclick="openMagicShareModal()">🔗 مشاركة / حفظ موادي</button>
           <select id="uniSystemSelect" style="width:auto; max-width:100%; font-size:0.78rem;" onchange="changeUniSystem(this.value)">
-            <option value="gpa4">نظام الساعات المعتمدة (من 4.0)</option>
-            <option value="percent">نظام النسب المئوية العام (%)</option>
+            <option value="gpa4">كريديت (GPA 4.0)</option>
+            <option value="percent">نسبة مئوية (%)</option>
+            <option value="german">النظام الألماني (0.7 – 5.0)</option>
           </select>
         </div>
       </div>
@@ -3273,6 +3282,72 @@ const DEFAULT_GRADE_SCALE = [
   { letter: 'D-', minPct: 50, gpa: 0.7, label: 'مقبول منخفض', cls: 'pill-warning' }
 ];
 
+const GERMAN_GPA_MAP = {
+  'A+': 0.7,
+  'A':  1.0,
+  'A-': 1.3,
+  'B+': 1.7,
+  'B':  2.0,
+  'B-': 2.3,
+  'C+': 2.7,
+  'C':  3.0,
+  'C-': 3.3,
+  'D+': 3.7,
+  'D':  4.0,
+  'D-': 4.0,
+  'F':  5.0
+};
+
+function isGermanSystem() {
+  return state.uniSystem === 'german';
+}
+
+function isPctSystem() {
+  return state.uniSystem === 'percent';
+}
+
+function getSystemBounds() {
+  if (isPctSystem()) {
+    return { min: 0, max: 100, step: 0.5, defaultTarget: 85, placeholder: 'مثال: 82.5' };
+  }
+  if (isGermanSystem()) {
+    return { min: 0.7, max: 5.0, step: 0.1, defaultTarget: 1.7, placeholder: 'مثال: 1.7' };
+  }
+  return { min: 0, max: 4.0, step: 0.05, defaultTarget: 3.0, placeholder: 'مثال: 2.85' };
+}
+
+function getEffectiveGradeGpa(gradeObj) {
+  if (!gradeObj) return isGermanSystem() ? 5.0 : 0.0;
+  if (isGermanSystem()) {
+    return Object.prototype.hasOwnProperty.call(GERMAN_GPA_MAP, gradeObj.letter)
+      ? GERMAN_GPA_MAP[gradeObj.letter]
+      : 5.0;
+  }
+  return Number(gradeObj.gpa) || 0;
+}
+
+function syncGradingSystemUI() {
+  const sys = (state.uniSystem === 'percent' || state.uniSystem === 'german' || state.uniSystem === 'gpa4')
+    ? state.uniSystem
+    : 'gpa4';
+  state.uniSystem = sys;
+  const globalSel = document.getElementById('globalUniSystemSelect');
+  const gpaSel = document.getElementById('uniSystemSelect');
+  if (globalSel) globalSel.value = sys;
+  if (gpaSel) gpaSel.value = sys;
+
+  const ctTypeSel = document.getElementById('customTargetType');
+  if (ctTypeSel) {
+    const gpaOpt = ctTypeSel.querySelector('option[value="gpa"]');
+    if (gpaOpt) {
+      gpaOpt.textContent = sys === 'german'
+        ? 'نقاط النظام الألماني (0.7 - 5.0)'
+        : 'نقاط GPA للمادة (من 4.0)';
+    }
+  }
+  renderCustomTargetInputField();
+}
+
 function getGradeScale() {
   if (Array.isArray(state.customGradeScale) && state.customGradeScale.length === DEFAULT_GRADE_SCALE.length) {
     return state.customGradeScale;
@@ -3282,12 +3357,12 @@ function getGradeScale() {
 
 function getGradeInfo(percent, passPercent = 50) {
   if (percent < (Number(passPercent) || 50)) {
-    return { letter: 'F', minPct: 0, label: 'راسب', gpa: 0.0, cls: 'pill-danger' };
+    return { letter: 'F', minPct: 0, label: 'راسب', gpa: isGermanSystem() ? 5.0 : 0.0, cls: 'pill-danger' };
   }
   for (const g of getGradeScale()) {
     if (percent >= g.minPct) return g;
   }
-  return { letter: 'F', minPct: 0, label: 'راسب', gpa: 0.0, cls: 'pill-danger' };
+  return { letter: 'F', minPct: 0, label: 'راسب', gpa: isGermanSystem() ? 5.0 : 0.0, cls: 'pill-danger' };
 }
 
 function getMinPercentForGradeLetter(letter) {
@@ -3296,9 +3371,23 @@ function getMinPercentForGradeLetter(letter) {
 }
 
 function getMinPercentForGpa(gpaVal) {
-  const g = Number(gpaVal) || 0;
+  const g = Number(gpaVal);
+  if (isGermanSystem()) {
+    const target = Number.isNaN(g) ? 5.0 : g;
+    // Scale is ordered highest grade (A+/0.7) -> lowest passing grade (D-/4.0)
+    const scale = getGradeScale();
+    let bestPct = 0;
+    for (const item of scale) {
+      const itemGerman = GERMAN_GPA_MAP[item.letter] ?? 4.0;
+      if (itemGerman <= target + 1e-6) {
+        bestPct = item.minPct;
+      }
+    }
+    return bestPct;
+  }
+  const target = g || 0;
   for (const item of getGradeScale()) {
-    if (g >= item.gpa) return item.minPct;
+    if (target >= item.gpa) return item.minPct;
   }
   return 0;
 }
@@ -3847,6 +3936,14 @@ function renderCustomTargetInputField() {
         ${grades.map(g => `<option value="${g}" ${g === cur ? 'selected' : ''}>تقدير ${g}</option>`).join('')}
       </select>
     `;
+  } else if (isGermanSystem()) {
+    const rawVal = Number(sub.customTarget.val);
+    const curGpa = (!Number.isNaN(rawVal) && rawVal >= 0.7 && rawVal <= 5.0) ? rawVal : 1.7;
+    sub.customTarget.val = curGpa;
+    container.innerHTML = `
+      <label>نقاط النظام الألماني (0.7 - 5.0)</label>
+      <input type="number" inputmode="decimal" id="customTargetVal" step="0.1" min="0.7" max="5" value="${curGpa}" oninput="saveCustomTargetVal(this.value, this)">
+    `;
   } else {
     const curGpa = Number(sub.customTarget.val) <= 4 ? sub.customTarget.val : 3.7;
     sub.customTarget.val = curGpa;
@@ -3876,8 +3973,13 @@ function saveCustomTargetVal(val, inputEl) {
     finalVal = n;
   } else if (type === 'gpa' && val !== '') {
     let n = Number(val);
-    if (n < 0) { n = 0; if (inputEl) inputEl.value = 0; flashInputGuard(inputEl, '⚠️ نقاط GPA لا تقل عن 0'); }
-    else if (n > 4) { n = 4; if (inputEl) inputEl.value = 4; flashInputGuard(inputEl, '⚠️ نقاط GPA لا تتجاوز 4.00'); }
+    if (isGermanSystem()) {
+      if (n < 0.7) { n = 0.7; if (inputEl) inputEl.value = 0.7; flashInputGuard(inputEl, '⚠️ نقاط النظام الألماني لا تقل عن 0.7'); }
+      else if (n > 5) { n = 5; if (inputEl) inputEl.value = 5; flashInputGuard(inputEl, '⚠️ نقاط النظام الألماني لا تتجاوز 5.0'); }
+    } else {
+      if (n < 0) { n = 0; if (inputEl) inputEl.value = 0; flashInputGuard(inputEl, '⚠️ نقاط GPA لا تقل عن 0'); }
+      else if (n > 4) { n = 4; if (inputEl) inputEl.value = 4; flashInputGuard(inputEl, '⚠️ نقاط GPA لا تتجاوز 4.00'); }
+    }
     finalVal = n;
   }
   sub.customTarget.val = finalVal;
@@ -4094,7 +4196,9 @@ function updateCalculatedUI() {
       labelText = `هدف مخصص: تقدير ${sub.customTarget.val} (${targetPct}%)`;
     } else {
       targetPct = getMinPercentForGpa(sub.customTarget.val);
-      labelText = `هدف مخصص: GPA ${sub.customTarget.val} (${targetPct}%)`;
+      labelText = isGermanSystem()
+        ? `هدف مخصص: النظام الألماني ${sub.customTarget.val} (${targetPct}%)`
+        : `هدف مخصص: GPA ${sub.customTarget.val} (${targetPct}%)`;
     }
     const targetScore = stats.totalMax * (targetPct / 100);
     let reqCustom = Math.max(0, targetScore - stats.earnedCw - stats.graceMarks);
@@ -4235,22 +4339,36 @@ function renderRadar() {
 
 // Render GPA, Rescue & Archive Tab
 function changeUniSystem(val) {
-  state.uniSystem = val;
+  state.uniSystem = (val === 'percent' || val === 'german' || val === 'gpa4') ? val : 'gpa4';
+  const targetSemEl = document.getElementById('targetSemGpa');
+  const plannerTargetEl = document.getElementById('plannerTargetGpa');
+  const bounds = getSystemBounds();
+  if (targetSemEl) targetSemEl.value = bounds.defaultTarget;
+  if (plannerTargetEl) plannerTargetEl.value = state.uniSystem === 'percent' ? 85 : (state.uniSystem === 'german' ? 1.7 : 3.20);
   saveState();
+  syncGradingSystemUI();
   renderGpaTab();
+  updateCalculatedUI();
 }
 
 function updateGpaSettings(field, val, inputEl) {
-  const maxGpa = state.uniSystem === 'percent' ? 100 : 4.0;
-  let num = Number(val) || 0;
-  if (num < 0) {
+  const bounds = getSystemBounds();
+  let num = Number(val);
+  if (val === '' || Number.isNaN(num)) num = 0;
+  if (field === 'prevGpa' && val !== '') {
+    if (num < bounds.min) {
+      num = bounds.min;
+      if (inputEl) inputEl.value = bounds.min;
+      flashInputGuard(inputEl, `⚠️ المعدل لا يقل عن ${bounds.min}`);
+    } else if (num > bounds.max) {
+      num = bounds.max;
+      if (inputEl) inputEl.value = bounds.max;
+      flashInputGuard(inputEl, `⚠️ المعدل لا يمكن أن يتجاوز ${bounds.max}`);
+    }
+  } else if (num < 0) {
     num = 0;
     if (inputEl) inputEl.value = 0;
     flashInputGuard(inputEl, '⚠️ القيمة لا يمكن أن تكون سالبة');
-  } else if (field === 'prevGpa' && num > maxGpa) {
-    num = maxGpa;
-    if (inputEl) inputEl.value = maxGpa;
-    flashInputGuard(inputEl, `⚠️ المعدل لا يمكن أن يتجاوز ${maxGpa}`);
   }
   state[field] = num;
   saveState();
@@ -4258,16 +4376,35 @@ function updateGpaSettings(field, val, inputEl) {
 }
 
 function renderGpaTab(sourceInputEl) {
-  document.getElementById('uniSystemSelect').value = state.uniSystem;
-  const isPctSys = state.uniSystem === 'percent';
-  const maxAllowed = isPctSys ? 100 : 4.0;
+  const globalSel = document.getElementById('globalUniSystemSelect');
+  const gpaSel = document.getElementById('uniSystemSelect');
+  if (globalSel) globalSel.value = state.uniSystem;
+  if (gpaSel) gpaSel.value = state.uniSystem;
+
+  const isPctSys = isPctSystem();
+  const isGermanSys = isGermanSystem();
+  const bounds = getSystemBounds();
+  const maxAllowed = bounds.max;
+  const minAllowed = bounds.min;
   const prevGpaEl = document.getElementById('prevGpa');
   const targetSemEl = document.getElementById('targetSemGpa');
+  prevGpaEl.min = minAllowed;
   prevGpaEl.max = maxAllowed;
-  prevGpaEl.placeholder = isPctSys ? 'مثال: 82.5' : 'مثال: 2.85';
+  prevGpaEl.step = isPctSys ? '0.1' : (isGermanSys ? '0.1' : '0.01');
+  prevGpaEl.placeholder = bounds.placeholder;
+  targetSemEl.min = minAllowed;
   targetSemEl.max = maxAllowed;
-  if (isPctSys && Number(targetSemEl.value) <= 4) targetSemEl.value = 85;
-  if (!isPctSys && Number(targetSemEl.value) > 4) {
+  targetSemEl.step = isPctSys ? '0.5' : (isGermanSys ? '0.1' : '0.05');
+
+  if (isPctSys && Number(targetSemEl.value) <= 5) targetSemEl.value = 85;
+  else if (isGermanSys && (Number(targetSemEl.value) < 0.7 || Number(targetSemEl.value) > 5.0)) {
+    if (sourceInputEl === targetSemEl) {
+      targetSemEl.value = Number(targetSemEl.value) < 0.7 ? 0.7 : 5.0;
+      flashInputGuard(targetSemEl, '⚠️ المعدل في النظام الألماني بين 0.7 و 5.0');
+    } else {
+      targetSemEl.value = 1.7;
+    }
+  } else if (!isPctSys && !isGermanSys && Number(targetSemEl.value) > 4) {
     if (sourceInputEl === targetSemEl) {
       targetSemEl.value = 4.0;
       flashInputGuard(targetSemEl, '⚠️ المعدل المستهدف لا يتجاوز 4.00');
@@ -4275,7 +4412,7 @@ function renderGpaTab(sourceInputEl) {
       targetSemEl.value = 3.00;
     }
   }
-  if (Number(targetSemEl.value) < 0) targetSemEl.value = 0;
+  if (Number(targetSemEl.value) < minAllowed) targetSemEl.value = minAllowed;
   if (document.activeElement !== prevGpaEl) prevGpaEl.value = state.prevGpa || '';
   const prevCreditsEl = document.getElementById('prevCredits');
   if (document.activeElement !== prevCreditsEl) prevCreditsEl.value = state.prevCredits || '';
@@ -4290,8 +4427,9 @@ function renderGpaTab(sourceInputEl) {
     const totalEst = Math.min(st.totalMax, st.earnedCw + sub.simFinal + st.graceMarks);
     const pct = st.totalMax > 0 ? (totalEst / st.totalMax) * 100 : 0;
     const g = sub.simFinal < st.finalMinRequired
-      ? { letter: 'F', gpa: 0, cls: 'pill-danger' }
+      ? { letter: 'F', gpa: isGermanSys ? 5.0 : 0, cls: 'pill-danger' }
       : getGradeInfo(pct, sub.passPercent);
+    const effGpa = getEffectiveGradeGpa(g);
 
     const cr = Number(sub.credits) || 3;
     const isExcluded = !!sub.excludeFromGpa;
@@ -4299,7 +4437,7 @@ function renderGpaTab(sourceInputEl) {
     totalDisplayCredits += cr;
     if (!isExcluded) {
       semCredits += cr;
-      semPoints += g.gpa * cr;
+      semPoints += effGpa * cr;
       semPercentWeighted += pct * cr;
     }
 
@@ -4307,6 +4445,10 @@ function renderGpaTab(sourceInputEl) {
     const pfBadge = isExcluded
       ? `<span class="pill ${isPassed ? 'pill-success' : 'pill-danger'}" style="font-size:0.68rem;">${isPassed ? 'ناجح (خارج المعدل)' : 'راسب (خارج المعدل)'}</span>`
       : '';
+
+    const gradePillText = isExcluded
+      ? (isPassed ? 'P' : 'NP')
+      : (isPctSys ? pct.toFixed(1) + '%' : `${g.letter} (${effGpa.toFixed(1)})`);
 
     return `
       <div class="grade-row">
@@ -4318,7 +4460,7 @@ function renderGpaTab(sourceInputEl) {
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
           <span>${pct.toFixed(1)}%</span>
-          <span class="pill ${g.cls}">${isExcluded ? (isPassed ? 'P' : 'NP') : (state.uniSystem === 'gpa4' ? g.letter + ' (' + g.gpa.toFixed(1) + ')' : pct.toFixed(1) + '%')}</span>
+          <span class="pill ${g.cls}">${gradePillText}</span>
         </div>
       </div>
     `;
@@ -4332,15 +4474,22 @@ function renderGpaTab(sourceInputEl) {
   // Sync Target GPA Planner inputs and render planner
   const pCurGpa = document.getElementById('plannerCurGpa');
   const pCurCr = document.getElementById('plannerCurCredits');
-  if (pCurGpa) { pCurGpa.max = maxAllowed; if (document.activeElement !== pCurGpa) pCurGpa.value = state.prevGpa || ''; }
+  if (pCurGpa) {
+    pCurGpa.min = minAllowed;
+    pCurGpa.max = maxAllowed;
+    if (document.activeElement !== pCurGpa) pCurGpa.value = state.prevGpa || '';
+  }
   if (pCurCr && document.activeElement !== pCurCr) pCurCr.value = state.prevCredits || '';
   renderTargetGpaPlanner();
 
-  if (state.uniSystem === 'gpa4') {
+  if (state.uniSystem === 'gpa4' || state.uniSystem === 'german') {
     const semGpa = semCredits > 0 ? (semPoints / semCredits) : 0;
     const prevPts = (Number(state.prevGpa) || 0) * (Number(state.prevCredits) || 0);
     const totCr = (Number(state.prevCredits) || 0) + semCredits;
-    const newCgpa = totCr > 0 ? Math.min(4.0, (prevPts + semPoints) / totCr) : semGpa;
+    const rawCgpa = totCr > 0 ? (prevPts + semPoints) / totCr : semGpa;
+    const newCgpa = isGermanSys
+      ? (totCr > 0 ? Math.min(5.0, Math.max(0.7, rawCgpa)) : semGpa)
+      : Math.min(4.0, rawCgpa);
     document.getElementById('semGpaVal').textContent = semGpa.toFixed(2);
     document.getElementById('newCgpaVal').textContent = newCgpa.toFixed(2);
   } else {
@@ -4358,7 +4507,7 @@ function renderGpaTab(sourceInputEl) {
   rescueSel.innerHTML = countedSubjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
   if (prevSelected && countedSubjects.find(s => s.id === prevSelected)) rescueSel.value = prevSelected;
 
-  const targetGpa = Number(document.getElementById('targetSemGpa').value) || (isPctSys ? 85 : 3.0);
+  const targetGpa = Number(document.getElementById('targetSemGpa').value) || bounds.defaultTarget;
   const chosenSub = countedSubjects.find(s => s.id === rescueSel.value) || countedSubjects[0];
   const box = document.getElementById('rescueResultBox');
   if (!chosenSub || semCredits <= 0) {
@@ -4367,7 +4516,10 @@ function renderGpaTab(sourceInputEl) {
     const st = calculateSubjectStats(chosenSub);
     const currentTotalEst = Math.min(st.totalMax, st.earnedCw + chosenSub.simFinal + st.graceMarks);
     const currentPct = st.totalMax > 0 ? (currentTotalEst / st.totalMax) * 100 : 0;
-    const currentG = getGradeInfo(currentPct, chosenSub.passPercent);
+    const currentG = chosenSub.simFinal < st.finalMinRequired
+      ? { letter: 'F', gpa: isGermanSys ? 5.0 : 0 }
+      : getGradeInfo(currentPct, chosenSub.passPercent);
+    const currentEffGpa = getEffectiveGradeGpa(currentG);
 
     if (isPctSys) {
       const otherWeighted = semPercentWeighted - (currentPct * chosenSub.credits);
@@ -4379,11 +4531,22 @@ function renderGpaTab(sourceInputEl) {
       } else {
         box.textContent = `💡 للوصول لمعدل فصلي ${targetGpa}%، محتاج تجيب في «${chosenSub.name}» نسبة ${neededPct.toFixed(1)}% على الأقل.`;
       }
-    } else {
-      const otherPoints = semPoints - (currentG.gpa * chosenSub.credits);
+    } else if (isGermanSys) {
+      const otherPoints = semPoints - (currentEffGpa * chosenSub.credits);
       const neededPoints = (targetGpa * semCredits) - otherPoints;
       const neededGpa = neededPoints / chosenSub.credits;
-      if (neededGpa <= currentG.gpa) {
+      if (neededGpa >= currentEffGpa) {
+        box.textContent = `✅ أنت محقق المعدل المستهدف (${targetGpa}) بالفعل بتقديراتك المتوقعة الحالية!`;
+      } else if (neededGpa < 0.7) {
+        box.textContent = `⚠️ تحسين مادة «${chosenSub.name}» لوحدها مش كفاية للوصول لـ ${targetGpa} (لأن المطلوب فيها يعادل ${neededGpa.toFixed(2)} وأفضل معدل للمادة هو 0.7) — جرب تحسن مادتين مع بعض.`;
+      } else {
+        box.textContent = `💡 للوصول لمعدل فصلي ${targetGpa}، محتاج تجيب في «${chosenSub.name}» درجة تعادل ${neededGpa.toFixed(2)} أو أفضل (أقل).`;
+      }
+    } else {
+      const otherPoints = semPoints - (currentEffGpa * chosenSub.credits);
+      const neededPoints = (targetGpa * semCredits) - otherPoints;
+      const neededGpa = neededPoints / chosenSub.credits;
+      if (neededGpa <= currentEffGpa) {
         box.textContent = `✅ أنت محقق المعدل المستهدف (${targetGpa}) بالفعل بتقديراتك المتوقعة الحالية!`;
       } else if (neededGpa > 4.0) {
         box.textContent = `⚠️ رفع مادة «${chosenSub.name}» لوحدها مش كفاية للوصول لـ ${targetGpa} (لأن النقاط المطلوبة فيها تعادل ${neededGpa.toFixed(2)} وأقصى معدل للمادة هو 4.0) — جرب ترفع مادتين مع بعض.`;
@@ -4421,7 +4584,8 @@ function renderGpaTab(sourceInputEl) {
 }
 
 function computeCurrentSemesterSummary() {
-  const isPctSys = state.uniSystem === 'percent';
+  const isPctSys = isPctSystem();
+  const isGermanSys = isGermanSystem();
   let semCredits = 0;
   let totalCredits = 0;
   let semPoints = 0;
@@ -4431,15 +4595,16 @@ function computeCurrentSemesterSummary() {
     const totalEst = Math.min(st.totalMax, st.earnedCw + sub.simFinal + st.graceMarks);
     const pct = st.totalMax > 0 ? (totalEst / st.totalMax) * 100 : 0;
     const g = sub.simFinal < st.finalMinRequired
-      ? { letter: 'F', gpa: 0 }
+      ? { letter: 'F', gpa: isGermanSys ? 5.0 : 0 }
       : getGradeInfo(pct, sub.passPercent);
+    const effGpa = getEffectiveGradeGpa(g);
     const cr = Number(sub.credits) || 3;
     const isExcluded = !!sub.excludeFromGpa;
     const isPassed = g.letter !== 'F' && pct >= (Number(sub.passPercent) || 50) && sub.simFinal >= st.finalMinRequired;
     totalCredits += cr;
     if (!isExcluded) {
       semCredits += cr;
-      semPoints += g.gpa * cr;
+      semPoints += effGpa * cr;
       semPercentWeighted += pct * cr;
     }
     return {
@@ -4447,7 +4612,7 @@ function computeCurrentSemesterSummary() {
       credits: cr,
       pct: Math.round(pct * 10) / 10,
       letter: isExcluded ? (isPassed ? 'P' : 'NP') : g.letter,
-      gpa: isExcluded ? null : g.gpa,
+      gpa: isExcluded ? null : effGpa,
       excludeFromGpa: isExcluded
     };
   });
@@ -4622,16 +4787,23 @@ function importBackupJson(event) {
 
 // Target GPA Simulator ("محاكي الـ GPA المستهدف")
 function syncPlannerInput(field, val, inputEl) {
-  const maxGpa = state.uniSystem === 'percent' ? 100 : 4.0;
-  let num = Number(val) || 0;
-  if (num < 0) {
+  const bounds = getSystemBounds();
+  let num = Number(val);
+  if (val === '' || Number.isNaN(num)) num = 0;
+  if (field === 'prevGpa' && val !== '') {
+    if (num < bounds.min) {
+      num = bounds.min;
+      if (inputEl) inputEl.value = bounds.min;
+      flashInputGuard(inputEl, `⚠️ المعدل لا يقل عن ${bounds.min}`);
+    } else if (num > bounds.max) {
+      num = bounds.max;
+      if (inputEl) inputEl.value = bounds.max;
+      flashInputGuard(inputEl, `⚠️ المعدل لا يمكن أن يتجاوز ${bounds.max}`);
+    }
+  } else if (num < 0) {
     num = 0;
     if (inputEl) inputEl.value = 0;
     flashInputGuard(inputEl, '⚠️ القيمة لا يمكن أن تكون سالبة');
-  } else if (field === 'prevGpa' && num > maxGpa) {
-    num = maxGpa;
-    if (inputEl) inputEl.value = maxGpa;
-    flashInputGuard(inputEl, `⚠️ المعدل لا يمكن أن يتجاوز ${maxGpa}`);
   }
   state[field] = num;
   saveState();
@@ -4654,13 +4826,30 @@ function renderTargetGpaPlanner(sourceInputEl) {
   const targetLabel = document.getElementById('plannerTargetLabel');
   if (!box || !targetInput) return;
 
-  const isPctSys = state.uniSystem === 'percent';
-  const maxAllowed = isPctSys ? 100 : 4.0;
+  const isPctSys = isPctSystem();
+  const isGermanSys = isGermanSystem();
+  const bounds = getSystemBounds();
+  const maxAllowed = bounds.max;
+  const minAllowed = bounds.min;
+  targetInput.min = minAllowed;
   targetInput.max = maxAllowed;
-  targetInput.step = isPctSys ? 0.5 : 0.05;
-  if (targetLabel) targetLabel.textContent = isPctSys ? 'النسبة التراكمية المستهدفة (%)' : 'التارجت التراكمي المطلوب';
-  if (isPctSys && Number(targetInput.value) <= 4 && sourceInputEl !== targetInput) targetInput.value = 85;
-  if (!isPctSys && Number(targetInput.value) > 4) {
+  targetInput.step = isPctSys ? 0.5 : (isGermanSys ? 0.1 : 0.05);
+  if (targetLabel) {
+    targetLabel.textContent = isPctSys
+      ? 'النسبة التراكمية المستهدفة (%)'
+      : (isGermanSys ? 'التارجت التراكمي المطلوب (0.7 - 5.0)' : 'التارجت التراكمي المطلوب');
+  }
+
+  let curInputVal = Number(targetInput.value);
+  if (isPctSys && curInputVal <= 5 && sourceInputEl !== targetInput) targetInput.value = 85;
+  else if (isGermanSys && (curInputVal < 0.7 || curInputVal > 5.0)) {
+    if (sourceInputEl === targetInput) {
+      targetInput.value = curInputVal < 0.7 ? 0.7 : 5.0;
+      flashInputGuard(targetInput, '⚠️ التارجت في النظام الألماني بين 0.7 و 5.0');
+    } else {
+      targetInput.value = 1.7;
+    }
+  } else if (!isPctSys && !isGermanSys && curInputVal > 4) {
     if (sourceInputEl === targetInput) {
       targetInput.value = 4.0;
       flashInputGuard(targetInput, '⚠️ التارجت التراكمي لا يتجاوز 4.00');
@@ -4668,14 +4857,15 @@ function renderTargetGpaPlanner(sourceInputEl) {
       targetInput.value = 3.20;
     }
   }
-  if (Number(targetInput.value) < 0) {
-    targetInput.value = 0;
-    if (sourceInputEl === targetInput) flashInputGuard(targetInput, '⚠️ القيمة لا يمكن أن تكون سالبة');
+  if (Number(targetInput.value) < minAllowed) {
+    targetInput.value = minAllowed;
+    if (sourceInputEl === targetInput) flashInputGuard(targetInput, `⚠️ القيمة لا تقل عن ${minAllowed}`);
   }
 
-  const curGpa = Math.min(maxAllowed, Math.max(0, Number(document.getElementById('plannerCurGpa')?.value ?? state.prevGpa) || 0));
+  const curGpaRaw = Number(document.getElementById('plannerCurGpa')?.value ?? state.prevGpa) || 0;
+  const curGpa = curGpaRaw > 0 ? Math.min(maxAllowed, Math.max(minAllowed, curGpaRaw)) : 0;
   const curCr = Math.max(0, Number(document.getElementById('plannerCurCredits')?.value ?? state.prevCredits) || 0);
-  const targetGpa = Math.min(maxAllowed, Math.max(0, Number(targetInput.value) || 0));
+  const targetGpa = Math.min(maxAllowed, Math.max(minAllowed, Number(targetInput.value) || bounds.defaultTarget));
 
   const countedSubjects = state.subjects.filter(s => !s.excludeFromGpa);
   let semCr = 0;
@@ -4687,6 +4877,74 @@ function renderTargetGpaPlanner(sourceInputEl) {
 
   const totalCr = curCr + semCr;
   const reqSemGpa = ((targetGpa * totalCr) - (curGpa * curCr)) / semCr;
+
+  if (isGermanSys) {
+    const bestAchievable = ((0.7 * semCr) + (curGpa * curCr)) / totalCr;
+    if (reqSemGpa >= 4.0) {
+      if (pill) { pill.textContent = 'متحقق بالفعل ✅'; pill.className = 'pill pill-success'; }
+      box.innerHTML = `✅ هدفك (<strong>${targetGpa.toFixed(2)}</strong>) مضمون بالفعل بناءً على رصيدك السابق! أي معدل فصلي ناجح (4.0 أو أفضل) هيحافظلك على الهدف.`;
+      return;
+    }
+    if (reqSemGpa < 0.7) {
+      if (pill) { pill.textContent = 'غير ممكن في ترم واحد ⚠️'; pill.className = 'pill pill-danger'; }
+      box.innerHTML = `
+        <div style="color:var(--danger); font-weight:800;">⚠️ الهدف (${targetGpa.toFixed(2)}) صعب تحقيقه في ترم واحد فقط!</div>
+        <div style="margin-top:4px;">هتحتاج معدل فصلي <strong>${reqSemGpa.toFixed(2)}</strong> وده أفضل من الحد الأقصى (0.7).</div>
+        <div style="margin-top:4px; color:var(--primary); font-weight:700;">💡 أفضل معدل تراكمي تقدر توصله الترم ده لو قفلت كل المواد (0.7) هو <strong>${bestAchievable.toFixed(2)}</strong>.</div>
+      `;
+      return;
+    }
+
+    const scaleBestFirst = getGradeScale().map(g => ({ ...g, effGpa: GERMAN_GPA_MAP[g.letter] ?? 4.0 })).sort((a, b) => a.effGpa - b.effGpa);
+    const scaleWorstFirst = [...scaleBestFirst].reverse();
+
+    // Start each subject at the worst passing grade and improve toward 0.7 until weighted avg <= reqSemGpa
+    const assignments = countedSubjects.map(s => ({
+      name: s.name,
+      cr: Number(s.credits) || 3,
+      idx: 0
+    }));
+    const calcGermanAvg = () => assignments.reduce((sum, a) => sum + scaleWorstFirst[a.idx].effGpa * a.cr, 0) / semCr;
+    let guard = 0;
+    while (calcGermanAvg() - 1e-6 > reqSemGpa && guard < 300) {
+      guard++;
+      let bestPick = -1;
+      let lowestIdx = Infinity;
+      for (let i = 0; i < assignments.length; i++) {
+        if (assignments[i].idx < scaleWorstFirst.length - 1) {
+          if (bestPick === -1 || assignments[i].idx < lowestIdx || (assignments[i].idx === lowestIdx && assignments[i].cr > assignments[bestPick].cr)) {
+            lowestIdx = assignments[i].idx;
+            bestPick = i;
+          }
+        }
+      }
+      if (bestPick === -1) break;
+      assignments[bestPick].idx++;
+    }
+
+    const counts = {};
+    assignments.forEach(a => {
+      const letter = scaleWorstFirst[a.idx].letter;
+      counts[letter] = (counts[letter] || 0) + 1;
+    });
+    const phrases = scaleBestFirst
+      .filter(g => counts[g.letter])
+      .map(g => formatArabicSubjectCount(counts[g.letter], g.letter));
+    const avgAchieved = calcGermanAvg();
+    if (pill) {
+      pill.textContent = `محتاج ${reqSemGpa.toFixed(2)} أو أفضل`;
+      pill.className = reqSemGpa <= 1.3 ? 'pill pill-warning' : 'pill pill-success';
+    }
+    box.innerHTML = `
+      <div>🎯 للوصول لتراكمي <strong>${targetGpa.toFixed(2)}</strong>: محتاج متوسط فصلي <strong>${reqSemGpa.toFixed(2)}</strong> (الأقل أفضل، من 0.7 إلى 5.0).</div>
+      <div style="margin-top:6px; color:var(--primary); font-weight:800;">💡 مثلاً: محتاج تجيب ${phrases.join(' و ')} <small style="color:var(--text-muted); font-weight:600;">(يحقق ${avgAchieved.toFixed(2)})</small></div>
+      <div class="planner-chips">
+        ${assignments.map(a => `<span class="pill pill-success" style="font-size:0.72rem;">${escapeHtml(a.name)}: ${scaleWorstFirst[a.idx].letter} (${scaleWorstFirst[a.idx].effGpa.toFixed(1)})</span>`).join('')}
+      </div>
+    `;
+    return;
+  }
+
   const maxAchievable = ((maxAllowed * semCr) + (curGpa * curCr)) / totalCr;
 
   if (reqSemGpa <= 0) {
@@ -5960,7 +6218,7 @@ function renderAll() {
   document.getElementById('customTargetEnabled').checked = !!ct.enabled;
   document.getElementById('customTargetControls').style.display = ct.enabled ? 'block' : 'none';
   document.getElementById('customTargetType').value = ct.type || 'percent';
-  renderCustomTargetInputField();
+  syncGradingSystemUI();
 
   renderSubjectEvents();
   renderCwArea();
@@ -6128,11 +6386,12 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
       const totalEst = Math.min(st.totalMax, st.earnedCw + sub.simFinal + st.graceMarks);
       const pct = st.totalMax > 0 ? (totalEst / st.totalMax) * 100 : 0;
       const g = sub.simFinal < st.finalMinRequired
-        ? { letter: 'F', gpa: 0 }
+        ? { letter: 'F', gpa: isGermanSystem() ? 5.0 : 0 }
         : getGradeInfo(pct, sub.passPercent);
+      const effectiveGpa = getEffectiveGradeGpa(g);
       if (!isExcluded) {
         gpaCredits += cr;
-        semPoints += g.gpa * cr;
+        semPoints += effectiveGpa * cr;
         semPctWeighted += pct * cr;
       }
 
@@ -6237,16 +6496,19 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
       `;
     } else {
       const isPctSys = state.uniSystem === 'percent';
+      const isGermanSys = state.uniSystem === 'german';
       const semVal = gpaCredits > 0
         ? (isPctSys ? (semPctWeighted / gpaCredits).toFixed(1) + '%' : (semPoints / gpaCredits).toFixed(2))
-        : (isPctSys ? '0.0%' : '0.00');
+        : (isPctSys ? '0.0%' : (isGermanSys ? '0.00' : '0.00'));
 
       const prevPts = (Number(state.prevGpa) || 0) * (Number(state.prevCredits) || 0);
       const totCrAll = (Number(state.prevCredits) || 0) + gpaCredits;
       const newCgpa = totCrAll > 0
         ? (isPctSys
             ? ((prevPts + semPctWeighted) / totCrAll).toFixed(1) + '%'
-            : ((prevPts + semPoints) / totCrAll).toFixed(2))
+            : (isGermanSys
+                ? Math.min(5.0, Math.max(0.7, (prevPts + semPoints) / totCrAll)).toFixed(2)
+                : ((prevPts + semPoints) / totCrAll).toFixed(2)))
         : semVal;
 
       bodyHtml = `
