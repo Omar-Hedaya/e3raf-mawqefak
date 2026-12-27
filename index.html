@@ -14,7 +14,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230f172a%22%2F%3E%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%231e3a8a%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%232563eb%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22glow%22%20cx%3D%2250%25%22%20cy%3D%2222%25%22%20r%3D%2260%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ffffff%22%20stop-opacity%3D%220.24%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ffffff%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3ClinearGradient%20id%3D%22gold%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fde047%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2224%22%20fill%3D%22url(%23bg)%22%2F%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2224%22%20fill%3D%22url(%23glow)%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2296%22%20height%3D%2296%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M50%2024L84%2040L50%2056L16%2040Z%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M50%2024L84%2040L50%2048L16%2040Z%22%20fill%3D%22%23e2e8f0%22%20fill-opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M30%2048.5V62.5C30%2068.5%2039%2073%2050%2073C61%2073%2070%2068.5%2070%2062.5V48.5L50%2058Z%22%20fill%3D%22%23dbeafe%22%2F%3E%3Cpath%20d%3D%22M50%2058L70%2048.5V62.5C70%2068.5%2061%2073%2050%2073Z%22%20fill%3D%22%23bfdbfe%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M50%2040L76%2046V64%22%20fill%3D%22none%22%20stroke%3D%22url(%23gold)%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2240%22%20r%3D%223%22%20fill%3D%22%23fde047%22%2F%3E%3Ccircle%20cx%3D%2276%22%20cy%3D%2265.5%22%20r%3D%223.6%22%20fill%3D%22%23fbbf24%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #f1f5f9;
@@ -1571,11 +1571,32 @@ input[type="range"] {
   display: none;
 }
 
+:is(#officialPrintReport, .print-preview-sheet) {
+  --opr-accent: #0f294a;
+  --opr-accent-soft: #e2e8f0;
+  --opr-accent-tint: #f8fafc;
+  --opr-accent-panel: #f1f5f9;
+  --opr-font: 'Noto Sans Arabic', sans-serif;
+  font-family: var(--opr-font) !important;
+}
+:is(#officialPrintReport, .print-preview-sheet)[data-opr-theme="emerald"] {
+  --opr-accent: #065f46;
+  --opr-accent-soft: #d1fae5;
+  --opr-accent-tint: #f0fdf4;
+  --opr-accent-panel: #ecfdf5;
+}
+:is(#officialPrintReport, .print-preview-sheet)[data-opr-theme="burgundy"] {
+  --opr-accent: #7f1d1d;
+  --opr-accent-soft: #fee2e2;
+  --opr-accent-tint: #fef2f2;
+  --opr-accent-panel: #fef2f2;
+}
+
 :is(#officialPrintReport, #printLivePreviewBox) .opr-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  border-bottom: 2.5px solid #0f294a;
+  border-bottom: 2.5px solid var(--opr-accent, #0f294a);
   padding-bottom: 8px;
   margin-bottom: 10px;
 }
@@ -1588,13 +1609,13 @@ input[type="range"] {
 :is(#officialPrintReport, #printLivePreviewBox) .opr-main-title {
   font-size: 1.35rem;
   font-weight: 900;
-  color: #0f294a;
+  color: var(--opr-accent, #0f294a);
   margin: 0;
 }
 :is(#officialPrintReport, #printLivePreviewBox) .opr-badge {
-  background: #f1f5f9;
+  background: var(--opr-accent-panel, #f1f5f9);
   border: 1.5px solid #cbd5e1;
-  color: #0f294a;
+  color: var(--opr-accent, #0f294a);
   padding: 5px 12px;
   border-radius: 8px;
   font-size: 0.8rem;
@@ -1605,7 +1626,7 @@ input[type="range"] {
   display: grid;
   grid-template-columns: 1.3fr 0.8fr 1.3fr;
   gap: 10px;
-  background: #f8fafc;
+  background: var(--opr-accent-tint, #f8fafc);
   border: 1.5px solid #e2e8f0;
   border-radius: 10px;
   padding: 8px 12px;
@@ -1631,8 +1652,8 @@ input[type="range"] {
 :is(#officialPrintReport, #printLivePreviewBox) .opr-sec-title {
   font-size: 0.98rem;
   font-weight: 900;
-  color: #0f294a;
-  border-right: 4px solid #0f294a;
+  color: var(--opr-accent, #0f294a);
+  border-right: 4px solid var(--opr-accent, #0f294a);
   padding-right: 8px;
   margin: 0 0 8px 0;
 }
@@ -1647,11 +1668,11 @@ input[type="range"] {
   page-break-inside: avoid;
 }
 :is(#officialPrintReport, #printLivePreviewBox) .opr-table th {
-  background: #0f294a !important;
+  background: var(--opr-accent, #0f294a) !important;
   color: #ffffff !important;
   font-weight: 800;
   padding: 6px 5px;
-  border: 1px solid #0f294a;
+  border: 1px solid var(--opr-accent, #0f294a);
 }
 :is(#officialPrintReport, #printLivePreviewBox) .opr-table td {
   padding: 6px 5px;
@@ -1660,19 +1681,19 @@ input[type="range"] {
   color: #0f172a;
 }
 :is(#officialPrintReport, #printLivePreviewBox) .opr-table tr:nth-child(even) td {
-  background: #f8fafc !important;
+  background: var(--opr-accent-tint, #f8fafc) !important;
 }
 :is(#officialPrintReport, #printLivePreviewBox) .opr-table td.opr-sub-col {
   text-align: right;
   padding-right: 8px;
   font-weight: 800;
-  color: #0f294a;
+  color: var(--opr-accent, #0f294a);
 }
 :is(#officialPrintReport, #printLivePreviewBox) .opr-table td.opr-highlight-col,
 :is(#officialPrintReport, #printLivePreviewBox) .opr-table tr.opr-total-row td {
-  background: #e2e8f0 !important;
+  background: var(--opr-accent-soft, #e2e8f0) !important;
   font-weight: 900;
-  color: #0f294a;
+  color: var(--opr-accent, #0f294a);
 }
 
 :is(#officialPrintReport, #printLivePreviewBox) .opr-footnote {
@@ -1688,7 +1709,7 @@ input[type="range"] {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  background: #f1f5f9 !important;
+  background: var(--opr-accent-panel, #f1f5f9) !important;
   border: 1.5px solid #cbd5e1;
   border-radius: 10px;
   padding: 8px;
@@ -1707,7 +1728,7 @@ input[type="range"] {
   display: block;
   font-size: 1.02rem;
   font-weight: 900;
-  color: #0f294a;
+  color: var(--opr-accent, #0f294a);
   margin-top: 2px;
 }
 
@@ -1742,7 +1763,6 @@ input[type="range"] {
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
-    font-family: 'Noto Sans Arabic', sans-serif !important;
   }
 
   /* Hide interactive app UI during print */
@@ -1756,6 +1776,7 @@ input[type="range"] {
     width: 100% !important;
     color: #0f172a !important;
     background: #ffffff !important;
+    font-family: var(--opr-font, 'Noto Sans Arabic', sans-serif) !important;
   }
 }
 /* Custom Animated Splash Screen */
@@ -3337,12 +3358,34 @@ input[type="range"] {
         <input type="text" id="printTermBadge" value="الترم الأول" oninput="updatePrintPreview()">
       </div>
     </div>
-    <div class="field" style="margin-bottom:10px;">
-      <label>وضع الألوان / الحبر</label>
-      <select id="printColorMode" onchange="updatePrintPreview()">
-        <option value="color" selected>🎨 طباعة بالألوان كما هي</option>
-        <option value="eco">🖤 توفير حبر (أبيض وأسود / اقتصادي)</option>
-      </select>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div class="field">
+        <label>ثيم الألوان / الحبر</label>
+        <select id="printColorMode" onchange="updatePrintPreview()">
+          <option value="navy" selected>🔵 كحلي رسمي</option>
+          <option value="emerald">🟢 أخضر زمردي</option>
+          <option value="burgundy">🍷 عنابي جامعي</option>
+          <option value="eco">🖤 توفير حبر — أبيض وأسود</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>الخط</label>
+        <select id="printFontFamily" onchange="updatePrintPreview()">
+          <option value="Noto Sans Arabic" selected>Noto Sans Arabic (افتراضي)</option>
+          <option value="Cairo">Cairo (هندسي وأنيق)</option>
+          <option value="Amiri">Amiri (رسمي / شهادات)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div class="field">
+        <label>اسم ملف الـ PDF (اختياري)</label>
+        <input type="text" id="printFileName" placeholder="كشف_درجات_اعرف_موقفك">
+      </div>
+      <div class="field">
+        <label>تذييل مخصص (اختياري)</label>
+        <input type="text" id="printCustomFooter" placeholder="مثال: كلية الهندسة بشبرا" oninput="updatePrintPreview()">
+      </div>
     </div>
     <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
       <label class="tbd-check" style="white-space:normal; align-items:flex-start; line-height:1.45;">
@@ -3352,6 +3395,10 @@ input[type="range"] {
       <label class="tbd-check" style="white-space:normal; align-items:flex-start; line-height:1.45;">
         <input type="checkbox" id="printShowGpa" checked style="flex-shrink:0; margin-top:3px;" onchange="updatePrintPreview()">
         <span>إظهار ملخص المعدل التراكمي (GPA)</span>
+      </label>
+      <label class="tbd-check" style="white-space:normal; align-items:flex-start; line-height:1.45;">
+        <input type="checkbox" id="printShowAbsence" checked style="flex-shrink:0; margin-top:3px;" onchange="updatePrintPreview()">
+        <span>إظهار عمود الغياب</span>
       </label>
     </div>
     <div style="margin-bottom:12px;">
@@ -7286,14 +7333,34 @@ function saveCustomGradeScale() {
 }
 
 function getPrintOptionsFromModal() {
+  const theme = document.getElementById('printColorMode')?.value || 'navy';
   return {
     mode: document.getElementById('printReportType')?.value || 'full',
     customTitle: (document.getElementById('printCustomTitle')?.value || '').trim(),
     termBadge: (document.getElementById('printTermBadge')?.value || '').trim(),
-    ecoMode: (document.getElementById('printColorMode')?.value || 'color') === 'eco',
+    theme,
+    ecoMode: theme === 'eco',
+    fontFamily: document.getElementById('printFontFamily')?.value || 'Noto Sans Arabic',
     hideScores: !!document.getElementById('printHideScores')?.checked,
-    showGpa: document.getElementById('printShowGpa') ? !!document.getElementById('printShowGpa').checked : true
+    showGpa: document.getElementById('printShowGpa') ? !!document.getElementById('printShowGpa').checked : true,
+    showAbsence: document.getElementById('printShowAbsence') ? !!document.getElementById('printShowAbsence').checked : true,
+    customFooter: (document.getElementById('printCustomFooter')?.value || '').trim(),
+    fileName: (document.getElementById('printFileName')?.value || '').trim()
   };
+}
+
+function getPrintFontCss(fontName) {
+  if (fontName === 'Cairo') return "'Cairo', 'Noto Sans Arabic', sans-serif";
+  if (fontName === 'Amiri') return "'Amiri', 'Noto Sans Arabic', serif";
+  return "'Noto Sans Arabic', sans-serif";
+}
+
+function applyPrintReportStyles(el, opts) {
+  if (!el) return;
+  const theme = opts.theme || (opts.ecoMode ? 'eco' : 'navy');
+  el.setAttribute('data-opr-theme', theme);
+  el.classList.toggle('opr-eco-mode', theme === 'eco');
+  el.style.setProperty('--opr-font', getPrintFontCss(opts.fontFamily));
 }
 
 const PRINT_SHEET_WIDTH = 794;
@@ -7339,7 +7406,9 @@ function updatePrintPreview() {
   const html = buildOfficialPrintReportHtml(opts);
   if (previewBox) {
     previewBox.classList.remove('opr-eco-mode');
-    previewBox.innerHTML = `<div class="print-preview-scale-host"><div class="print-preview-sheet${opts.ecoMode ? ' opr-eco-mode' : ''}">${html}</div></div>`;
+    previewBox.innerHTML = `<div class="print-preview-scale-host"><div class="print-preview-sheet">${html}</div></div>`;
+    const sheet = previewBox.querySelector('.print-preview-sheet');
+    applyPrintReportStyles(sheet, opts);
     if (printPreviewAutoFit) {
       applyPrintPreviewZoom(getPrintPreviewFitScale());
     } else {
@@ -7348,7 +7417,7 @@ function updatePrintPreview() {
   }
   const printEl = document.getElementById('officialPrintReport');
   if (printEl) {
-    printEl.classList.toggle('opr-eco-mode', opts.ecoMode);
+    applyPrintReportStyles(printEl, opts);
     printEl.innerHTML = html;
   }
 }
@@ -7367,11 +7436,30 @@ window.addEventListener('resize', () => {
   }
 });
 
+let _savedOriginalDocTitle = null;
+
+function restoreDocumentTitleAfterPrint() {
+  if (_savedOriginalDocTitle !== null) {
+    document.title = _savedOriginalDocTitle;
+    _savedOriginalDocTitle = null;
+  }
+}
+
 function executeSelectedPrint() {
   const opts = getPrintOptionsFromModal();
   closeModal('printOptionsModal');
   renderOfficialPrintReport(opts.mode, opts.customTitle, opts.termBadge, opts);
-  setTimeout(() => window.print(), 120);
+  if (opts.fileName) {
+    _savedOriginalDocTitle = document.title;
+    document.title = opts.fileName;
+    window.addEventListener('afterprint', restoreDocumentTitleAfterPrint, { once: true });
+  }
+  setTimeout(() => {
+    window.print();
+    if (_savedOriginalDocTitle !== null) {
+      setTimeout(restoreDocumentTitleAfterPrint, 1500);
+    }
+  }, 120);
 }
 
 function buildOfficialPrintReportHtml(opts = {}) {
@@ -7380,6 +7468,8 @@ function buildOfficialPrintReportHtml(opts = {}) {
   const termBadge = opts.termBadge || 'الترم الأول';
   const hideScores = !!opts.hideScores;
   const showGpa = opts.showGpa !== false;
+  const showAbsence = opts.showAbsence !== false;
+  const customFooter = (opts.customFooter || '').trim();
 
   const stu = state.studentInfo || { name: '', seat: '', dept: '', year: '' };
   const stuName = stu.name.trim() || '—';
@@ -7555,7 +7645,7 @@ function buildOfficialPrintReportHtml(opts = {}) {
           <td class="opr-highlight-col">${earnedCwCell}</td>
           <td>${reqPassCell}</td>
           <td>${reqExcelCell}</td>
-          <td>${absCell}</td>
+          ${showAbsence ? `<td>${absCell}</td>` : ''}
         </tr>
       `;
     }).join('');
@@ -7642,7 +7732,7 @@ function buildOfficialPrintReportHtml(opts = {}) {
               <th>أعمال السنة</th>
               <th>للنجاح بالفاينل</th>
               <th>للامتياز</th>
-              <th>الغياب</th>
+              ${showAbsence ? '<th>الغياب</th>' : ''}
             </tr>
           </thead>
           <tbody>
@@ -7652,19 +7742,25 @@ function buildOfficialPrintReportHtml(opts = {}) {
               <td>${totalCredits}</td>
               <td colspan="4">إجمالي درجات أعمال السنة المضمونة</td>
               <td>${hideScores ? `___ / ${totalMaxCw}` : `${Math.round(totalEarnedCw * 100) / 100} / ${totalMaxCw}`}</td>
-              <td colspan="3">—</td>
+              <td colspan="${showAbsence ? 3 : 2}">—</td>
             </tr>
           </tbody>
         </table>
         <div class="opr-footnote">
           ${hideScores
             ? '* نموذج فارغ جاهز للطباعة وتعبئة الدرجات يدوياً.'
-            : '* علامة (—) تشير إلى البنود التي لم تُعلن درجاتها بعد أو غير المحددة، وعمود الغياب يوضح (غيابك المسجل / الحد الأقصى المسموح). مواد (نجاح/رسوب) مستبعدة من حساب المعدل التراكمي.'}
+            : (showAbsence
+                ? '* علامة (—) تشير إلى البنود التي لم تُعلن درجاتها بعد أو غير المحددة، وعمود الغياب يوضح (غيابك المسجل / الحد الأقصى المسموح). مواد (نجاح/رسوب) مستبعدة من حساب المعدل التراكمي.'
+                : '* علامة (—) تشير إلى البنود التي لم تُعلن درجاتها بعد أو غير المحددة. مواد (نجاح/رسوب) مستبعدة من حساب المعدل التراكمي.')}
         </div>
         ${gpaSummaryBlock}
       `;
     }
   }
+
+  const footerLabel = customFooter
+    ? escapeHtml(customFooter)
+    : `بيان درجات رسمي — ${escapeHtml(yearDept)}`;
 
   return `
     <div class="opr-header">
@@ -7693,7 +7789,7 @@ function buildOfficialPrintReportHtml(opts = {}) {
     ${bodyHtml}
 
     <div class="opr-footer">
-      <span>بيان درجات رسمي — ${escapeHtml(yearDept)}</span>
+      <span>${footerLabel}</span>
       <span>تاريخ الإصدار: ${dateStr}</span>
     </div>
   `;
@@ -7708,7 +7804,7 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
     customTitle,
     termBadge
   };
-  container.classList.toggle('opr-eco-mode', !!opts.ecoMode);
+  applyPrintReportStyles(container, opts);
   container.innerHTML = buildOfficialPrintReportHtml(opts);
 }
 
