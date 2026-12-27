@@ -908,6 +908,25 @@ input:disabled {
   cursor: pointer;
   white-space: nowrap;
 }
+#magicShareModal .tbd-check,
+#eventModal .tbd-check,
+#shareCardModal .tbd-check,
+.custom-target-box .tbd-check {
+  white-space: normal;
+  align-items: flex-start;
+  line-height: 1.5;
+  max-width: 100%;
+}
+#magicShareModal .tbd-check input[type="checkbox"],
+#eventModal .tbd-check input[type="checkbox"],
+#shareCardModal .tbd-check input[type="checkbox"],
+.custom-target-box .tbd-check input[type="checkbox"] {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.sub-item-header .tbd-check {
+  white-space: nowrap;
+}
 .pair-inputs {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
@@ -2460,7 +2479,7 @@ input[type="range"] {
 
     <div style="margin-bottom:12px; padding:9px 11px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border);">
       <label class="tbd-check" style="font-size:0.78rem; color:var(--text);">
-        <input type="checkbox" id="magicIncludeGrades" checked onchange="refreshMagicShareModal()">
+        <input type="checkbox" id="magicIncludeGrades" onchange="refreshMagicShareModal()">
         تضمين درجاتي الحالية (للحفظ الشخصي — شيل العلامة لمشاركة الجدول فاضي للدفعة)
       </label>
     </div>
@@ -4717,7 +4736,7 @@ function renderShareCanvas() {
     const sub = getActiveSubject();
     const st = calculateSubjectStats(sub);
     ctx.font = 'bold 28px "Noto Sans Arabic", sans-serif';
-    ctx.fillText(sub.name, 270, 150);
+    ctx.fillText(sub.name, 270, 150, 440);
 
     ctx.font = 'bold 20px "Noto Sans Arabic", sans-serif';
     ctx.fillStyle = '#bfdbfe';
@@ -4758,10 +4777,18 @@ function renderShareCanvas() {
   }
 
   const stu = state.studentInfo || {};
-  const stuLine = [stu.name, stu.seat ? 'جلوس: ' + stu.seat : '', stu.year, stu.dept].filter(Boolean).join(' • ');
+  const line1 = [stu.name, stu.seat ? 'جلوس: ' + stu.seat : ''].filter(Boolean).join(' • ');
+  const line2 = [stu.year, stu.dept].filter(Boolean).join(' • ');
   ctx.font = 'bold 14px "Noto Sans Arabic", sans-serif';
   ctx.fillStyle = 'rgba(255,255,255,0.88)';
-  ctx.fillText(stuLine || 'حاسبة الدرجات والـ GPA لطلاب الجامعات', 270, 480);
+  if (!line1 && !line2) {
+    ctx.fillText('حاسبة الدرجات والـ GPA لطلاب الجامعات', 270, 480, 450);
+  } else if (line1 && line2) {
+    ctx.fillText(line1, 270, 468, 450);
+    ctx.fillText(line2, 270, 492, 450);
+  } else {
+    ctx.fillText(line1 || line2, 270, 480, 450);
+  }
 }
 
 function downloadShareCard() {
