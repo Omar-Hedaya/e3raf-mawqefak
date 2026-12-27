@@ -9022,11 +9022,11 @@ function initPwaOffline() {
 
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       const hadController = Boolean(navigator.serviceWorker.controller);
-      let swRefreshing = false;
+      let swUpdateNotified = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!hadController || swRefreshing) return;
-        swRefreshing = true;
-        window.location.reload();
+        if (!hadController || swUpdateNotified) return;
+        swUpdateNotified = true;
+        showAppUpdateBanner(null);
       });
       navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
         .then((registration) => {
@@ -9038,6 +9038,111 @@ function initPwaOffline() {
     }
   } catch (e) {}
   updateInstallBtnVisibility();
+}
+
+const APP_VERSION_STORAGE_KEY = 'e3raf_app_version';
+let dismissedUpdateVersion = null;
+let latestAvailableVersion = null;
+
+function showAppUpdateBanner(newVersion, message) {
+  try {
+    const versionToStore = newVersion || latestAvailableVersion;
+    if (versionToStore && dismissedUpdateVersion === versionToStore) return;
+    if (document.getElementById('appUpdateToast')) return;
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    toast.id = 'appUpdateToast';
+    toast.className = 'toast';
+    toast.setAttribute('role', 'status');
+
+    const textWrap = document.createElement('div');
+    textWrap.style.cssText = 'display:flex; flex-direction:column; gap:2px; flex:1; min-width:0;';
+    const titleEl = document.createElement('span');
+    titleEl.textContent = '🔄 في تحديث جديد للتطبيق متاح الآن!';
+    textWrap.appendChild(titleEl);
+    if (message && typeof message === 'string') {
+      const msgEl = document.createElement('span');
+      msgEl.style.cssText = 'font-size:0.72rem; font-weight:600; color:#cbd5e1;';
+      msgEl.textContent = message;
+      textWrap.appendChild(msgEl);
+    }
+
+    const actions = document.createElement('div');
+    actions.style.cssText = 'display:flex; align-items:center; gap:6px; flex-shrink:0;';
+
+    const updateBtn = document.createElement('button');
+    updateBtn.type = 'button';
+    updateBtn.className = 'toast-action-btn';
+    updateBtn.textContent = 'تحديث الآن';
+    updateBtn.onclick = async () => {
+      updateBtn.disabled = true;
+      updateBtn.textContent = 'جاري التحديث...';
+      try {
+        if ('caches' in window && typeof caches.keys === 'function') {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (e) {}
+      try {
+        const finalVer = newVersion || latestAvailableVersion;
+        if (finalVer) localStorage.setItem(APP_VERSION_STORAGE_KEY, finalVer);
+      } catch (e) {}
+      window.location.reload();
+    };
+
+    const dismissBtn = document.createElement('button');
+    dismissBtn.type = 'button';
+    dismissBtn.setAttribute('aria-label', 'إغلاق التنبيه');
+    dismissBtn.textContent = '×';
+    dismissBtn.style.cssText = 'background:transparent; border:none; color:#94a3b8; font-size:1.2rem; line-height:1; padding:0 4px; cursor:pointer;';
+    dismissBtn.onclick = () => {
+      dismissedUpdateVersion = versionToStore || '__sw__';
+      toast.remove();
+    };
+
+    actions.appendChild(updateBtn);
+    actions.appendChild(dismissBtn);
+    toast.appendChild(textWrap);
+    toast.appendChild(actions);
+    container.appendChild(toast);
+  } catch (e) {}
+}
+
+async function checkForAppUpdate() {
+  if (!navigator.onLine || !window.location.protocol.startsWith('http')) return;
+  try {
+    const res = await fetch('/version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const fetchedVersion = data && typeof data.version === 'string' ? data.version.trim() : '';
+    if (!fetchedVersion) return;
+
+    let storedVersion = null;
+    try { storedVersion = localStorage.getItem(APP_VERSION_STORAGE_KEY); } catch (e) {}
+
+    if (!storedVersion) {
+      try { localStorage.setItem(APP_VERSION_STORAGE_KEY, fetchedVersion); } catch (e) {}
+      return;
+    }
+
+    if (fetchedVersion !== storedVersion) {
+      latestAvailableVersion = fetchedVersion;
+      showAppUpdateBanner(fetchedVersion, data.message || '');
+    }
+  } catch (e) {
+    // Fail silently when offline or unreachable
+  }
+}
+
+function initAppUpdateChecker() {
+  checkForAppUpdate();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      checkForAppUpdate();
+    }
+  });
 }
 
 let deferredPrompt = null;
@@ -9092,6 +9197,7 @@ checkUrlHashImport();
 renderAll();
 loadCurriculumData();
 initPwaOffline();
+initAppUpdateChecker();
 (function dismissAppSplash() {
   const splash = document.getElementById('appSplash');
   if (!splash) return;
