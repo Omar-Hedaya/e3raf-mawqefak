@@ -330,6 +330,54 @@ header {
     height: 20px;
   }
 }
+.header-end-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.header-install-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  border: 1px solid rgba(37, 99, 235, 0.35);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+  transition: transform 0.12s, background 0.15s, border-color 0.15s;
+}
+.header-install-pill:hover {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.header-install-pill:active {
+  transform: scale(0.96);
+}
+@media (max-width: 640px) {
+  .header-install-pill {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 0.71rem;
+  }
+}
+#studentProfileCard.is-locked input:disabled,
+#studentProfileCard.is-locked select:disabled {
+  background: var(--surface-2);
+  color: var(--text);
+  opacity: 0.85;
+  cursor: default;
+  border-style: dashed;
+}
 .cloud-sync-bar {
   display: flex;
   align-items: center;
@@ -1668,24 +1716,29 @@ input[type="range"] {
       <button type="button" class="hdr-icon-btn success" onclick="openPrintOptionsModal()" title="كشف PDF" data-tooltip="كشف PDF" aria-label="كشف PDF">🖨️</button>
       <button type="button" class="hdr-icon-btn" id="themeBtn" onclick="toggleTheme()" title="تغيير المظهر" data-tooltip="تغيير المظهر" aria-label="تغيير المظهر">🌙</button>
     </div>
-    <button type="button" id="headerAuthBox" class="header-auth-pill" onclick="window.handleCloudAuthClick && window.handleCloudAuthClick()" title="تسجيل الدخول بحساب Google للمزامنة السحابية" aria-label="تسجيل الدخول بحساب Google">
-      <span class="header-auth-icon">☁️</span>
-      <span class="header-auth-label">تسجيل الدخول</span>
-    </button>
+    <div class="header-end-actions">
+      <button type="button" id="headerInstallBtn" class="header-install-pill" onclick="handleInstallAppClick()" title="تثبيت التطبيق على جهازك" aria-label="تثبيت التطبيق" style="display:none;">
+        <span>📲</span>
+        <span>تثبيت التطبيق</span>
+      </button>
+      <button type="button" id="headerAuthBox" class="header-auth-pill" onclick="window.handleCloudAuthClick && window.handleCloudAuthClick()" title="تسجيل الدخول بحساب Google للمزامنة السحابية" aria-label="تسجيل الدخول بحساب Google">
+        <span class="header-auth-icon">☁️</span>
+        <span class="header-auth-label">تسجيل الدخول</span>
+      </button>
+    </div>
   </div>
 </header>
 
 <div class="container">
-  <!-- Collapsible Student Profile Card -->
+  <!-- Student Profile Card (Always Visible, Lockable) -->
   <div class="card" id="studentProfileCard" style="margin-bottom:10px;">
     <div id="studentCollapsedBar" class="student-collapsed-bar" style="display:none;">
       <span class="student-greeting" id="studentGreetingText">أهلاً يا طالبنا العزيز</span>
-      <button type="button" class="stu-toggle-btn" onclick="toggleStudentCard(false)">تعديل ✏️</button>
     </div>
     <div id="studentExpandedBody">
       <div class="card-header" style="margin-bottom:10px;">
         <h2 class="card-title">🪪 بيانات الطالب (تُحفظ تلقائياً)</h2>
-        <button type="button" class="stu-toggle-btn" onclick="toggleStudentCard(true)">طي ▴</button>
+        <button type="button" class="stu-toggle-btn" id="studentLockBtn" onclick="toggleStudentCard()">حفظ / قفل ✓</button>
       </div>
       <div class="grid-4">
         <div class="field">
@@ -2625,7 +2678,7 @@ let state = {
   archive: []
 };
 
-let studentCardCollapsed = false;
+let studentCardLocked = false;
 let studentCardUserToggled = false;
 
 function hasSavedStudentInfo(info) {
@@ -2675,7 +2728,7 @@ function loadState() {
   if (!state.activeSubjectId || !state.subjects.find(s => s.id === state.activeSubjectId)) {
     state.activeSubjectId = state.subjects[0].id;
   }
-  studentCardCollapsed = hasSavedStudentInfo(state.studentInfo);
+  studentCardLocked = hasSavedStudentInfo(state.studentInfo);
 }
 
 function getActiveSubject() {
@@ -4655,10 +4708,14 @@ function updateStudentInfo(field, val) {
   renderStudentCardState();
 }
 
-function toggleStudentCard(collapse) {
+function toggleStudentCard(lock) {
   studentCardUserToggled = true;
-  studentCardCollapsed = Boolean(collapse);
+  studentCardLocked = typeof lock === 'boolean' ? lock : !studentCardLocked;
   renderStudentCardState();
+  if (!studentCardLocked) {
+    const nameEl = document.getElementById('stuName');
+    if (nameEl) nameEl.focus();
+  }
 }
 
 function renderStudentCardState() {
@@ -4669,11 +4726,23 @@ function renderStudentCardState() {
   const greetingEl = document.getElementById('studentGreetingText');
   if (greetingEl) greetingEl.textContent = greeting;
 
+  const cardEl = document.getElementById('studentProfileCard');
   const collapsedBar = document.getElementById('studentCollapsedBar');
   const expandedBody = document.getElementById('studentExpandedBody');
-  if (collapsedBar && expandedBody) {
-    collapsedBar.style.display = studentCardCollapsed ? 'flex' : 'none';
-    expandedBody.style.display = studentCardCollapsed ? 'none' : 'block';
+  const lockBtn = document.getElementById('studentLockBtn');
+
+  if (collapsedBar) collapsedBar.style.display = 'none';
+  if (expandedBody) expandedBody.style.display = 'block';
+  if (cardEl) cardEl.classList.toggle('is-locked', studentCardLocked);
+
+  ['stuName', 'stuSeat', 'stuDept', 'stuYear'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = studentCardLocked;
+  });
+
+  if (lockBtn) {
+    lockBtn.textContent = studentCardLocked ? 'تعديل ✏️' : 'حفظ / قفل ✓';
+    lockBtn.setAttribute('aria-label', studentCardLocked ? 'تعديل بيانات الطالب' : 'حفظ وقفل بيانات الطالب');
   }
 
   const presetRow = document.getElementById('curriculumPresetRow');
@@ -6063,6 +6132,53 @@ function initPwaOffline() {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
   } catch (e) {}
+  updateInstallBtnVisibility();
+}
+
+let deferredPrompt = null;
+
+function isStandaloneApp() {
+  return Boolean(
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    window.navigator.standalone === true
+  );
+}
+
+function updateInstallBtnVisibility() {
+  const btn = document.getElementById('headerInstallBtn');
+  if (!btn) return;
+  btn.style.display = isStandaloneApp() ? 'none' : 'inline-flex';
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  updateInstallBtnVisibility();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  const btn = document.getElementById('headerInstallBtn');
+  if (btn) btn.style.display = 'none';
+  showToast('✅ تم تثبيت التطبيق بنجاح!');
+});
+
+async function handleInstallAppClick() {
+  if (deferredPrompt) {
+    try {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (outcome === 'accepted') {
+        const btn = document.getElementById('headerInstallBtn');
+        if (btn) btn.style.display = 'none';
+      }
+    } catch (e) {
+      deferredPrompt = null;
+    }
+    return;
+  }
+  showToast('📲 لتثبيت التطبيق: اضغط على قائمة المتصفح ثم «إضافة إلى الشاشة الرئيسية» / Add to Home Screen', 6000);
 }
 
 // Init
@@ -6118,7 +6234,7 @@ window.__applyCloudState = (cloudState, cloudTs) => {
     }
   }
   if (!studentCardUserToggled) {
-    studentCardCollapsed = hasSavedStudentInfo(state.studentInfo);
+    studentCardLocked = hasSavedStudentInfo(state.studentInfo);
   }
   saveState({ skipCloudSync: true, updatedAt: cloudTs || Date.now() });
   renderAll();
