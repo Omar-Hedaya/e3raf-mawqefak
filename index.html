@@ -2561,6 +2561,7 @@ let state = {
 };
 
 let studentCardCollapsed = false;
+let studentCardUserToggled = false;
 
 function hasSavedStudentInfo(info) {
   if (!info) return false;
@@ -4577,7 +4578,8 @@ function updateStudentInfo(field, val) {
 }
 
 function toggleStudentCard(collapse) {
-  studentCardCollapsed = collapse;
+  studentCardUserToggled = true;
+  studentCardCollapsed = Boolean(collapse);
   renderStudentCardState();
 }
 
@@ -5997,7 +5999,9 @@ window.__applyCloudState = (cloudState, cloudTs) => {
       state.activeSubjectId = state.subjects[0].id;
     }
   }
-  studentCardCollapsed = hasSavedStudentInfo(state.studentInfo);
+  if (!studentCardUserToggled) {
+    studentCardCollapsed = hasSavedStudentInfo(state.studentInfo);
+  }
   saveState({ skipCloudSync: true, updatedAt: cloudTs || Date.now() });
   renderAll();
   if (document.getElementById('tab-gpa')?.classList.contains('active')) {
