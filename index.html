@@ -1860,6 +1860,121 @@ input[type="range"] {
     transform: none !important;
   }
 }
+/* AI Loading Progress Box & Spinner */
+.ai-progress-box {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.12);
+}
+.ai-progress-box.active {
+  display: block;
+  animation: fadeInUp 0.2s ease both;
+}
+.ai-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.14);
+  overflow: hidden;
+  position: relative;
+}
+.ai-progress-bar {
+  width: 45%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2563eb, #7c3aed, #60a5fa, #2563eb);
+  background-size: 200% 100%;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.65);
+  animation: aiBarSlide 1.35s ease-in-out infinite, aiBarGlow 1.8s linear infinite;
+}
+.ai-progress-text {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-align: center;
+  line-height: 1.45;
+}
+.ai-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: aiSpin 0.7s linear infinite;
+  vertical-align: middle;
+  margin-inline-end: 6px;
+}
+@keyframes aiBarSlide {
+  0% { transform: translateX(120%); }
+  100% { transform: translateX(-230%); }
+}
+@keyframes aiBarGlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+@keyframes aiSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Per-Item Evaluation Notes */
+.asm-note-row {
+  margin-top: 6px;
+  width: 100%;
+  min-width: 0;
+}
+.asm-note-toggle {
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.85;
+  transition: color 0.15s, opacity 0.15s;
+}
+.asm-note-toggle:hover {
+  color: var(--primary);
+  opacity: 1;
+}
+.asm-note-wrap {
+  width: 100%;
+  min-width: 0;
+}
+.asm-note-input {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 6px 9px !important;
+  font-size: 0.74rem !important;
+  font-weight: 600 !important;
+  color: var(--text-muted) !important;
+  background: var(--surface) !important;
+  border: 1px dashed var(--border) !important;
+  border-radius: 8px !important;
+  white-space: normal;
+  line-height: 1.4;
+}
+.asm-note-input:focus {
+  border-style: solid !important;
+  border-color: var(--primary) !important;
+  color: var(--text) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-progress-bar,
+  .ai-spinner {
+    animation: none !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -2535,6 +2650,10 @@ input[type="range"] {
     <button type="button" id="bulkParseBtn" class="icon-btn ai-btn" style="width:100%; justify-content:center; padding:12px;" onclick="parseBulkGradesWithAI()">
       ✨ تحليل وتعبئة الكروت تلقائياً
     </button>
+    <div id="bulkProgressBox" class="ai-progress-box" role="status" aria-live="polite">
+      <div class="ai-progress-track"><div class="ai-progress-bar"></div></div>
+      <div id="bulkProgressText" class="ai-progress-text">جاري قراءة النص وإرساله للذكاء الاصطناعي...</div>
+    </div>
   </div>
 </div>
 
@@ -2732,6 +2851,10 @@ input[type="range"] {
         <button type="button" id="smartAnalyzeBtn" class="icon-btn ai-btn" style="width:100%; justify-content:center; padding:11px;" onclick="runAutoAiGradeImport()">
           🚀 تحليل واستخراج الدرجات
         </button>
+        <div id="smartProgressBox" class="ai-progress-box" role="status" aria-live="polite">
+          <div class="ai-progress-track"><div class="ai-progress-bar"></div></div>
+          <div id="smartProgressText" class="ai-progress-text">جاري قراءة النص وإرساله للذكاء الاصطناعي...</div>
+        </div>
       </div>
 
       <!-- Tab 2: Free Copy-Paste Prompt -->
@@ -3384,6 +3507,8 @@ function updateAssessment(id, prop, val, inputEl) {
     renderCwArea();
   } else if (prop === 'name') {
     item.name = val;
+  } else if (prop === 'note') {
+    item.note = String(val || '');
   } else if (prop === 'score') {
     if (val === '') {
       item.score = '';
@@ -3394,7 +3519,7 @@ function updateAssessment(id, prop, val, inputEl) {
         num = 0;
         if (inputEl) inputEl.value = 0;
         flashInputGuard(inputEl, '⚠️ الدرجة لا يمكن أن تكون سالبة');
-      } else if (num > maxAllowed) {
+      } else if (maxAllowed > 0 && num > maxAllowed) {
         num = maxAllowed;
         if (inputEl) inputEl.value = maxAllowed;
         flashInputGuard(inputEl, `⚠️ الدرجة لا يمكن أن تتجاوز العظمى (${maxAllowed})`);
@@ -3412,7 +3537,7 @@ function updateAssessment(id, prop, val, inputEl) {
         flashInputGuard(inputEl, '⚠️ الدرجة العظمى لا يمكن أن تكون سالبة');
       }
       item.max = newMax;
-      if (item.score !== '' && Number(item.score) > newMax) {
+      if (newMax > 0 && item.score !== '' && Number(item.score) > newMax) {
         item.score = newMax;
         renderCwArea();
         showToast(`⚠️ تم ضبط درجتك إلى العظمى الجديدة (${newMax})`, 2600);
@@ -3734,6 +3859,15 @@ function saveCustomTargetVal(val, inputEl) {
 }
 
 // Render CW Area
+function openAssessmentNote(id) {
+  const wrap = document.getElementById('asmNoteWrap_' + id);
+  const toggle = document.getElementById('asmNoteToggle_' + id);
+  const input = document.getElementById('asmNoteInput_' + id);
+  if (toggle) toggle.style.display = 'none';
+  if (wrap) wrap.style.display = 'block';
+  if (input) input.focus();
+}
+
 function renderCwArea() {
   const sub = getActiveSubject();
   const isDetailed = sub.cwMode === 'detailed';
@@ -3748,7 +3882,12 @@ function renderCwArea() {
   document.getElementById('bestQuizzesCount').value = b.bestQuizzes ?? 0;
 
   const container = document.getElementById('assessmentsContainer');
-  container.innerHTML = (b.assessments || []).map(item => `
+  container.innerHTML = (b.assessments || []).map(item => {
+    const noteText = typeof item.note === 'string' ? item.note : '';
+    const hasNote = noteText.trim().length > 0;
+    const isBonus = (Number(item.max) || 0) === 0 && !item.isDefault;
+    const maxAttr = Number(item.max) > 0 ? `max="${item.max}"` : '';
+    return `
     <div class="sub-item-box">
       <div class="sub-item-header">
         <input type="text" class="asm-title-input" value="${escapeHtml(item.name)}" onchange="updateAssessment('${item.id}', 'name', this.value)" placeholder="اسم البند (مثلاً: عملي، شفوي، بونص...)">
@@ -3761,7 +3900,7 @@ function renderCwArea() {
       </div>
       <div class="pair-inputs">
         <div class="score-fill-wrap">
-          <input type="number" inputmode="decimal" value="${item.score}" ${item.tbd ? 'disabled' : ''} placeholder="درجتك" step="0.25" min="0" max="${item.max}" oninput="updateAssessment('${item.id}', 'score', this.value, this)">
+          <input type="number" inputmode="decimal" value="${item.score}" ${item.tbd ? 'disabled' : ''} placeholder="${isBonus ? 'درجة البونص' : 'درجتك'}" step="0.25" min="0" ${maxAttr} oninput="updateAssessment('${item.id}', 'score', this.value, this)">
           <button type="button" class="quick-fill-btn" ${item.tbd ? 'disabled' : ''} onclick="quickFillAssessment('${item.id}')" title="تعبئة الدرجة النهائية">✓</button>
         </div>
         <div class="max-input-wrap">
@@ -3769,8 +3908,15 @@ function renderCwArea() {
           <input type="number" inputmode="decimal" value="${item.max}" placeholder="العظمى" step="0.5" min="0" oninput="updateAssessment('${item.id}', 'max', this.value, this)">
         </div>
       </div>
+      <div class="asm-note-row">
+        <button type="button" id="asmNoteToggle_${item.id}" class="asm-note-toggle" style="display:${hasNote ? 'none' : 'inline-flex'};" onclick="openAssessmentNote('${item.id}')">+ إضافة ملاحظة</button>
+        <div id="asmNoteWrap_${item.id}" class="asm-note-wrap" style="display:${hasNote ? 'block' : 'none'};">
+          <input type="text" id="asmNoteInput_${item.id}" class="asm-note-input" value="${escapeHtml(noteText)}" placeholder="ملاحظة (مثال: تشمل +2 درجة بونص...)" oninput="updateAssessment('${item.id}', 'note', this.value)">
+        </div>
+      </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 // Update All Calculated UI Elements
@@ -5189,6 +5335,29 @@ function openBulkEntryModal() {
   document.getElementById('bulkEntryModal').classList.add('open');
 }
 
+function getAiProgressMessage(elapsedSec) {
+  if (elapsedSec < 3) return 'جاري قراءة النص وإرساله للذكاء الاصطناعي...';
+  if (elapsedSec < 7) return 'جاري تحليل الدرجات وتوزيعها على المواد...';
+  if (elapsedSec < 12) return 'السيرفر عليه ضغط بسيط، جاري إعادة المحاولة تلقائياً...';
+  return 'لسه بنحاول نوصلك بالخدمة، ثواني وهتظهر النتيجة...';
+}
+
+function startAiProgress(boxId, textId) {
+  const box = document.getElementById(boxId);
+  const textEl = document.getElementById(textId);
+  const startTime = Date.now();
+  if (textEl) textEl.textContent = getAiProgressMessage(0);
+  if (box) box.classList.add('active');
+  const timer = setInterval(() => {
+    const elapsedSec = (Date.now() - startTime) / 1000;
+    if (textEl) textEl.textContent = getAiProgressMessage(elapsedSec);
+  }, 500);
+  return () => {
+    clearInterval(timer);
+    if (box) box.classList.remove('active');
+  };
+}
+
 async function parseBulkGradesWithAI() {
   const inputEl = document.getElementById('bulkGradesInput');
   const btn = document.getElementById('bulkParseBtn');
@@ -5204,7 +5373,9 @@ async function parseBulkGradesWithAI() {
 
   const origLabel = btn.innerHTML;
   btn.disabled = true;
-  btn.innerHTML = '⏳ جاري التحليل وتعبئة الكروت...';
+  btn.classList.add('loading');
+  btn.innerHTML = '<span class="ai-spinner" aria-hidden="true"></span> جاري التحليل وتعبئة الكروت...';
+  const stopProgress = startAiProgress('bulkProgressBox', 'bulkProgressText');
 
   try {
     const res = await fetch('/api/parse-grades', {
@@ -5238,20 +5409,24 @@ async function parseBulkGradesWithAI() {
       const target = parsed.matchedId
         ? sub.breakdown.assessments.find(a => a.id === parsed.matchedId)
         : null;
+      const parsedNote = typeof parsed.note === 'string' ? parsed.note.trim() : '';
+      const hasValidMax = parsed.max !== undefined && parsed.max !== null && !Number.isNaN(Number(parsed.max)) && Number(parsed.max) >= 0;
 
       if (target) {
-        if (parsed.max > 0) target.max = Number(parsed.max);
+        if (hasValidMax) target.max = Number(parsed.max);
         target.tbd = !!parsed.tbd;
         target.score = parsed.tbd ? '' : Number(parsed.score);
+        if (parsedNote) target.note = parsedNote;
         updatedCount++;
       } else {
         sub.breakdown.assessments.push({
           id: 'asm_ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-          kind: /كويز|quiz/i.test(parsed.name || '') ? 'quiz' : 'custom',
+          kind: /كويز|quiz/i.test(parsed.name || '') ? 'quiz' : (/بونص|bonus/i.test(parsed.name || '') ? 'bonus' : 'custom'),
           name: parsed.name || 'بند تقييم',
           score: parsed.tbd ? '' : Number(parsed.score),
-          max: Number(parsed.max) || 5,
+          max: hasValidMax ? Number(parsed.max) : 5,
           tbd: !!parsed.tbd,
+          note: parsedNote,
           isDefault: false
         });
         addedCount++;
@@ -5266,6 +5441,8 @@ async function parseBulkGradesWithAI() {
   } catch (err) {
     showToast('❌ ' + (err.message || 'حدث خطأ أثناء التحليل'));
   } finally {
+    stopProgress();
+    btn.classList.remove('loading');
     btn.disabled = false;
     btn.innerHTML = origLabel;
   }
@@ -5427,6 +5604,7 @@ async function runAutoAiGradeImport() {
   btn.disabled = true;
   btn.classList.add('loading');
   btn.innerHTML = 'جاري استخراج ومطابقة الدرجات بالذكاء الاصطناعي...';
+  const stopProgress = startAiProgress('smartProgressBox', 'smartProgressText');
 
   try {
     const activeSubjects = state.subjects.map(s => s.name);
@@ -5458,6 +5636,7 @@ async function runAutoAiGradeImport() {
   } catch (err) {
     showToast('❌ ' + (err.message || 'حدث خطأ أثناء التحليل'));
   } finally {
+    stopProgress();
     btn.classList.remove('loading');
     btn.disabled = false;
     btn.innerHTML = origLabel;
