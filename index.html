@@ -2294,109 +2294,111 @@ input[type="range"] {
   color: var(--text);
 }
 
-/* Print Live Preview Box */
+/* Print Live Preview Box & Zoom Toolbar */
+.print-preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.print-zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.print-zoom-btn {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s;
+}
+.print-zoom-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.print-fit-btn {
+  font-size: 0.72rem;
+  padding: 0 9px;
+}
+.print-zoom-pct {
+  min-width: 38px;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
 .print-live-preview-box {
-  max-height: 300px;
-  overflow-y: auto;
-  overflow-x: auto;
-  background: #ffffff;
+  max-height: 420px;
+  overflow: auto;
+  background: var(--surface-2);
   color: #0f172a;
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 12px;
+  padding: 8px;
   font-family: 'Noto Sans Arabic', sans-serif;
-  font-size: 0.72rem;
-  line-height: 1.35;
-  box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.06);
+  box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.08);
+  -webkit-overflow-scrolling: touch;
 }
-#printLivePreviewBox .opr-header {
-  padding-bottom: 6px;
-  margin-bottom: 8px;
+.print-preview-scale-host {
+  position: relative;
+  margin: 0 auto;
 }
-#printLivePreviewBox .opr-sub-title {
-  font-size: 0.65rem;
-}
-#printLivePreviewBox .opr-main-title {
-  font-size: 0.95rem;
-}
-#printLivePreviewBox .opr-badge {
-  padding: 3px 8px;
-  font-size: 0.64rem;
-}
-#printLivePreviewBox .opr-student-box {
-  padding: 6px 8px;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-#printLivePreviewBox .opr-stu-item span {
-  font-size: 0.6rem;
-}
-#printLivePreviewBox .opr-stu-item strong {
-  font-size: 0.72rem;
-}
-#printLivePreviewBox .opr-sec-title {
-  font-size: 0.78rem;
-  margin-bottom: 6px;
-}
-#printLivePreviewBox .opr-table {
-  font-size: 0.64rem;
-  margin-bottom: 6px;
-}
-#printLivePreviewBox .opr-table th,
-#printLivePreviewBox .opr-table td {
-  padding: 4px 5px;
-}
-#printLivePreviewBox .opr-footnote {
-  font-size: 0.6rem;
-  margin: 4px 0 8px 0;
-}
-#printLivePreviewBox .opr-gpa-summary {
-  padding: 6px;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-#printLivePreviewBox .opr-gpa-summary span {
-  font-size: 0.6rem;
-}
-#printLivePreviewBox .opr-gpa-summary strong {
-  font-size: 0.82rem;
-}
-#printLivePreviewBox .opr-footer {
-  font-size: 0.6rem;
-  margin-top: 8px;
-  padding-top: 5px;
+.print-preview-sheet {
+  width: 794px;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 18px 22px;
+  box-sizing: border-box;
+  transform-origin: top right;
+  border-radius: 6px;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.14);
 }
 
 /* Eco / Black & White Print Mode */
-:is(#officialPrintReport, #printLivePreviewBox).opr-eco-mode,
-:is(#officialPrintReport, #printLivePreviewBox).opr-eco-mode * {
+:is(#officialPrintReport, .print-preview-sheet).opr-eco-mode,
+:is(#officialPrintReport, .print-preview-sheet).opr-eco-mode * {
   background: #ffffff !important;
   color: #000000 !important;
   box-shadow: none !important;
   text-shadow: none !important;
 }
-:is(#officialPrintReport, #printLivePreviewBox).opr-eco-mode .opr-header {
+:is(#officialPrintReport, .print-preview-sheet).opr-eco-mode .opr-header {
   border-bottom: 2px solid #000000 !important;
 }
-:is(#officialPrintReport, #printLivePreviewBox).opr-eco-mode .opr-badge,
-:is(#officialPrintReport, #printLivePreviewBox).opr-eco-mode .opr-student-box,
-:is(#officialPrintReport, #printLivePreviewBox).opr-eco-mode .opr-gpa-summary {
+:is(#officialPrintReport, .print-preview-sheet).opr-eco-mode .opr-badge,
+:is(#officialPrintReport, .print-preview-sheet).opr-eco-mode .opr-student-box,
+:is(#officialPrintReport, .print-preview-sheet).opr-eco-mode .opr-gpa-summary {
   border: 1px solid #000000 !important;
 }
-:is(#officialPrintReport, #printLivePreviewBox).opr-eco-mode .opr-sec-title {
+:is(#officialPrintReport, .print-preview-sheet).opr-eco-mode .opr-sec-title {
   border-right-color: #000000 !important;
 }
-:is(#officialPrintReport, #printLivePreviewBox).opr-eco-mode .opr-footnote {
+:is(#officialPrintReport, .print-preview-sheet).opr-eco-mode .opr-footnote {
   border-right-color: #000000 !important;
 }
-:is(#officialPrintReport, #printLivePreviewBox).opr-eco-mode .opr-table th {
+:is(#officialPrintReport, .print-preview-sheet).opr-eco-mode .opr-table th {
   border: 1px solid #000000 !important;
   font-weight: 900 !important;
 }
-:is(#officialPrintReport, #printLivePreviewBox).opr-eco-mode .opr-table td {
+:is(#officialPrintReport, .print-preview-sheet).opr-eco-mode .opr-table td {
   border: 1px solid #444444 !important;
 }
-:is(#officialPrintReport, #printLivePreviewBox).opr-eco-mode .opr-footer {
+:is(#officialPrintReport, .print-preview-sheet).opr-eco-mode .opr-footer {
   border-top-color: #000000 !important;
 }
 @media print {
@@ -3353,7 +3355,15 @@ input[type="range"] {
       </label>
     </div>
     <div style="margin-bottom:12px;">
-      <div style="font-size:0.78rem; font-weight:800; color:var(--text-muted); margin-bottom:6px;">👁️ معاينة مباشرة قبل الطباعة:</div>
+      <div class="print-preview-toolbar">
+        <span style="font-size:0.78rem; font-weight:800; color:var(--text-muted);">👁️ معاينة مباشرة قبل الطباعة:</span>
+        <div class="print-zoom-controls">
+          <button type="button" class="print-zoom-btn" onclick="zoomPrintPreview(-0.15)" title="تصغير" aria-label="تصغير">−</button>
+          <span id="printZoomLabel" class="print-zoom-pct">100%</span>
+          <button type="button" class="print-zoom-btn" onclick="zoomPrintPreview(0.15)" title="تكبير" aria-label="تكبير">+</button>
+          <button type="button" class="print-zoom-btn print-fit-btn" onclick="fitPrintPreview()" title="ملاءمة عرض الصفحة">ملاءمة</button>
+        </div>
+      </div>
       <div id="printLivePreviewBox" class="print-live-preview-box"></div>
     </div>
     <button type="button" class="icon-btn success" style="width:100%; justify-content:center; padding:12px;" onclick="executeSelectedPrint()">🖨️ معاينة وطباعة / حفظ PDF</button>
@@ -7286,13 +7296,55 @@ function getPrintOptionsFromModal() {
   };
 }
 
+const PRINT_SHEET_WIDTH = 794;
+let printPreviewZoom = 1;
+let printPreviewAutoFit = true;
+
+function getPrintPreviewFitScale() {
+  const box = document.getElementById('printLivePreviewBox');
+  if (!box) return 1;
+  const avail = Math.max(200, box.clientWidth - 16);
+  return Math.max(0.3, Math.min(1, avail / PRINT_SHEET_WIDTH));
+}
+
+function applyPrintPreviewZoom(scale) {
+  const clamped = Math.max(0.3, Math.min(1.5, Math.round(scale * 100) / 100));
+  printPreviewZoom = clamped;
+  const lbl = document.getElementById('printZoomLabel');
+  if (lbl) lbl.textContent = Math.round(clamped * 100) + '%';
+  const sheet = document.querySelector('#printLivePreviewBox .print-preview-sheet');
+  const host = document.querySelector('#printLivePreviewBox .print-preview-scale-host');
+  if (sheet) {
+    sheet.style.transform = `scale(${clamped})`;
+    if (host) {
+      host.style.width = Math.round(PRINT_SHEET_WIDTH * clamped) + 'px';
+      host.style.height = Math.ceil(sheet.offsetHeight * clamped) + 'px';
+    }
+  }
+}
+
+function zoomPrintPreview(delta) {
+  printPreviewAutoFit = false;
+  applyPrintPreviewZoom(printPreviewZoom + delta);
+}
+
+function fitPrintPreview() {
+  printPreviewAutoFit = true;
+  applyPrintPreviewZoom(getPrintPreviewFitScale());
+}
+
 function updatePrintPreview() {
   const opts = getPrintOptionsFromModal();
   const previewBox = document.getElementById('printLivePreviewBox');
   const html = buildOfficialPrintReportHtml(opts);
   if (previewBox) {
-    previewBox.classList.toggle('opr-eco-mode', opts.ecoMode);
-    previewBox.innerHTML = html;
+    previewBox.classList.remove('opr-eco-mode');
+    previewBox.innerHTML = `<div class="print-preview-scale-host"><div class="print-preview-sheet${opts.ecoMode ? ' opr-eco-mode' : ''}">${html}</div></div>`;
+    if (printPreviewAutoFit) {
+      applyPrintPreviewZoom(getPrintPreviewFitScale());
+    } else {
+      applyPrintPreviewZoom(printPreviewZoom);
+    }
   }
   const printEl = document.getElementById('officialPrintReport');
   if (printEl) {
@@ -7303,8 +7355,17 @@ function updatePrintPreview() {
 
 function openPrintOptionsModal() {
   document.getElementById('printOptionsModal').classList.add('open');
+  printPreviewAutoFit = true;
   updatePrintPreview();
+  requestAnimationFrame(() => fitPrintPreview());
 }
+
+window.addEventListener('resize', () => {
+  const modal = document.getElementById('printOptionsModal');
+  if (modal && modal.classList.contains('open') && printPreviewAutoFit) {
+    fitPrintPreview();
+  }
+});
 
 function executeSelectedPrint() {
   const opts = getPrintOptionsFromModal();
