@@ -1947,10 +1947,14 @@ input[type="range"] {
   opacity: 1;
 }
 .asm-note-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   width: 100%;
   min-width: 0;
 }
 .asm-note-input {
+  flex: 1 1 auto;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -1968,6 +1972,29 @@ input[type="range"] {
   border-style: solid !important;
   border-color: var(--primary) !important;
   color: var(--text) !important;
+}
+.asm-note-clear {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.asm-note-clear:hover,
+.asm-note-clear:active {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-soft);
 }
 @media (prefers-reduced-motion: reduce) {
   .ai-progress-bar,
@@ -3864,8 +3891,28 @@ function openAssessmentNote(id) {
   const toggle = document.getElementById('asmNoteToggle_' + id);
   const input = document.getElementById('asmNoteInput_' + id);
   if (toggle) toggle.style.display = 'none';
-  if (wrap) wrap.style.display = 'block';
+  if (wrap) wrap.style.display = 'flex';
   if (input) input.focus();
+}
+
+function onAssessmentNoteInput(id, val) {
+  updateAssessment(id, 'note', val);
+  const clearBtn = document.getElementById('asmNoteClear_' + id);
+  if (clearBtn) {
+    clearBtn.style.display = String(val || '').trim().length > 0 ? 'inline-flex' : 'none';
+  }
+}
+
+function clearAssessmentNote(id) {
+  updateAssessment(id, 'note', '');
+  const input = document.getElementById('asmNoteInput_' + id);
+  const clearBtn = document.getElementById('asmNoteClear_' + id);
+  const wrap = document.getElementById('asmNoteWrap_' + id);
+  const toggle = document.getElementById('asmNoteToggle_' + id);
+  if (input) input.value = '';
+  if (clearBtn) clearBtn.style.display = 'none';
+  if (wrap) wrap.style.display = 'none';
+  if (toggle) toggle.style.display = 'inline-flex';
 }
 
 function renderCwArea() {
@@ -3910,8 +3957,9 @@ function renderCwArea() {
       </div>
       <div class="asm-note-row">
         <button type="button" id="asmNoteToggle_${item.id}" class="asm-note-toggle" style="display:${hasNote ? 'none' : 'inline-flex'};" onclick="openAssessmentNote('${item.id}')">+ إضافة ملاحظة</button>
-        <div id="asmNoteWrap_${item.id}" class="asm-note-wrap" style="display:${hasNote ? 'block' : 'none'};">
-          <input type="text" id="asmNoteInput_${item.id}" class="asm-note-input" value="${escapeHtml(noteText)}" placeholder="ملاحظة (مثال: تشمل +2 درجة بونص...)" oninput="updateAssessment('${item.id}', 'note', this.value)">
+        <div id="asmNoteWrap_${item.id}" class="asm-note-wrap" style="display:${hasNote ? 'flex' : 'none'};">
+          <input type="text" id="asmNoteInput_${item.id}" class="asm-note-input" value="${escapeHtml(noteText)}" placeholder="ملاحظة (مثال: تشمل +2 درجة بونص...)" oninput="onAssessmentNoteInput('${item.id}', this.value)">
+          <button type="button" id="asmNoteClear_${item.id}" class="asm-note-clear" title="مسح الملاحظة" aria-label="مسح الملاحظة" style="display:${hasNote ? 'inline-flex' : 'none'};" onclick="clearAssessmentNote('${item.id}')">×</button>
         </div>
       </div>
     </div>
@@ -5416,7 +5464,11 @@ async function parseBulkGradesWithAI() {
         if (hasValidMax) target.max = Number(parsed.max);
         target.tbd = !!parsed.tbd;
         target.score = parsed.tbd ? '' : Number(parsed.score);
-        if (parsedNote) target.note = parsedNote;
+        if (parsedNote) {
+          target.note = parsedNote;
+        } else if (typeof target.note === 'string' && /بونص|الدرجة الأصلية/.test(target.note)) {
+          target.note = '';
+        }
         updatedCount++;
       } else {
         sub.breakdown.assessments.push({
