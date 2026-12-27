@@ -2442,6 +2442,107 @@ input[type="range"] {
     border-color: #000000 !important;
   }
 }
+/* Searchable Combobox (Student Info) */
+.combo-wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.combo-input {
+  width: 100%;
+  padding-left: 30px !important;
+  box-sizing: border-box;
+}
+.combo-clear-btn {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.combo-clear-btn:hover,
+.combo-clear-btn:focus-visible {
+  background: rgba(148, 163, 184, 0.22);
+  color: var(--text);
+}
+.combo-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  max-height: 220px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+  padding: 4px;
+  display: none;
+}
+.combo-dropdown.open {
+  display: block;
+}
+.combo-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.82rem;
+  text-align: right;
+  cursor: pointer;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.35;
+  transition: background 0.12s ease;
+}
+.combo-option:hover,
+.combo-option.is-active {
+  background: rgba(37, 99, 235, 0.12);
+}
+.combo-option.is-selected {
+  background: rgba(37, 99, 235, 0.18);
+  font-weight: 700;
+}
+.combo-badge {
+  flex-shrink: 0;
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.14);
+  color: var(--primary);
+  white-space: nowrap;
+}
+.combo-empty {
+  padding: 10px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.45;
+}
 </style>
 </head>
 <body>
@@ -2540,79 +2641,51 @@ input[type="range"] {
       </div>
       <div class="grid-2" style="margin-bottom:10px;">
         <div class="field">
+          <label for="stuName">اسم الطالب</label>
+          <input type="text" id="stuName" placeholder="اكتب اسمك..." oninput="updateStudentInfo('name', this.value)">
+        </div>
+        <div class="field">
+          <label for="stuSeat">رقم الجلوس</label>
+          <input type="text" id="stuSeat" placeholder="مثال: 1024" oninput="updateStudentInfo('seat', this.value)">
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="field">
           <label for="stuUniversity">الجامعة</label>
-          <select id="stuUniversity" onchange="updateStudentInfo('university', this.value)">
-            <option value="">-- اختر الجامعة --</option>
-            <option value="جامعة بنها">جامعة بنها</option>
-            <option value="custom">أخرى (اكتب جامعتك يدوياً)</option>
-          </select>
-          <input type="text" id="customUniversityInput" placeholder="اكتب اسم جامعتك" style="display:none; margin-top:6px;" oninput="updateStudentInfo('customUniversity', this.value)">
+          <div class="combo-wrap" id="stuUniversityWrap">
+            <input type="text" id="stuUniversity" class="combo-input" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="stuUniversityList" placeholder="ابحث أو اكتب اسم جامعتك..." onfocus="openCombo('university')" oninput="onComboInput('university', this.value)" onkeydown="onComboKeydown(event, 'university')">
+            <button type="button" id="stuUniversityClear" class="combo-clear-btn" aria-label="مسح الجامعة" onclick="clearCombo('university')" style="display:none;">×</button>
+            <div id="stuUniversityList" class="combo-dropdown" role="listbox"></div>
+          </div>
           <div id="stuUniversityReadonly" class="stu-readonly-value" style="display:none;"></div>
         </div>
         <div class="field" id="stuCollegeField">
           <label for="stuCollege">الكلية</label>
-          <select id="stuCollege" onchange="updateStudentInfo('college', this.value)">
-            <option value="">-- اختر الكلية --</option>
-            <option value="كلية الهندسة بشبرا">كلية الهندسة بشبرا</option>
-            <option value="كلية التمريض">كلية التمريض</option>
-            <option value="كلية الصيدلة">كلية الصيدلة</option>
-            <option value="custom">أخرى (اكتب كليتك يدوياً)</option>
-          </select>
-          <input type="text" id="customCollegeInput" placeholder="اكتب اسم كليتك" style="display:none; margin-top:6px;" oninput="updateStudentInfo('customCollege', this.value)">
+          <div class="combo-wrap" id="stuCollegeWrap">
+            <input type="text" id="stuCollege" class="combo-input" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="stuCollegeList" placeholder="ابحث أو اكتب اسم كليتك..." onfocus="openCombo('college')" oninput="onComboInput('college', this.value)" onkeydown="onComboKeydown(event, 'college')">
+            <button type="button" id="stuCollegeClear" class="combo-clear-btn" aria-label="مسح الكلية" onclick="clearCombo('college')" style="display:none;">×</button>
+            <div id="stuCollegeList" class="combo-dropdown" role="listbox"></div>
+          </div>
           <div id="stuCollegeReadonly" class="stu-readonly-value" style="display:none;"></div>
         </div>
       </div>
-      <div class="grid-4">
+      <div class="grid-2">
         <div class="field">
-          <label>اسم الطالب</label>
-          <input type="text" id="stuName" placeholder="اكتب اسمك..." oninput="updateStudentInfo('name', this.value)">
-        </div>
-        <div class="field">
-          <label>رقم الجلوس</label>
-          <input type="text" id="stuSeat" placeholder="مثال: 1024" oninput="updateStudentInfo('seat', this.value)">
-        </div>
-        <div class="field">
-          <label>التخصص / القسم</label>
-          <select id="stuDept" onchange="updateStudentInfo('dept', this.value)">
-            <option value="">-- اختر التخصص / القسم --</option>
-            <option value="إعدادي هندسة (عام)">إعدادي هندسة (عام)</option>
-            <option value="الهندسة الكهربائية والتحكم">الهندسة الكهربائية والتحكم</option>
-            <option value="هندسة الاتصالات">هندسة الاتصالات</option>
-            <option value="هندسة الالكترونيات">هندسة الالكترونيات</option>
-            <option value="هندسة القوى والآلات الكهربية">هندسة القوى والآلات الكهربية</option>
-            <option value="هندسة الحاسبات والنظم">هندسة الحاسبات والنظم</option>
-            <option value="هندسة القوى الميكانيكية">هندسة القوى الميكانيكية</option>
-            <option value="هندسة الإنتاج والتصميم الميكانيكي">هندسة الإنتاج والتصميم الميكانيكي</option>
-            <option value="هندسة الميكاترونيات">هندسة الميكاترونيات</option>
-            <option value="الهندسة المدنية (إنشاءات / أشغال عامة)">الهندسة المدنية (إنشاءات / أشغال عامة)</option>
-            <option value="الهندسة المعمارية">الهندسة المعمارية</option>
-            <option value="هندسة المساحة والجيوماتكس">هندسة المساحة والجيوماتكس</option>
-            <option value="الهندسة الصناعية والإدارية">الهندسة الصناعية والإدارية</option>
-            <option value="الهندسة الطبية والحيوية">الهندسة الطبية والحيوية</option>
-            <option value="الهندسة الكيميائية">الهندسة الكيميائية</option>
-            <option value="هندسة البترول والتعدين والفلزات">هندسة البترول والتعدين والفلزات</option>
-            <option value="هندسة الطيران والفضاء">هندسة الطيران والفضاء</option>
-            <option value="الهندسة البحرية وعمارة السفن">الهندسة البحرية وعمارة السفن</option>
-            <option value="الهندسة الزراعية">الهندسة الزراعية</option>
-            <option value="هندسة الغزل والنسيج">هندسة الغزل والنسيج</option>
-            <option value="الهندسة النووية والإشعاعية">الهندسة النووية والإشعاعية</option>
-            <option value="custom">أخرى (اكتب تخصصك يدوياً)</option>
-          </select>
-          <input type="text" id="customDeptInput" placeholder="اكتب اسم تخصصك أو كليتك" style="display:none; margin-top:6px;" oninput="updateStudentInfo('customDept', this.value)">
+          <label for="stuDept">التخصص / القسم</label>
+          <div class="combo-wrap" id="stuDeptWrap">
+            <input type="text" id="stuDept" class="combo-input" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="stuDeptList" placeholder="ابحث أو اكتب تخصصك..." onfocus="openCombo('dept')" oninput="onComboInput('dept', this.value)" onkeydown="onComboKeydown(event, 'dept')">
+            <button type="button" id="stuDeptClear" class="combo-clear-btn" aria-label="مسح التخصص" onclick="clearCombo('dept')" style="display:none;">×</button>
+            <div id="stuDeptList" class="combo-dropdown" role="listbox"></div>
+          </div>
           <div id="stuDeptReadonly" class="stu-readonly-value" style="display:none;"></div>
         </div>
         <div class="field">
-          <label>الفرقة الدراسية</label>
-          <select id="stuYear" onchange="updateStudentInfo('year', this.value)">
-            <option value="">-- اختر الفرقة --</option>
-            <option value="الفرقة الإعدادية">الفرقة الإعدادية</option>
-            <option value="الفرقة الأولى">الفرقة الأولى</option>
-            <option value="الفرقة الثانية">الفرقة الثانية</option>
-            <option value="الفرقة الثالثة">الفرقة الثالثة</option>
-            <option value="الفرقة الرابعة">الفرقة الرابعة</option>
-            <option value="custom">أخرى (اكتب فرقتك يدوياً)</option>
-          </select>
-          <input type="text" id="customLevelInput" placeholder="مثال: المستوى الثالث أو الفرقة الرابعة" style="display:none; margin-top:6px;" oninput="updateStudentInfo('customYear', this.value)">
+          <label for="stuYear">الفرقة الدراسية</label>
+          <div class="combo-wrap" id="stuYearWrap">
+            <input type="text" id="stuYear" class="combo-input" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="stuYearList" placeholder="ابحث أو اكتب فرقتك..." onfocus="openCombo('year')" oninput="onComboInput('year', this.value)" onkeydown="onComboKeydown(event, 'year')">
+            <button type="button" id="stuYearClear" class="combo-clear-btn" aria-label="مسح الفرقة" onclick="clearCombo('year')" style="display:none;">×</button>
+            <div id="stuYearList" class="combo-dropdown" role="listbox"></div>
+          </div>
           <div id="stuYearReadonly" class="stu-readonly-value" style="display:none;"></div>
         </div>
       </div>
@@ -3550,6 +3623,7 @@ input[type="range"] {
 <!-- Dedicated Official Grade Sheet for Print / PDF -->
 <div id="officialPrintReport"></div>
 
+<script src="/egypt-edu-data.js"></script>
 <script src="/vendor/lz-string.min.js"></script>
 <script src="/vendor/qrcode.js"></script>
 <script>
@@ -6385,67 +6459,20 @@ function updateStudentInfo(field, val) {
     state.studentInfo = { name: '', seat: '', university: '', customUniversity: '', college: '', customCollege: '', dept: '', year: '', customDept: '', customYear: '' };
   }
   state.studentInfo[field] = val;
-  if (field === 'university') {
-    if (val !== 'custom') {
-      const validCols = UNIVERSITY_COLLEGES[val] || [];
-      if (state.studentInfo.college && state.studentInfo.college !== 'custom' && validCols.length > 0 && !validCols.includes(state.studentInfo.college)) {
-        state.studentInfo.college = '';
-      }
-    }
-    populateCollegeDropdown(val);
-    const colEl = document.getElementById('stuCollege');
-    if (colEl) colEl.value = state.studentInfo.college || '';
-    if (curriculumData) populateDepartmentDropdown(curriculumData);
-  } else if (field === 'college') {
-    if (val === 'كلية التمريض' && state.studentInfo.dept && state.studentInfo.dept !== 'custom' && !isNursingDept(state.studentInfo.dept)) {
-      state.studentInfo.dept = '';
-      state.studentInfo.year = '';
-    } else if (val === 'كلية الهندسة بشبرا' && state.studentInfo.dept && state.studentInfo.dept !== 'custom' && isNursingDept(state.studentInfo.dept)) {
-      state.studentInfo.dept = '';
-      state.studentInfo.year = '';
-    } else if (val === 'كلية الصيدلة' && state.studentInfo.dept && state.studentInfo.dept !== 'custom') {
-      state.studentInfo.dept = '';
-      state.studentInfo.year = '';
-    }
-    if (curriculumData) {
-      populateDepartmentDropdown(curriculumData);
-      populateYearDropdown(state.studentInfo.dept || '', curriculumData);
-    }
-    const deptEl = document.getElementById('stuDept');
-    if (deptEl) deptEl.value = state.studentInfo.dept || '';
-    const yearEl = document.getElementById('stuYear');
-    if (yearEl) yearEl.value = state.studentInfo.year || '';
-  } else if (field === 'dept') {
-    if (val !== 'custom') {
-      const validYears = getAvailableYearsForDept(val, curriculumData);
-      if (state.studentInfo.year !== 'custom' && validYears.length > 0 && !validYears.includes(state.studentInfo.year)) {
-        state.studentInfo.year = '';
-      }
-    }
-    populateYearDropdown(val, curriculumData);
-    const yearEl = document.getElementById('stuYear');
-    if (yearEl) yearEl.value = state.studentInfo.year || '';
-  }
+  // Clear legacy 'custom' companion fields when user edits directly in combobox
+  if (field === 'university') state.studentInfo.customUniversity = '';
+  if (field === 'college') state.studentInfo.customCollege = '';
+  if (field === 'dept') state.studentInfo.customDept = '';
+  if (field === 'year') state.studentInfo.customYear = '';
+
   saveState();
   renderStudentCardState();
-  if (field === 'university' && val === 'custom') {
-    const el = document.getElementById('customUniversityInput');
-    if (el) el.focus();
-  } else if (field === 'college' && val === 'custom') {
-    const el = document.getElementById('customCollegeInput');
-    if (el) el.focus();
-  } else if (field === 'dept' && val === 'custom') {
-    const el = document.getElementById('customDeptInput');
-    if (el) el.focus();
-  } else if (field === 'year' && val === 'custom') {
-    const el = document.getElementById('customLevelInput');
-    if (el) el.focus();
-  }
 }
 
 function toggleStudentCard(lock) {
   studentCardUserToggled = true;
   studentCardLocked = typeof lock === 'boolean' ? lock : !studentCardLocked;
+  if (studentCardLocked) closeAllCombos();
   renderStudentCardState();
   if (!studentCardLocked) {
     const nameEl = document.getElementById('stuName');
@@ -6474,62 +6501,33 @@ function renderStudentCardState() {
   if (expandedBody) expandedBody.style.display = 'block';
   if (cardEl) cardEl.classList.toggle('is-locked', studentCardLocked);
 
-  ['stuName', 'stuSeat', 'stuUniversity', 'customUniversityInput', 'stuCollege', 'customCollegeInput', 'stuDept', 'customDeptInput', 'stuYear', 'customLevelInput', 'globalUniSystemSelect'].forEach(id => {
+  ['stuName', 'stuSeat', 'stuUniversity', 'stuCollege', 'stuDept', 'stuYear', 'globalUniSystemSelect'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.disabled = studentCardLocked;
   });
 
-  const uniSel = document.getElementById('stuUniversity');
-  const uniReadonly = document.getElementById('stuUniversityReadonly');
-  const customUniInput = document.getElementById('customUniversityInput');
-  const collegeSel = document.getElementById('stuCollege');
-  const collegeReadonly = document.getElementById('stuCollegeReadonly');
-  const customColInput = document.getElementById('customCollegeInput');
-  const deptSel = document.getElementById('stuDept');
-  const deptReadonly = document.getElementById('stuDeptReadonly');
-  const customDeptInput = document.getElementById('customDeptInput');
-  const yearSel = document.getElementById('stuYear');
-  const yearReadonly = document.getElementById('stuYearReadonly');
-  const customLevelInput = document.getElementById('customLevelInput');
+  const comboFields = [
+    { key: 'university', inputId: 'stuUniversity', wrapId: 'stuUniversityWrap', readonlyId: 'stuUniversityReadonly', val: getRawDisplayValue(stu, 'university'), disp: displayUniversity },
+    { key: 'college',    inputId: 'stuCollege',    wrapId: 'stuCollegeWrap',    readonlyId: 'stuCollegeReadonly',    val: getRawDisplayValue(stu, 'college'),    disp: displayCollege },
+    { key: 'dept',       inputId: 'stuDept',       wrapId: 'stuDeptWrap',       readonlyId: 'stuDeptReadonly',       val: getRawDisplayValue(stu, 'dept'),       disp: displayDept },
+    { key: 'year',       inputId: 'stuYear',       wrapId: 'stuYearWrap',       readonlyId: 'stuYearReadonly',       val: getRawDisplayValue(stu, 'year'),       disp: displayLevel }
+  ];
+
+  comboFields.forEach(cf => {
+    const inp = document.getElementById(cf.inputId);
+    const wrap = document.getElementById(cf.wrapId);
+    const ro = document.getElementById(cf.readonlyId);
+    if (inp && document.activeElement !== inp) inp.value = cf.val;
+    if (wrap) wrap.style.display = studentCardLocked ? 'none' : 'block';
+    if (ro) {
+      ro.textContent = cf.disp || '—';
+      ro.style.display = studentCardLocked ? 'block' : 'none';
+    }
+    syncComboClearBtn(cf.key);
+  });
+
   const sysSel = document.getElementById('globalUniSystemSelect');
   const sysReadonly = document.getElementById('stuSystemReadonly');
-
-  if (uniSel && uniReadonly) {
-    uniReadonly.textContent = displayUniversity || '—';
-    uniSel.style.display = studentCardLocked ? 'none' : '';
-    uniReadonly.style.display = studentCardLocked ? 'block' : 'none';
-  }
-  if (customUniInput) {
-    customUniInput.style.display = (!studentCardLocked && stu.university === 'custom') ? 'block' : 'none';
-    if (document.activeElement !== customUniInput) customUniInput.value = stu.customUniversity || '';
-  }
-  if (collegeSel && collegeReadonly) {
-    collegeReadonly.textContent = displayCollege || '—';
-    collegeSel.style.display = studentCardLocked ? 'none' : '';
-    collegeReadonly.style.display = studentCardLocked ? 'block' : 'none';
-  }
-  if (customColInput) {
-    customColInput.style.display = (!studentCardLocked && stu.college === 'custom') ? 'block' : 'none';
-    if (document.activeElement !== customColInput) customColInput.value = stu.customCollege || '';
-  }
-  if (deptSel && deptReadonly) {
-    deptReadonly.textContent = displayDept || '—';
-    deptSel.style.display = studentCardLocked ? 'none' : '';
-    deptReadonly.style.display = studentCardLocked ? 'block' : 'none';
-  }
-  if (customDeptInput) {
-    customDeptInput.style.display = (!studentCardLocked && stu.dept === 'custom') ? 'block' : 'none';
-    if (document.activeElement !== customDeptInput) customDeptInput.value = stu.customDept || '';
-  }
-  if (yearSel && yearReadonly) {
-    yearReadonly.textContent = displayLevel || '—';
-    yearSel.style.display = studentCardLocked ? 'none' : '';
-    yearReadonly.style.display = studentCardLocked ? 'block' : 'none';
-  }
-  if (customLevelInput) {
-    customLevelInput.style.display = (!studentCardLocked && stu.year === 'custom') ? 'block' : 'none';
-    if (document.activeElement !== customLevelInput) customLevelInput.value = stu.customYear || '';
-  }
   if (sysSel && sysReadonly) {
     const sysLabels = {
       gpa4: 'كريديت (GPA 4.0)',
@@ -6549,27 +6547,34 @@ function renderStudentCardState() {
   const presetRow = document.getElementById('curriculumPresetRow');
   const presetLabel = document.getElementById('curriculumPresetLabel');
   const presetActions = document.getElementById('curriculumPresetActions');
-  const isCustomSelection = stu.university === 'custom' || stu.college === 'custom' || stu.dept === 'custom' || stu.year === 'custom' || stu.college === 'كلية الصيدلة';
+  const rawDept = getRawDisplayValue(stu, 'dept');
+  const rawYear = getRawDisplayValue(stu, 'year');
+  const rawColNorm = normalizeArabicSearch(displayCollege);
+  const rawUniNorm = normalizeArabicSearch(displayUniversity);
+
   if (presetRow) {
-    if (isCustomSelection) {
+    if (rawDept && rawYear) {
+      const customKey = `${rawDept}__${rawYear}`;
+      const hasExactPreset = !!(curriculumData && curriculumData.custom && Array.isArray(curriculumData.custom[customKey]) && curriculumData.custom[customKey].length > 0);
+      const isEngShoubraFallback = (!rawColNorm || (rawColNorm.includes('هندس') && rawColNorm.includes('شبرا')))
+        && (!rawUniNorm || rawUniNorm === normalizeArabicSearch('جامعة بنها'))
+        && /هندس|اعدادي|ميكانيك|كهرب|اتصال|حاسب|مدني|عمارة|مساح|ميكاترونكس/.test(rawDept);
+
       presetRow.style.display = 'flex';
-      if (presetLabel) {
-        presetLabel.textContent = stu.college === 'كلية الصيدلة'
-          ? 'تخصص مخصص — لا توجد لائحة مدمجة حالياً لكلية الصيدلة، يمكنك إضافة موادك يدوياً'
-          : 'تخصص مخصص — يمكنك إضافة موادك يدوياً';
-      }
-      if (presetActions) presetActions.style.display = 'none';
-    } else if ((stu.dept || '').trim() && (stu.year || '').trim()) {
-      presetRow.style.display = 'flex';
-      if (presetActions) presetActions.style.display = 'flex';
-      if (presetLabel) {
-        const items = resolveCurriculumPreset(stu.dept, stu.year);
-        const customKey = `${stu.dept}__${stu.year}`;
-        const isPreset = !!(curriculumData && curriculumData.custom && Array.isArray(curriculumData.custom[customKey]) && curriculumData.custom[customKey].length > 0);
-        const countText = items && items.length ? ` (${items.length} مواد)` : '';
-        presetLabel.textContent = isPreset
-          ? `📚 منهج معتمد جاهز لـ ${stu.dept} — ${stu.year}${countText}`
-          : `📚 منهج مقترح جاهز لـ ${stu.dept} (${stu.year})`;
+      if (hasExactPreset || isEngShoubraFallback) {
+        if (presetActions) presetActions.style.display = 'flex';
+        if (presetLabel) {
+          const items = resolveCurriculumPreset(rawDept, rawYear);
+          const countText = items && items.length ? ` (${items.length} مواد)` : '';
+          presetLabel.textContent = hasExactPreset
+            ? `📚 منهج معتمد جاهز لـ ${rawDept} — ${rawYear}${countText}`
+            : `📚 منهج مقترح جاهز لـ ${rawDept} (${rawYear})`;
+        }
+      } else {
+        if (presetActions) presetActions.style.display = 'none';
+        if (presetLabel) {
+          presetLabel.textContent = 'تخصص مخصص — يمكنك إضافة موادك يدوياً';
+        }
       }
     } else {
       presetRow.style.display = 'none';
@@ -6641,108 +6646,299 @@ function isNursingDept(dept) {
   return /تمريض/.test(String(dept || ''));
 }
 
-function populateUniversityDropdown() {
-  const uniSelect = document.getElementById('stuUniversity');
-  if (!uniSelect) return;
-  const currentVal = (state.studentInfo && state.studentInfo.university) || uniSelect.value || '';
-  const unis = Object.keys(UNIVERSITY_COLLEGES);
-  let html = '<option value="">-- اختر الجامعة --</option>';
-  html += unis.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
-  if (currentVal && currentVal !== 'custom' && !unis.includes(currentVal)) {
-    html += `<option value="${escapeHtml(currentVal)}">${escapeHtml(currentVal)}</option>`;
-  }
-  html += '<option value="custom">أخرى (اكتب جامعتك يدوياً)</option>';
-  uniSelect.innerHTML = html;
-  uniSelect.value = currentVal;
+function normalizeArabicSearch(str) {
+  return String(str || '')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .toLowerCase()
+    .trim();
 }
 
-function populateCollegeDropdown(university) {
-  const colSelect = document.getElementById('stuCollege');
-  if (!colSelect) return;
-  const currentVal = (state.studentInfo && state.studentInfo.college) || colSelect.value || '';
-  const colleges = (university && UNIVERSITY_COLLEGES[university]) ? UNIVERSITY_COLLEGES[university] : UNIVERSITY_COLLEGES['جامعة بنها'];
-  let html = '<option value="">-- اختر الكلية --</option>';
-  html += colleges.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-  if (currentVal && currentVal !== 'custom' && !colleges.includes(currentVal)) {
-    html += `<option value="${escapeHtml(currentVal)}">${escapeHtml(currentVal)}</option>`;
-  }
-  html += '<option value="custom">أخرى (اكتب كليتك يدوياً)</option>';
-  colSelect.innerHTML = html;
-  colSelect.value = currentVal;
-}
-
-function populateDepartmentDropdown(data) {
-  const deptSelect = document.getElementById('stuDept');
-  if (!deptSelect) return;
-  const map = getCustomCurriculumMap(data);
-  const allCustomDepts = Object.keys(map);
-  if (allCustomDepts.length === 0) return;
-
-  const stu = state.studentInfo || {};
-  const selectedCollege = (stu.college || '').trim();
-  const isCustomCollege = selectedCollege === 'custom' || (selectedCollege && selectedCollege !== 'كلية الهندسة بشبرا' && selectedCollege !== 'كلية التمريض' && !/هندسة|تمريض/.test(selectedCollege));
-
-  let filteredDepts = allCustomDepts;
-  if (selectedCollege === 'كلية التمريض' || /تمريض/.test(selectedCollege)) {
-    filteredDepts = allCustomDepts.filter(isNursingDept);
-  } else if (selectedCollege === 'كلية الهندسة بشبرا' || /هندسة/.test(selectedCollege) || !selectedCollege) {
-    filteredDepts = allCustomDepts.filter(d => !isNursingDept(d));
-  } else if (isCustomCollege || selectedCollege === 'كلية الصيدلة') {
-    filteredDepts = [];
-  }
-
-  const creditDepts = [];
-  const regularDepts = [];
-  const otherDepts = [];
-
-  for (const dept of filteredDepts) {
-    if (/كريديت|ساعات معتمدة/.test(dept)) creditDepts.push(dept);
-    else if (/عادي|نظام الفصلين/.test(dept)) regularDepts.push(dept);
-    else otherDepts.push(dept);
-  }
-
-  const currentVal = (state.studentInfo && state.studentInfo.dept) || deptSelect.value || '';
-  let html = '<option value="">-- اختر التخصص / القسم --</option>';
-
-  const renderGroup = (label, items) => {
-    if (!items.length) return '';
-    return `<optgroup label="${escapeHtml(label)}">` +
-      items.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('') +
-      '</optgroup>';
+function getEduData() {
+  return (typeof window !== 'undefined' && window.EGYPT_EDU_DATA) || {
+    universities: ['جامعة بنها'],
+    faculties: ['كلية الهندسة بشبرا', 'كلية التمريض', 'كلية الصيدلة'],
+    majorsByFaculty: {},
+    levels: DEFAULT_FALLBACK_YEARS
   };
-
-  html += renderGroup('برامج الساعات المعتمدة (كريديت)', creditDepts);
-  html += renderGroup('اللائحة العادية (نظام الفصلين)', regularDepts);
-  html += renderGroup('تخصصات أخرى', otherDepts);
-
-  if (currentVal && currentVal !== 'custom' && !filteredDepts.includes(currentVal)) {
-    html += `<optgroup label="اختيار سابق"><option value="${escapeHtml(currentVal)}">${escapeHtml(currentVal)}</option></optgroup>`;
-  }
-  html += '<option value="custom">أخرى (اكتب تخصصك يدوياً)</option>';
-
-  deptSelect.innerHTML = html;
-  deptSelect.value = currentVal;
 }
 
-function populateYearDropdown(dept, data) {
-  const yearSelect = document.getElementById('stuYear');
-  if (!yearSelect) return;
-  const map = getCustomCurriculumMap(data);
-  const years = (dept && dept !== 'custom' && Array.isArray(map[dept]) && map[dept].length > 0)
-    ? map[dept]
-    : DEFAULT_FALLBACK_YEARS;
+function getFacultyCategoryKey(collegeName) {
+  const c = normalizeArabicSearch(collegeName);
+  if (!c) return null;
+  if (/هندس|تخطيط/.test(c)) return 'engineering';
+  if (/تمريض/.test(c)) return 'nursing';
+  if (/اسنان/.test(c)) return 'dentistry';
+  if (/بيطر/.test(c)) return 'vet';
+  if (/طب/.test(c)) return 'medicine';
+  if (/صيدل/.test(c)) return 'pharmacy';
+  if (/علاج طبيع/.test(c)) return 'physicalTherapy';
+  if (/حاسب|ذكاء اصطناع|معلومات/.test(c)) return 'cs';
+  if (/علوم/.test(c) && !/اعاق|سياس|صح/.test(c)) return 'science';
+  if (/تجار|اعمال|اقتصاد|سياس/.test(c)) return 'commerce';
+  if (/حقوق|شريع|قانون/.test(c)) return 'law';
+  if (/السن|لغات|ترجم/.test(c)) return 'languages';
+  if (/اعلام/.test(c)) return 'media';
+  if (/اداب|دار العلوم|لغه عرب/.test(c)) return 'arts';
+  if (/تربي/.test(c)) return 'education';
+  if (/زراع/.test(c)) return 'agriculture';
+  if (/فنون تطبيق/.test(c)) return 'appliedArts';
+  if (/فنون جميل/.test(c)) return 'fineArts';
+  if (/سياح|فنادق/.test(c)) return 'tourism';
+  return null;
+}
 
-  const currentVal = (state.studentInfo && state.studentInfo.year) || yearSelect.value || '';
-  let html = '<option value="">-- اختر الفرقة / المستوى --</option>';
-  html += years.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`).join('');
-
-  if (currentVal && currentVal !== 'custom' && !years.includes(currentVal)) {
-    html += `<option value="${escapeHtml(currentVal)}">${escapeHtml(currentVal)}</option>`;
+function getRawDisplayValue(info, field) {
+  const stu = info || {};
+  if (field === 'university') {
+    return stu.university === 'custom' ? (stu.customUniversity || '').trim() : (stu.university || '').trim();
   }
-  html += '<option value="custom">أخرى (اكتب فرقتك يدوياً)</option>';
+  if (field === 'college') {
+    return stu.college === 'custom' ? (stu.customCollege || '').trim() : (stu.college || '').trim();
+  }
+  if (field === 'dept') {
+    return stu.dept === 'custom' ? (stu.customDept || '').trim() : (stu.dept || '').trim();
+  }
+  if (field === 'year') {
+    return stu.year === 'custom' ? (stu.customYear || '').trim() : (stu.year || '').trim();
+  }
+  return '';
+}
 
-  yearSelect.innerHTML = html;
-  yearSelect.value = years.includes(currentVal) || currentVal ? currentVal : '';
+function dedupeComboItems(items) {
+  const seen = new Set();
+  const out = [];
+  for (const item of items) {
+    const key = normalizeArabicSearch(item.value);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+}
+
+function getComboSuggestions(field) {
+  const edu = getEduData();
+  const stu = state.studentInfo || {};
+  const uni = getRawDisplayValue(stu, 'university');
+  const col = getRawDisplayValue(stu, 'college');
+  const dept = getRawDisplayValue(stu, 'dept');
+  const colNorm = normalizeArabicSearch(col);
+  const uniNorm = normalizeArabicSearch(uni);
+
+  if (field === 'university') {
+    return dedupeComboItems(edu.universities.map(u => ({
+      value: u,
+      badge: u === 'جامعة بنها' ? 'لائحه مدمجه' : ''
+    })));
+  }
+
+  if (field === 'college') {
+    const hasBenha = !uniNorm || uniNorm === normalizeArabicSearch('جامعة بنها');
+    return dedupeComboItems(edu.faculties.map(f => ({
+      value: f,
+      badge: (hasBenha && (f === 'كلية الهندسة بشبرا' || f === 'كلية التمريض')) ? 'لائحة مدمجة' : ''
+    })));
+  }
+
+  if (field === 'dept') {
+    const map = getCustomCurriculumMap(curriculumData);
+    const allPresets = Object.keys(map);
+    const presetItems = [];
+    if (/تمريض/.test(colNorm)) {
+      allPresets.filter(isNursingDept).forEach(d => presetItems.push({ value: d, badge: 'لائحة مدمجة' }));
+    } else if (/هندس/.test(colNorm) && (!colNorm || /شبرا/.test(colNorm))) {
+      allPresets.filter(d => !isNursingDept(d)).forEach(d => presetItems.push({ value: d, badge: 'لائحة مدمجة' }));
+    } else if (!colNorm) {
+      allPresets.forEach(d => presetItems.push({ value: d, badge: 'لائحة مدمجة' }));
+    }
+
+    const catKey = getFacultyCategoryKey(col);
+    const eduMajors = catKey && edu.majorsByFaculty && Array.isArray(edu.majorsByFaculty[catKey])
+      ? edu.majorsByFaculty[catKey]
+      : (colNorm ? [] : (edu.majorsByFaculty?.engineering || []));
+
+    return dedupeComboItems([
+      ...presetItems,
+      ...eduMajors.map(m => ({ value: m, badge: '' }))
+    ]);
+  }
+
+  if (field === 'year') {
+    const map = getCustomCurriculumMap(curriculumData);
+    const presetYears = (dept && Array.isArray(map[dept]) && map[dept].length > 0) ? map[dept] : [];
+    const items = presetYears.map(y => ({ value: y, badge: 'لائحة مدمجة' }));
+    (edu.levels || DEFAULT_FALLBACK_YEARS).forEach(l => items.push({ value: l, badge: '' }));
+    return dedupeComboItems(items);
+  }
+
+  return [];
+}
+
+function filterComboOptions(items, query) {
+  const q = normalizeArabicSearch(query);
+  if (!q) return items;
+  const prefix = [];
+  const substr = [];
+  for (const item of items) {
+    const norm = normalizeArabicSearch(item.value);
+    if (norm.startsWith(q)) prefix.push(item);
+    else if (norm.includes(q)) substr.push(item);
+  }
+  return [...prefix, ...substr];
+}
+
+const COMBO_META = {
+  university: { inputId: 'stuUniversity', listId: 'stuUniversityList', clearId: 'stuUniversityClear' },
+  college:    { inputId: 'stuCollege',    listId: 'stuCollegeList',    clearId: 'stuCollegeClear' },
+  dept:       { inputId: 'stuDept',       listId: 'stuDeptList',       clearId: 'stuDeptClear' },
+  year:       { inputId: 'stuYear',       listId: 'stuYearList',       clearId: 'stuYearClear' }
+};
+
+let activeComboField = null;
+let comboHighlightIdx = -1;
+
+function closeAllCombos() {
+  Object.values(COMBO_META).forEach(m => {
+    const list = document.getElementById(m.listId);
+    if (list) list.classList.remove('open');
+  });
+  activeComboField = null;
+  comboHighlightIdx = -1;
+}
+
+function renderComboList(field, query) {
+  const meta = COMBO_META[field];
+  if (!meta) return;
+  const list = document.getElementById(meta.listId);
+  if (!list) return;
+  const filtered = filterComboOptions(getComboSuggestions(field), query);
+  const currentVal = normalizeArabicSearch(query);
+  if (filtered.length === 0) {
+    list.innerHTML = query.trim()
+      ? `<div class="combo-empty">سيتم حفظ «${escapeHtml(query.trim())}» كإدخال مخصص</div>`
+      : '<div class="combo-empty">اكتب للبحث أو لإدخال قيمة مخصصة</div>';
+  } else {
+    list.innerHTML = filtered.slice(0, 60).map((item, idx) => {
+      const isSelected = currentVal && normalizeArabicSearch(item.value) === currentVal;
+      const isAct = idx === comboHighlightIdx;
+      const badgeHtml = item.badge === 'لائحه مدمجه' || item.badge === 'لائحة مدمجة'
+        ? '<span class="combo-badge">لائحة مدمجة</span>'
+        : '';
+      return `<button type="button" class="combo-option${isAct ? ' is-active' : ''}${isSelected ? ' is-selected' : ''}" data-value="${escapeHtml(item.value)}" onmousedown="event.preventDefault(); selectComboOption('${field}', this.dataset.value)">
+        <span class="combo-opt-text">${escapeHtml(item.value)}</span>
+        ${badgeHtml}
+      </button>`;
+    }).join('');
+  }
+  list.classList.add('open');
+}
+
+function syncComboClearBtn(field) {
+  const meta = COMBO_META[field];
+  if (!meta) return;
+  const inp = document.getElementById(meta.inputId);
+  const clr = document.getElementById(meta.clearId);
+  if (clr && inp) {
+    clr.style.display = (!studentCardLocked && inp.value.trim().length > 0) ? 'inline-flex' : 'none';
+  }
+}
+
+function openCombo(field) {
+  if (studentCardLocked) return;
+  Object.keys(COMBO_META).forEach(f => {
+    if (f !== field) {
+      const other = document.getElementById(COMBO_META[f].listId);
+      if (other) other.classList.remove('open');
+    }
+  });
+  activeComboField = field;
+  comboHighlightIdx = -1;
+  const inp = document.getElementById(COMBO_META[field].inputId);
+  renderComboList(field, inp ? inp.value : '');
+}
+
+function onComboInput(field, val) {
+  if (studentCardLocked) return;
+  activeComboField = field;
+  comboHighlightIdx = -1;
+  updateStudentInfo(field, val);
+  syncComboClearBtn(field);
+  renderComboList(field, val);
+}
+
+function selectComboOption(field, val) {
+  const meta = COMBO_META[field];
+  if (!meta) return;
+  const inp = document.getElementById(meta.inputId);
+  if (inp) inp.value = val;
+  updateStudentInfo(field, val);
+  syncComboClearBtn(field);
+  closeAllCombos();
+}
+
+function clearCombo(field) {
+  const meta = COMBO_META[field];
+  if (!meta) return;
+  const inp = document.getElementById(meta.inputId);
+  if (inp) {
+    inp.value = '';
+    inp.focus();
+  }
+  updateStudentInfo(field, '');
+  syncComboClearBtn(field);
+  renderComboList(field, '');
+}
+
+function onComboKeydown(event, field) {
+  const list = document.getElementById(COMBO_META[field]?.listId);
+  if (!list) return;
+  const opts = [...list.querySelectorAll('.combo-option')];
+  if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    if (!list.classList.contains('open')) openCombo(field);
+    comboHighlightIdx = Math.min(opts.length - 1, comboHighlightIdx + 1);
+    opts.forEach((el, i) => el.classList.toggle('is-active', i === comboHighlightIdx));
+    if (opts[comboHighlightIdx]) opts[comboHighlightIdx].scrollIntoView({ block: 'nearest' });
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault();
+    comboHighlightIdx = Math.max(0, comboHighlightIdx - 1);
+    opts.forEach((el, i) => el.classList.toggle('is-active', i === comboHighlightIdx));
+    if (opts[comboHighlightIdx]) opts[comboHighlightIdx].scrollIntoView({ block: 'nearest' });
+  } else if (event.key === 'Enter') {
+    if (list.classList.contains('open') && comboHighlightIdx >= 0 && opts[comboHighlightIdx]) {
+      event.preventDefault();
+      selectComboOption(field, opts[comboHighlightIdx].dataset.value);
+    } else {
+      closeAllCombos();
+    }
+  } else if (event.key === 'Escape') {
+    closeAllCombos();
+  }
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.combo-wrap')) {
+    closeAllCombos();
+  }
+});
+
+// Lightweight compatibility wrappers for existing callers
+function populateUniversityDropdown() {}
+function populateCollegeDropdown() {}
+function populateDepartmentDropdown() {
+  if (activeComboField === 'dept') {
+    const inp = document.getElementById('stuDept');
+    renderComboList('dept', inp ? inp.value : '');
+  }
+}
+function populateYearDropdown() {
+  if (activeComboField === 'year') {
+    const inp = document.getElementById('stuYear');
+    renderComboList('year', inp ? inp.value : '');
+  }
 }
 
 async function loadCurriculumData() {
@@ -7426,26 +7622,14 @@ function renderAll() {
   const stu = state.studentInfo || { name: '', seat: '', university: '', customUniversity: '', college: '', customCollege: '', dept: '', year: '', customDept: '', customYear: '' };
   document.getElementById('stuName').value = stu.name || '';
   document.getElementById('stuSeat').value = stu.seat || '';
-  populateUniversityDropdown();
-  populateCollegeDropdown(stu.university || '');
-  if (curriculumData) {
-    populateDepartmentDropdown(curriculumData);
-    populateYearDropdown(stu.dept || '', curriculumData);
-  }
   const uniEl = document.getElementById('stuUniversity');
-  if (uniEl) uniEl.value = stu.university || '';
+  if (uniEl && document.activeElement !== uniEl) uniEl.value = getRawDisplayValue(stu, 'university');
   const colEl = document.getElementById('stuCollege');
-  if (colEl) colEl.value = stu.college || '';
-  document.getElementById('stuDept').value = stu.dept || '';
-  document.getElementById('stuYear').value = stu.year || '';
-  const customUniEl = document.getElementById('customUniversityInput');
-  if (customUniEl && document.activeElement !== customUniEl) customUniEl.value = stu.customUniversity || '';
-  const customColEl = document.getElementById('customCollegeInput');
-  if (customColEl && document.activeElement !== customColEl) customColEl.value = stu.customCollege || '';
-  const customDeptEl = document.getElementById('customDeptInput');
-  if (customDeptEl && document.activeElement !== customDeptEl) customDeptEl.value = stu.customDept || '';
-  const customLevelEl = document.getElementById('customLevelInput');
-  if (customLevelEl && document.activeElement !== customLevelEl) customLevelEl.value = stu.customYear || '';
+  if (colEl && document.activeElement !== colEl) colEl.value = getRawDisplayValue(stu, 'college');
+  const deptEl = document.getElementById('stuDept');
+  if (deptEl && document.activeElement !== deptEl) deptEl.value = getRawDisplayValue(stu, 'dept');
+  const yearEl = document.getElementById('stuYear');
+  if (yearEl && document.activeElement !== yearEl) yearEl.value = getRawDisplayValue(stu, 'year');
   renderStudentCardState();
   document.documentElement.setAttribute('data-theme', state.theme || 'light');
   document.getElementById('themeBtn').textContent = state.theme === 'light' ? '🌙' : '☀️';
