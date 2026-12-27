@@ -4310,6 +4310,15 @@ function escapeHtml(str) {
 function updateStudentInfo(field, val) {
   if (!state.studentInfo) state.studentInfo = { name: '', seat: '', dept: '', year: '' };
   state.studentInfo[field] = val;
+  if (field === 'dept') {
+    const validYears = getAvailableYearsForDept(val, curriculumData);
+    if (validYears.length > 0 && !validYears.includes(state.studentInfo.year)) {
+      state.studentInfo.year = '';
+    }
+    populateYearDropdown(val, curriculumData);
+    const yearEl = document.getElementById('stuYear');
+    if (yearEl) yearEl.value = state.studentInfo.year || '';
+  }
   saveState();
   renderStudentCardState();
 }
@@ -4339,7 +4348,15 @@ function renderStudentCardState() {
   if (presetRow) {
     if ((stu.dept || '').trim() && (stu.year || '').trim()) {
       presetRow.style.display = 'flex';
-      if (presetLabel) presetLabel.textContent = `📚 منهج مقترح جاهز لـ ${stu.dept} (${stu.year})`;
+      if (presetLabel) {
+        const items = resolveCurriculumPreset(stu.dept, stu.year);
+        const customKey = `${stu.dept}__${stu.year}`;
+        const isCustom = !!(curriculumData && curriculumData.custom && Array.isArray(curriculumData.custom[customKey]) && curriculumData.custom[customKey].length > 0);
+        const countText = items && items.length ? ` (${items.length} مواد)` : '';
+        presetLabel.textContent = isCustom
+          ? `📚 منهج معتمد جاهز لـ ${stu.dept} — ${stu.year}${countText}`
+          : `📚 منهج مقترح جاهز لـ ${stu.dept} (${stu.year})`;
+      }
     } else {
       presetRow.style.display = 'none';
     }
@@ -4368,8 +4385,98 @@ const FALLBACK_CURRICULUM_DATA = {
   custom: {}
 };
 
+const DEFAULT_FALLBACK_YEARS = [
+  'الفرقة الإعدادية',
+  'الفرقة الأولى',
+  'الفرقة الثانية',
+  'الفرقة الثالثة',
+  'الفرقة الرابعة'
+];
+
 let curriculumData = null;
 let curriculumFetchPromise = null;
+
+function getCustomCurriculumMap(data) {
+  const map = {};
+  const custom = data && data.custom ? data.custom : {};
+  for (const key of Object.keys(custom)) {
+    const sepIdx = key.indexOf('__');
+    if (sepIdx === -1) continue;
+    const dept = key.slice(0, sepIdx).trim();
+    const year = key.slice(sepIdx + 2).trim();
+    if (!dept || !year || !Array.isArray(custom[key]) || custom[key].length === 0) continue;
+    if (!map[dept]) map[dept] = [];
+    if (!map[dept].includes(year)) map[dept].push(year);
+  }
+  return map;
+}
+
+function getAvailableYearsForDept(dept, data) {
+  const map = getCustomCurriculumMap(data);
+  if (dept && Array.isArray(map[dept]) && map[dept].length > 0) {
+    return map[dept];
+  }
+  return DEFAULT_FALLBACK_YEARS;
+}
+
+function populateDepartmentDropdown(data) {
+  const deptSelect = document.getElementById('stuDept');
+  if (!deptSelect) return;
+  const map = getCustomCurriculumMap(data);
+  const customDepts = Object.keys(map);
+  if (customDepts.length === 0) return;
+
+  const creditDepts = [];
+  const regularDepts = [];
+  const otherDepts = [];
+
+  for (const dept of customDepts) {
+    if (/كريديت|ساعات معتمدة/.test(dept)) creditDepts.push(dept);
+    else if (/عادي|نظام الفصلين/.test(dept)) regularDepts.push(dept);
+    else otherDepts.push(dept);
+  }
+
+  const currentVal = (state.studentInfo && state.studentInfo.dept) || deptSelect.value || '';
+  let html = '<option value="">-- اختر التخصص --</option>';
+
+  const renderGroup = (label, items) => {
+    if (!items.length) return '';
+    return `<optgroup label="${escapeHtml(label)}">` +
+      items.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('') +
+      '</optgroup>';
+  };
+
+  html += renderGroup('برامج الساعات المعتمدة (كريديت)', creditDepts);
+  html += renderGroup('اللائحة العادية (نظام الفصلين)', regularDepts);
+  html += renderGroup('تخصصات أخرى', otherDepts);
+
+  if (currentVal && !customDepts.includes(currentVal)) {
+    html += `<optgroup label="اختيار سابق"><option value="${escapeHtml(currentVal)}">${escapeHtml(currentVal)}</option></optgroup>`;
+  }
+
+  deptSelect.innerHTML = html;
+  deptSelect.value = currentVal;
+}
+
+function populateYearDropdown(dept, data) {
+  const yearSelect = document.getElementById('stuYear');
+  if (!yearSelect) return;
+  const map = getCustomCurriculumMap(data);
+  const years = (dept && Array.isArray(map[dept]) && map[dept].length > 0)
+    ? map[dept]
+    : DEFAULT_FALLBACK_YEARS;
+
+  const currentVal = (state.studentInfo && state.studentInfo.year) || yearSelect.value || '';
+  let html = '<option value="">-- اختر الفرقة / المستوى --</option>';
+  html += years.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`).join('');
+
+  if (currentVal && !years.includes(currentVal)) {
+    html += `<option value="${escapeHtml(currentVal)}">${escapeHtml(currentVal)}</option>`;
+  }
+
+  yearSelect.innerHTML = html;
+  yearSelect.value = years.includes(currentVal) || currentVal ? currentVal : '';
+}
 
 async function loadCurriculumData() {
   if (curriculumData) return curriculumData;
@@ -4382,6 +4489,10 @@ async function loadCurriculumData() {
       .then(json => {
         if (json && (json.tracks || json.custom)) {
           curriculumData = json;
+          const stu = state.studentInfo || {};
+          populateDepartmentDropdown(curriculumData);
+          populateYearDropdown(stu.dept || '', curriculumData);
+          renderStudentCardState();
           return curriculumData;
         }
         throw new Error('Invalid subjects.json structure');
@@ -4401,12 +4512,13 @@ function resolveCurriculumPreset(dept, year) {
     return data.custom[customKey];
   }
   const tracks = data.tracks || FALLBACK_CURRICULUM_DATA.tracks;
-  if (year === 'الفرقة الإعدادية' || dept === 'إعدادي هندسة (عام)') {
+  if (year === 'الفرقة الإعدادية' || year === 'إعدادي' || /الصفري/.test(year) || /إعدادي/.test(dept)) {
     return tracks.prep || FALLBACK_CURRICULUM_DATA.tracks.prep;
   }
-  const yrNum = year === 'الفرقة الأولى' ? 1
-    : year === 'الفرقة الثانية' ? 2
-    : year === 'الفرقة الثالثة' ? 3 : 4;
+  const yrPart = String(year || '').split('(')[0];
+  const yrNum = /الأولى|الأول/.test(yrPart) ? 1
+    : /الثانية|الثاني/.test(yrPart) ? 2
+    : /الثالثة|الثالث/.test(yrPart) ? 3 : 4;
 
   let track = 'elec';
   if (/حاسبات|اتصالات|الكترونيات/.test(dept)) track = 'comp';
@@ -4940,6 +5052,10 @@ function renderAll() {
   const stu = state.studentInfo || { name: '', seat: '', dept: '', year: '' };
   document.getElementById('stuName').value = stu.name || '';
   document.getElementById('stuSeat').value = stu.seat || '';
+  if (curriculumData) {
+    populateDepartmentDropdown(curriculumData);
+    populateYearDropdown(stu.dept || '', curriculumData);
+  }
   document.getElementById('stuDept').value = stu.dept || '';
   document.getElementById('stuYear').value = stu.year || '';
   renderStudentCardState();
@@ -5534,23 +5650,7 @@ function initPwaOffline() {
     document.getElementById('pwaManifestLink').href = URL.createObjectURL(mBlob);
 
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-      const swCode = `
-        const CACHE_NAME = 'e3raf-mawqefak-cache-v1';
-        self.addEventListener('install', e => {
-          self.skipWaiting();
-        });
-        self.addEventListener('fetch', e => {
-          e.respondWith(
-            fetch(e.request).then(res => {
-              const clone = res.clone();
-              caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
-              return res;
-            }).catch(() => caches.match(e.request))
-          );
-        });
-      `;
-      const swBlob = new Blob([swCode], { type: 'application/javascript' });
-      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
   } catch (e) {}
 }

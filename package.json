@@ -6,9 +6,9 @@
   "main": "server.ts",
   "scripts": {
     "dev": "tsx watch server.ts",
-    "start": "node server.ts",
+    "start": "tsx server.ts",
     "build": "tsc --noEmit && node -e \"const fs=require('fs'); if(!fs.existsSync('index.html')) process.exit(1); console.log('Build verified');\"",
-    "lint": "tsc --noEmit && node -e \"const fs=require('fs'); const html=fs.readFileSync('index.html','utf8'); const m=html.match(/<script>([\\s\\S]*?)<\\/script>/); if(!m) process.exit(1); new Function(m[1]); console.log('Syntax check passed');\""
+    "lint": "tsc --noEmit && node -e \"const fs=require('fs'); const html=fs.readFileSync('index.html','utf8'); const inline=[...html.matchAll(/<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(s=>s.trim().length>0); if(!inline.length) { console.error('No inline script found'); process.exit(1); } for (const code of inline) new Function(code); console.log('Syntax check passed (' + inline.length + ' inline script block(s))');\""
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
