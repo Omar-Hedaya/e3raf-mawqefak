@@ -264,12 +264,71 @@ header {
 @media (hover: none) {
   .hdr-icon-btn[data-tooltip]::after { display: none; }
 }
-.hdr-icon-btn img.hdr-avatar {
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
+.header-auth-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+  max-width: 190px;
+  min-width: 0;
+  white-space: nowrap;
+  transition: transform 0.12s, border-color 0.15s, background 0.15s;
+}
+.header-auth-pill:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.header-auth-pill:active {
+  transform: scale(0.96);
+}
+.header-auth-pill.signed-in {
+  padding: 0 10px 0 6px;
+  border-color: rgba(37, 99, 235, 0.3);
+}
+.header-auth-icon {
+  font-size: 0.85rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.header-auth-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
   object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
   display: block;
+}
+.header-auth-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .header-auth-pill {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 0.72rem;
+    max-width: 145px;
+  }
+  .header-auth-pill.signed-in {
+    padding: 0 8px 0 5px;
+  }
+  .header-auth-avatar {
+    width: 20px;
+    height: 20px;
+  }
 }
 .cloud-sync-bar {
   display: flex;
@@ -1607,9 +1666,12 @@ input[type="range"] {
       <button type="button" class="hdr-icon-btn" onclick="openGradingScaleModal()" title="اللائحة" data-tooltip="اللائحة" aria-label="اللائحة">⚙️</button>
       <button type="button" class="hdr-icon-btn purple" onclick="openShareCardModal()" title="كارت المشاركة" data-tooltip="كارت المشاركة" aria-label="كارت المشاركة">🖼️</button>
       <button type="button" class="hdr-icon-btn success" onclick="openPrintOptionsModal()" title="كشف PDF" data-tooltip="كشف PDF" aria-label="كشف PDF">🖨️</button>
-      <button type="button" class="hdr-icon-btn" id="cloudAuthBtn" onclick="window.handleCloudAuthClick && window.handleCloudAuthClick()" title="مزامنة سحابية (Google)" data-tooltip="دخول Google" aria-label="تسجيل الدخول بحساب Google">☁️</button>
       <button type="button" class="hdr-icon-btn" id="themeBtn" onclick="toggleTheme()" title="تغيير المظهر" data-tooltip="تغيير المظهر" aria-label="تغيير المظهر">🌙</button>
     </div>
+    <button type="button" id="headerAuthBox" class="header-auth-pill" onclick="window.handleCloudAuthClick && window.handleCloudAuthClick()" title="تسجيل الدخول بحساب Google للمزامنة السحابية" aria-label="تسجيل الدخول بحساب Google">
+      <span class="header-auth-icon">☁️</span>
+      <span class="header-auth-label">تسجيل الدخول</span>
+    </button>
   </div>
 </header>
 
@@ -6131,16 +6193,17 @@ function formatSyncTime(date = new Date()) {
 }
 
 function updateCloudUI(statusOverride = '') {
-  const hdrBtn = document.getElementById('cloudAuthBtn');
+  const authBox = document.getElementById('headerAuthBox');
   const iconEl = document.getElementById('cloudSyncIcon');
   const textEl = document.getElementById('cloudSyncStatusText');
   const actionsEl = document.getElementById('cloudSyncActions');
 
   if (!currentUser) {
-    if (hdrBtn) {
-      hdrBtn.innerHTML = '☁️';
-      hdrBtn.title = 'مزامنة سحابية (Google)';
-      hdrBtn.setAttribute('data-tooltip', 'دخول Google');
+    if (authBox) {
+      authBox.classList.remove('signed-in');
+      authBox.innerHTML = `<span class="header-auth-icon">☁️</span><span class="header-auth-label">تسجيل الدخول</span>`;
+      authBox.title = 'تسجيل الدخول بحساب Google للمزامنة السحابية';
+      authBox.setAttribute('aria-label', 'تسجيل الدخول بحساب Google');
     }
     if (iconEl) iconEl.innerHTML = '☁️';
     if (textEl) {
@@ -6154,12 +6217,14 @@ function updateCloudUI(statusOverride = '') {
 
   const displayName = currentUser.displayName || currentUser.email || 'حساب Google';
   const photoURL = currentUser.photoURL || '';
-  if (hdrBtn) {
-    hdrBtn.innerHTML = photoURL
-      ? `<img src="${escapeText(photoURL)}" alt="${escapeText(displayName)}" class="hdr-avatar" referrerpolicy="no-referrer">`
-      : '✅';
-    hdrBtn.title = `حسابك: ${displayName}`;
-    hdrBtn.setAttribute('data-tooltip', displayName);
+  if (authBox) {
+    authBox.classList.add('signed-in');
+    authBox.innerHTML = `${photoURL
+      ? `<img src="${escapeText(photoURL)}" alt="${escapeText(displayName)}" class="header-auth-avatar" referrerpolicy="no-referrer">`
+      : '<span class="header-auth-icon">✅</span>'
+    }<span class="header-auth-label">${escapeText(displayName)}</span>`;
+    authBox.title = `حسابك: ${displayName}`;
+    authBox.setAttribute('aria-label', `حسابك: ${displayName}`);
   }
   if (iconEl) {
     iconEl.innerHTML = photoURL
