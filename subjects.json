@@ -3358,6 +3358,705 @@
         "name": "ARC416 - مشروع التخرج",
         "credits": 10
       }
+    ],
+    "تمريض عام (كريديت 2025)__المستوى الأول (الترم الأول)": [
+      {
+        "code": "NUR111",
+        "name": "NUR111 - أساسيات التمريض (نظري)",
+        "credits": 3,
+        "cwMax": 50,
+        "finalMax": 100,
+        "passPercent": 60,
+        "midtermMax": 20,
+        "cw1Max": 15,
+        "cw2Max": 15
+      },
+      {
+        "code": "MED111",
+        "name": "MED111 - علم وظائف الأعضاء",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "MED112",
+        "name": "MED112 - علم التشريح (نظري)",
+        "credits": 1,
+        "cwMax": 10,
+        "finalMax": 40,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 0,
+        "cw2Max": 0
+      },
+      {
+        "code": "NUR112",
+        "name": "NUR112 - أخلاقيات المهنة والتشريعات",
+        "credits": 1,
+        "cwMax": 10,
+        "finalMax": 40,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 0,
+        "cw2Max": 0
+      },
+      {
+        "code": "MED113",
+        "name": "MED113 - كيمياء حيوية",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "MED114",
+        "name": "MED114 - ميكروبيولوجي ومكافحة العدوى",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "CLN111",
+        "name": "CLN111 - أساسيات التمريض (عملي)",
+        "credits": 3,
+        "cwMax": 90,
+        "finalMax": 60,
+        "passPercent": 60,
+        "midtermMax": 45,
+        "cw1Max": 25,
+        "cw2Max": 20
+      },
+      {
+        "code": "CLN112",
+        "name": "CLN112 - علم التشريح (معملي)",
+        "credits": 1,
+        "cwMax": 30,
+        "finalMax": 20,
+        "passPercent": 60,
+        "midtermMax": 15,
+        "cw1Max": 15,
+        "cw2Max": 0
+      },
+      {
+        "code": "SUP111",
+        "name": "SUP111 - لغة إنجليزية I",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 50,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      }
+    ],
+    "تمريض عام (كريديت 2025)__المستوى الأول (الترم الثاني)": [
+      {
+        "code": "NUR121",
+        "name": "NUR121 - تمريض باطني جراحي 1 (نظري)",
+        "credits": 3,
+        "cwMax": 50,
+        "finalMax": 100,
+        "passPercent": 60,
+        "midtermMax": 20,
+        "cw1Max": 15,
+        "cw2Max": 15
+      },
+      {
+        "code": "NUR122",
+        "name": "NUR122 - أساسيات الجودة والأمان في الرعاية الصحية",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "NUR123",
+        "name": "NUR123 - الرعاية التمريضية الشاملة",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "NUR124",
+        "name": "NUR124 - التقييم الصحي (نظري)",
+        "credits": 1,
+        "cwMax": 10,
+        "finalMax": 40,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 0,
+        "cw2Max": 0
+      },
+      {
+        "code": "MED121",
+        "name": "MED121 - علم الأدوية",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "CLN121",
+        "name": "CLN121 - تمريض باطني جراحي 1 (عملي)",
+        "credits": 3,
+        "cwMax": 90,
+        "finalMax": 60,
+        "passPercent": 60,
+        "midtermMax": 45,
+        "cw1Max": 25,
+        "cw2Max": 20
+      },
+      {
+        "code": "CLN122",
+        "name": "CLN122 - التقييم الصحي (معملي)",
+        "credits": 1,
+        "cwMax": 30,
+        "finalMax": 20,
+        "passPercent": 60,
+        "midtermMax": 15,
+        "cw1Max": 15,
+        "cw2Max": 0
+      },
+      {
+        "code": "SUP121",
+        "name": "SUP121 - التثقيف الصحي",
+        "credits": 1,
+        "cwMax": 10,
+        "finalMax": 40,
+        "passPercent": 50,
+        "midtermMax": 10,
+        "cw1Max": 0,
+        "cw2Max": 0
+      }
+    ],
+    "تمريض عام (كريديت 2025)__المستوى الثاني (الترم الثالث)": [
+      {
+        "code": "NUR211",
+        "name": "NUR211 - تمريض باطني جراحي 2 (نظري)",
+        "credits": 4,
+        "cwMax": 60,
+        "finalMax": 140,
+        "passPercent": 60,
+        "midtermMax": 20,
+        "cw1Max": 20,
+        "cw2Max": 20
+      },
+      {
+        "code": "MED211",
+        "name": "MED211 - أساسيات علم الباثولوجي",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "MED212",
+        "name": "MED212 - التغذية التطبيقية",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "NUR212",
+        "name": "NUR212 - مهارات التواصل في التمريض",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "MED213",
+        "name": "MED213 - أمراض باطنة",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "CLN211",
+        "name": "CLN211 - تمريض باطني جراحي 2 (عملي)",
+        "credits": 4,
+        "cwMax": 120,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 60,
+        "cw1Max": 30,
+        "cw2Max": 30
+      },
+      {
+        "code": "SUP211",
+        "name": "SUP211 - لغة إنجليزية II",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 50,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      }
+    ],
+    "تمريض عام (كريديت 2025)__المستوى الثاني (الترم الرابع)": [
+      {
+        "code": "NUR221",
+        "name": "NUR221 - تمريض الحالات الحرجة والطوارئ (نظري)",
+        "credits": 4,
+        "cwMax": 60,
+        "finalMax": 140,
+        "passPercent": 60,
+        "midtermMax": 20,
+        "cw1Max": 20,
+        "cw2Max": 20
+      },
+      {
+        "code": "MED221",
+        "name": "MED221 - أمراض الجراحة",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "MED222",
+        "name": "MED222 - طب الحالات الحرجة والطوارئ",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "CLN221",
+        "name": "CLN221 - تمريض الحالات الحرجة والطوارئ (عملي)",
+        "credits": 4,
+        "cwMax": 120,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 60,
+        "cw1Max": 30,
+        "cw2Max": 30
+      },
+      {
+        "code": "SUP221",
+        "name": "SUP221 - لغة إنجليزية III",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 50,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "ELC",
+        "name": "ELC - مقرر اختياري",
+        "credits": 1,
+        "cwMax": 10,
+        "finalMax": 40,
+        "passPercent": 50,
+        "midtermMax": 10,
+        "cw1Max": 0,
+        "cw2Max": 0
+      }
+    ],
+    "تمريض عام (كريديت 2025)__المستوى الثالث (الترم الخامس)": [
+      {
+        "code": "NUR311",
+        "name": "NUR311 - تمريض النسا والتوليد (نظري)",
+        "credits": 4,
+        "cwMax": 60,
+        "finalMax": 140,
+        "passPercent": 60,
+        "midtermMax": 20,
+        "cw1Max": 20,
+        "cw2Max": 20
+      },
+      {
+        "code": "MED311",
+        "name": "MED311 - طب النسا والتوليد",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "NUR312",
+        "name": "NUR312 - البحث العلمي في التمريض",
+        "credits": 2,
+        "cwMax": 30,
+        "finalMax": 70,
+        "passPercent": 60,
+        "midtermMax": 15,
+        "cw1Max": 15,
+        "cw2Max": 0
+      },
+      {
+        "code": "NUR313",
+        "name": "NUR313 - المعلوماتية وتكنولوجيا التعليم في التمريض",
+        "credits": 2,
+        "cwMax": 30,
+        "finalMax": 70,
+        "passPercent": 60,
+        "midtermMax": 15,
+        "cw1Max": 15,
+        "cw2Max": 0
+      },
+      {
+        "code": "CLN311",
+        "name": "CLN311 - تمريض النسا والتوليد (عملي)",
+        "credits": 4,
+        "cwMax": 120,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 60,
+        "cw1Max": 30,
+        "cw2Max": 30
+      },
+      {
+        "code": "SUP311",
+        "name": "SUP311 - مهارات واستراتيجيات التدريس في التمريض",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 50,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "SUP312",
+        "name": "SUP312 - لغة إنجليزية IV",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 50,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "UNI311",
+        "name": "UNI311 - قضايا مجتمعية (نجاح/رسوب)",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 50,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0,
+        "excludeFromGpa": true
+      }
+    ],
+    "تمريض عام (كريديت 2025)__المستوى الثالث (الترم السادس)": [
+      {
+        "code": "NUR321",
+        "name": "NUR321 - تمريض الأطفال (نظري)",
+        "credits": 4,
+        "cwMax": 60,
+        "finalMax": 140,
+        "passPercent": 60,
+        "midtermMax": 20,
+        "cw1Max": 20,
+        "cw2Max": 20
+      },
+      {
+        "code": "MED321",
+        "name": "MED321 - طب الأطفال",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "MED322",
+        "name": "MED322 - جراحة الأطفال",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "NUR322",
+        "name": "NUR322 - الممارسة التمريضية القائمة على الأدلة",
+        "credits": 2,
+        "cwMax": 30,
+        "finalMax": 70,
+        "passPercent": 60,
+        "midtermMax": 15,
+        "cw1Max": 15,
+        "cw2Max": 0
+      },
+      {
+        "code": "CLN321",
+        "name": "CLN321 - تمريض الأطفال (عملي)",
+        "credits": 4,
+        "cwMax": 120,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 60,
+        "cw1Max": 30,
+        "cw2Max": 30
+      },
+      {
+        "code": "SUP321",
+        "name": "SUP321 - مبادئ الإحصاء",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 50,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "ELC",
+        "name": "ELC - مقرر اختياري",
+        "credits": 1,
+        "cwMax": 10,
+        "finalMax": 40,
+        "passPercent": 50,
+        "midtermMax": 10,
+        "cw1Max": 0,
+        "cw2Max": 0
+      }
+    ],
+    "تمريض عام (كريديت 2025)__المستوى الرابع (الترم السابع)": [
+      {
+        "code": "NUR411",
+        "name": "NUR411 - تمريض صحة نفسية وعقلية (نظري)",
+        "credits": 4,
+        "cwMax": 60,
+        "finalMax": 140,
+        "passPercent": 60,
+        "midtermMax": 20,
+        "cw1Max": 20,
+        "cw2Max": 20
+      },
+      {
+        "code": "MED411",
+        "name": "MED411 - الطب النفسي",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "NUR412",
+        "name": "NUR412 - تمريض مسنين (نظري)",
+        "credits": 3,
+        "cwMax": 50,
+        "finalMax": 100,
+        "passPercent": 60,
+        "midtermMax": 20,
+        "cw1Max": 15,
+        "cw2Max": 15
+      },
+      {
+        "code": "MED412",
+        "name": "MED412 - طب مسنين",
+        "credits": 1,
+        "cwMax": 10,
+        "finalMax": 40,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 0,
+        "cw2Max": 0
+      },
+      {
+        "code": "CLN411",
+        "name": "CLN411 - تمريض صحة نفسية وعقلية (عملي)",
+        "credits": 4,
+        "cwMax": 120,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 60,
+        "cw1Max": 30,
+        "cw2Max": 30
+      },
+      {
+        "code": "CLN412",
+        "name": "CLN412 - تمريض مسنين (عملي)",
+        "credits": 3,
+        "cwMax": 90,
+        "finalMax": 60,
+        "passPercent": 60,
+        "midtermMax": 45,
+        "cw1Max": 25,
+        "cw2Max": 20
+      },
+      {
+        "code": "SUP411",
+        "name": "SUP411 - لغة إنجليزية V",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 50,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "ELC",
+        "name": "ELC - مقرر اختياري",
+        "credits": 1,
+        "cwMax": 10,
+        "finalMax": 40,
+        "passPercent": 50,
+        "midtermMax": 10,
+        "cw1Max": 0,
+        "cw2Max": 0
+      }
+    ],
+    "تمريض عام (كريديت 2025)__المستوى الرابع (الترم الثامن)": [
+      {
+        "code": "NUR421",
+        "name": "NUR421 - تمريض صحة مجتمع (نظري)",
+        "credits": 3,
+        "cwMax": 50,
+        "finalMax": 100,
+        "passPercent": 60,
+        "midtermMax": 20,
+        "cw1Max": 15,
+        "cw2Max": 15
+      },
+      {
+        "code": "NUR422",
+        "name": "NUR422 - إدارة تمريض (نظري)",
+        "credits": 3,
+        "cwMax": 50,
+        "finalMax": 100,
+        "passPercent": 60,
+        "midtermMax": 20,
+        "cw1Max": 15,
+        "cw2Max": 15
+      },
+      {
+        "code": "MED421",
+        "name": "MED421 - إدارة صحة عامة",
+        "credits": 2,
+        "cwMax": 20,
+        "finalMax": 80,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 10,
+        "cw2Max": 0
+      },
+      {
+        "code": "MED422",
+        "name": "MED422 - وبائيات",
+        "credits": 1,
+        "cwMax": 10,
+        "finalMax": 40,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 0,
+        "cw2Max": 0
+      },
+      {
+        "code": "NUR423",
+        "name": "NUR423 - مشروع التخرج (نظري)",
+        "credits": 1,
+        "cwMax": 10,
+        "finalMax": 40,
+        "passPercent": 60,
+        "midtermMax": 10,
+        "cw1Max": 0,
+        "cw2Max": 0
+      },
+      {
+        "code": "CLN421",
+        "name": "CLN421 - تمريض صحة مجتمع (عملي)",
+        "credits": 3,
+        "cwMax": 90,
+        "finalMax": 60,
+        "passPercent": 60,
+        "midtermMax": 45,
+        "cw1Max": 25,
+        "cw2Max": 20
+      },
+      {
+        "code": "CLN422",
+        "name": "CLN422 - إدارة التمريض (عملي)",
+        "credits": 2,
+        "cwMax": 60,
+        "finalMax": 40,
+        "passPercent": 60,
+        "midtermMax": 20,
+        "cw1Max": 20,
+        "cw2Max": 20
+      },
+      {
+        "code": "CLN423",
+        "name": "CLN423 - مشروع التخرج (عملي)",
+        "credits": 1,
+        "cwMax": 30,
+        "finalMax": 20,
+        "passPercent": 60,
+        "midtermMax": 15,
+        "cw1Max": 15,
+        "cw2Max": 0
+      },
+      {
+        "code": "ELC",
+        "name": "ELC - مقرر اختياري",
+        "credits": 1,
+        "cwMax": 10,
+        "finalMax": 40,
+        "passPercent": 50,
+        "midtermMax": 10,
+        "cw1Max": 0,
+        "cw2Max": 0
+      }
     ]
   }
 }
