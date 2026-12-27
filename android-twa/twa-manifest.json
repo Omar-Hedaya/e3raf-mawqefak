@@ -1,0 +1,37 @@
+{
+  "packageId": "com.omarhedaya.e3rafmawqefak",
+  "host": "e3raf-mawqefak.vercel.app",
+  "name": "اعرف موقفك",
+  "launcherName": "اعرف موقفك",
+  "display": "standalone",
+  "themeColor": "#0f172a",
+  "navigationColor": "#0f172a",
+  "navigationColorDark": "#0f172a",
+  "navigationDividerColor": "#0f172a",
+  "navigationDividerColorDark": "#0f172a",
+  "backgroundColor": "#0f172a",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://e3raf-mawqefak.vercel.app/android-twa/icon.svg",
+  "maskableIconUrl": "https://e3raf-mawqefak.vercel.app/android-twa/icon.svg",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "e3raf-mawqefak"
+  },
+  "appVersionName": "2.1.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://e3raf-mawqefak.vercel.app/",
+  "minSdkVersion": 21,
+  "orientation": "portrait"
+}
