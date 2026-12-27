@@ -14,7 +14,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230f172a%22%2F%3E%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%231e3a8a%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%232563eb%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22glow%22%20cx%3D%2250%25%22%20cy%3D%2222%25%22%20r%3D%2260%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ffffff%22%20stop-opacity%3D%220.24%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ffffff%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3ClinearGradient%20id%3D%22gold%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fde047%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2224%22%20fill%3D%22url(%23bg)%22%2F%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2224%22%20fill%3D%22url(%23glow)%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2296%22%20height%3D%2296%22%20rx%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M50%2024L84%2040L50%2056L16%2040Z%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M50%2024L84%2040L50%2048L16%2040Z%22%20fill%3D%22%23e2e8f0%22%20fill-opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M30%2048.5V62.5C30%2068.5%2039%2073%2050%2073C61%2073%2070%2068.5%2070%2062.5V48.5L50%2058Z%22%20fill%3D%22%23dbeafe%22%2F%3E%3Cpath%20d%3D%22M50%2058L70%2048.5V62.5C70%2068.5%2061%2073%2050%2073Z%22%20fill%3D%22%23bfdbfe%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M50%2040L76%2046V64%22%20fill%3D%22none%22%20stroke%3D%22url(%23gold)%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2240%22%20r%3D%223%22%20fill%3D%22%23fde047%22%2F%3E%3Ccircle%20cx%3D%2276%22%20cy%3D%2265.5%22%20r%3D%223.6%22%20fill%3D%22%23fbbf24%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #f1f5f9;
@@ -3361,12 +3361,16 @@ input[type="range"] {
     <div class="grid-2" style="margin-bottom:10px;">
       <div class="field">
         <label>ثيم الألوان / الحبر</label>
-        <select id="printColorMode" onchange="updatePrintPreview()">
-          <option value="navy" selected>🔵 كحلي رسمي</option>
-          <option value="emerald">🟢 أخضر زمردي</option>
-          <option value="burgundy">🍷 عنابي جامعي</option>
-          <option value="eco">🖤 توفير حبر — أبيض وأسود</option>
-        </select>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <select id="printColorMode" style="flex:1; min-width:0;" onchange="onPrintThemeChange()">
+            <option value="navy" selected>🔵 كحلي رسمي</option>
+            <option value="emerald">🟢 أخضر زمردي</option>
+            <option value="burgundy">🍷 عنابي جامعي</option>
+            <option value="eco">🖤 توفير حبر — أبيض وأسود</option>
+          </select>
+          <input type="color" id="printHeaderColor" value="#0f294a" title="تخصيص لون الترويسة والجدول" aria-label="تخصيص لون الترويسة والجدول" style="width:36px; height:36px; padding:2px; border:1px solid var(--border); border-radius:8px; background:var(--surface); cursor:pointer; flex-shrink:0;" oninput="onPrintAccentColorChange(this.value)">
+          <button type="button" id="printHeaderColorReset" class="print-zoom-btn" onclick="resetPrintAccentColor()" title="إرجاع لون الثيم الافتراضي" aria-label="إرجاع لون الثيم" disabled style="height:36px; width:32px; padding:0; flex-shrink:0;">↺</button>
+        </div>
       </div>
       <div class="field">
         <label>الخط</label>
@@ -7332,6 +7336,80 @@ function saveCustomGradeScale() {
   showToast('💾 تم حفظ لائحة التقديرات وتحديث الحسابات');
 }
 
+const PRINT_THEME_COLORS = {
+  navy: '#0f294a',
+  emerald: '#065f46',
+  burgundy: '#7f1d1d',
+  eco: '#000000'
+};
+let printCustomAccentColor = '';
+const _loadedPrintFonts = new Set(['Noto Sans Arabic']);
+
+function ensurePrintFontLoaded(fontName) {
+  if (!fontName || _loadedPrintFonts.has(fontName)) return;
+  let href = '';
+  if (fontName === 'Cairo') {
+    href = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap';
+  } else if (fontName === 'Amiri') {
+    href = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap';
+  } else {
+    return;
+  }
+  try {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.dataset.printFont = fontName;
+    link.onload = () => {
+      const modal = document.getElementById('printOptionsModal');
+      if (modal && modal.classList.contains('open') && printPreviewAutoFit) {
+        requestAnimationFrame(() => fitPrintPreview());
+      }
+    };
+    link.onerror = () => {};
+    document.head.appendChild(link);
+    _loadedPrintFonts.add(fontName);
+  } catch (e) {}
+}
+
+function syncPrintAccentColorUI(theme) {
+  const picker = document.getElementById('printHeaderColor');
+  const resetBtn = document.getElementById('printHeaderColorReset');
+  const isEco = theme === 'eco';
+  if (picker) {
+    picker.disabled = isEco;
+    picker.value = isEco ? '#000000' : (printCustomAccentColor || PRINT_THEME_COLORS[theme] || '#0f294a');
+  }
+  if (resetBtn) {
+    resetBtn.disabled = isEco || !printCustomAccentColor;
+  }
+}
+
+function onPrintThemeChange() {
+  const theme = document.getElementById('printColorMode')?.value || 'navy';
+  if (theme !== 'eco') {
+    syncPrintAccentColorUI(theme);
+  } else {
+    syncPrintAccentColorUI('eco');
+  }
+  updatePrintPreview();
+}
+
+function onPrintAccentColorChange(val) {
+  const theme = document.getElementById('printColorMode')?.value || 'navy';
+  if (theme === 'eco') return;
+  printCustomAccentColor = val || '';
+  syncPrintAccentColorUI(theme);
+  updatePrintPreview();
+}
+
+function resetPrintAccentColor() {
+  printCustomAccentColor = '';
+  const theme = document.getElementById('printColorMode')?.value || 'navy';
+  syncPrintAccentColorUI(theme);
+  updatePrintPreview();
+}
+
 function getPrintOptionsFromModal() {
   const theme = document.getElementById('printColorMode')?.value || 'navy';
   return {
@@ -7340,6 +7418,7 @@ function getPrintOptionsFromModal() {
     termBadge: (document.getElementById('printTermBadge')?.value || '').trim(),
     theme,
     ecoMode: theme === 'eco',
+    customAccentColor: theme === 'eco' ? '' : printCustomAccentColor,
     fontFamily: document.getElementById('printFontFamily')?.value || 'Noto Sans Arabic',
     hideScores: !!document.getElementById('printHideScores')?.checked,
     showGpa: document.getElementById('printShowGpa') ? !!document.getElementById('printShowGpa').checked : true,
@@ -7360,6 +7439,11 @@ function applyPrintReportStyles(el, opts) {
   const theme = opts.theme || (opts.ecoMode ? 'eco' : 'navy');
   el.setAttribute('data-opr-theme', theme);
   el.classList.toggle('opr-eco-mode', theme === 'eco');
+  if (theme !== 'eco' && opts.customAccentColor) {
+    el.style.setProperty('--opr-accent', opts.customAccentColor);
+  } else {
+    el.style.removeProperty('--opr-accent');
+  }
   el.style.setProperty('--opr-font', getPrintFontCss(opts.fontFamily));
 }
 
@@ -7402,6 +7486,8 @@ function fitPrintPreview() {
 
 function updatePrintPreview() {
   const opts = getPrintOptionsFromModal();
+  ensurePrintFontLoaded(opts.fontFamily);
+  syncPrintAccentColorUI(opts.theme);
   const previewBox = document.getElementById('printLivePreviewBox');
   const html = buildOfficialPrintReportHtml(opts);
   if (previewBox) {
@@ -7425,6 +7511,8 @@ function updatePrintPreview() {
 function openPrintOptionsModal() {
   document.getElementById('printOptionsModal').classList.add('open');
   printPreviewAutoFit = true;
+  ensurePrintFontLoaded(document.getElementById('printFontFamily')?.value || 'Noto Sans Arabic');
+  syncPrintAccentColorUI(document.getElementById('printColorMode')?.value || 'navy');
   updatePrintPreview();
   requestAnimationFrame(() => fitPrintPreview());
 }
