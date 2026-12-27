@@ -1,4 +1,4 @@
-const CACHE_NAME = 'e3raf-mawqefak-cache-v1';
+const CACHE_NAME = 'e3raf-mawqefak-cache-v2';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

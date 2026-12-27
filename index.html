@@ -1675,7 +1675,10 @@ input[type="range"] {
       </div>
       <div id="curriculumPresetRow" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
         <span id="curriculumPresetLabel" style="font-size:0.75rem; font-weight:700; color:var(--text-muted);"></span>
-        <button type="button" class="icon-btn primary" onclick="openCurriculumConfirmModal()">⚡ تحميل مواد الترم تلقائياً</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="icon-btn primary" onclick="openCurriculumConfirmModal()">⚡ تحميل مواد الترم تلقائياً</button>
+          <button type="button" class="icon-btn" onclick="copyCurriculumShareLink()">📋 نسخ رابط لائحة قسمي</button>
+        </div>
       </div>
     </div>
     <div id="cloudSyncBar" class="cloud-sync-bar">
@@ -4067,6 +4070,8 @@ function importBackupJson(event) {
         archive: []
       };
 
+      const previousStateSnapshot = JSON.parse(JSON.stringify(state));
+
       state = {
         ...defaults,
         ...parsed,
@@ -4086,7 +4091,18 @@ function importBackupJson(event) {
       if (document.getElementById('tab-gpa')?.classList.contains('active')) {
         renderGpaTab();
       }
-      showToast(`✅ تم استيراد النسخة الاحتياطية بنجاح (${state.subjects.length} مواد)`);
+      showToast(`✅ تم استيراد النسخة الاحتياطية بنجاح (${state.subjects.length} مواد)`, 7000, {
+        label: 'تراجع (Undo)',
+        onClick: () => {
+          state = previousStateSnapshot;
+          saveState();
+          renderAll();
+          if (document.getElementById('tab-gpa')?.classList.contains('active')) {
+            renderGpaTab();
+          }
+          showToast('↩️ تم التراجع واستعادة بياناتك السابقة');
+        }
+      });
     } catch (err) {
       showToast('❌ ' + (err instanceof Error ? err.message : 'تعذر قراءة ملف JSON'));
     } finally {
@@ -5826,6 +5842,25 @@ function cancelPendingImport() {
   closeModal('importConfirmModal');
 }
 
+function copyCurriculumShareLink() {
+  const stu = state.studentInfo || {};
+  const dept = (document.getElementById('stuDept')?.value || stu.dept || '').trim();
+  const year = (document.getElementById('stuYear')?.value || stu.year || '').trim();
+  if (!dept || !year) {
+    showToast('⚠️ اختر التخصص والفرقة/المستوى أولاً');
+    return;
+  }
+  const baseUrl = window.location.origin + window.location.pathname;
+  const shareUrl = `${baseUrl}#dept=${encodeURIComponent(dept)}&year=${encodeURIComponent(year)}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(shareUrl)
+      .then(() => showToast('📋 تم نسخ رابط لائحة قسمك! شاركه مع دفعتك'))
+      .catch(() => prompt('انسخ رابط لائحة قسمك:', shareUrl));
+  } else {
+    prompt('انسخ رابط لائحة قسمك:', shareUrl);
+  }
+}
+
 function checkUrlHashImport() {
   const hash = window.location.hash || '';
   if (hash.startsWith('#data=')) {
@@ -5854,6 +5889,27 @@ function checkUrlHashImport() {
         const normalized = decodeCompactMagicPayload(decoded);
         if (normalized) showImportConfirmModal(normalized);
       }
+    } catch (e) {}
+  } else if (hash.startsWith('#dept=') || (hash.includes('dept=') && hash.includes('year='))) {
+    try {
+      const params = new URLSearchParams(hash.slice(1));
+      const dept = (params.get('dept') || '').trim();
+      const year = (params.get('year') || '').trim();
+      if (!dept || !year) return;
+      if (!state.studentInfo) state.studentInfo = { name: '', seat: '', dept: '', year: '' };
+      state.studentInfo.dept = dept;
+      state.studentInfo.year = year;
+      saveState();
+      loadCurriculumData().then(() => {
+        populateDepartmentDropdown(curriculumData);
+        populateYearDropdown(dept, curriculumData);
+        const deptEl = document.getElementById('stuDept');
+        const yearEl = document.getElementById('stuYear');
+        if (deptEl) deptEl.value = dept;
+        if (yearEl) yearEl.value = year;
+        renderStudentCardState();
+        openCurriculumConfirmModal();
+      });
     } catch (e) {}
   }
 }
@@ -6015,6 +6071,8 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
@@ -6196,11 +6254,36 @@ window.scheduleCloudSync = () => {
   }, 1500);
 };
 
+const REDIRECT_FALLBACK_CODES = new Set([
+  'auth/popup-blocked',
+  'auth/web-storage-unsupported',
+  'auth/operation-not-supported-in-this-environment'
+]);
+
+(async () => {
+  try {
+    await getRedirectResult(auth);
+  } catch (err) {
+    if (err && err.code !== 'auth/popup-closed-by-user') {
+      safeToast('⚠️ تعذر إكمال تسجيل الدخول بحساب Google: ' + (err?.message || 'حاول مرة أخرى'));
+    }
+  }
+})();
+
 window.cloudSignInWithGoogle = async () => {
   try {
     await signInWithPopup(auth, googleProvider);
   } catch (err) {
     if (err && err.code === 'auth/popup-closed-by-user') return;
+    if (err && REDIRECT_FALLBACK_CODES.has(err.code)) {
+      try {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      } catch (redirErr) {
+        safeToast('⚠️ تعذر تسجيل الدخول بحساب Google: ' + (redirErr?.message || 'حاول مرة أخرى'));
+        return;
+      }
+    }
     safeToast('⚠️ تعذر تسجيل الدخول بحساب Google: ' + (err?.message || 'حاول مرة أخرى'));
   }
 };
