@@ -264,6 +264,48 @@ header {
 @media (hover: none) {
   .hdr-icon-btn[data-tooltip]::after { display: none; }
 }
+.hdr-icon-btn img.hdr-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  display: block;
+}
+.cloud-sync-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.cloud-sync-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text);
+}
+.cloud-sync-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.cloud-sync-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
 .icon-btn {
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -1565,6 +1607,7 @@ input[type="range"] {
       <button type="button" class="hdr-icon-btn" onclick="openGradingScaleModal()" title="اللائحة" data-tooltip="اللائحة" aria-label="اللائحة">⚙️</button>
       <button type="button" class="hdr-icon-btn purple" onclick="openShareCardModal()" title="كارت المشاركة" data-tooltip="كارت المشاركة" aria-label="كارت المشاركة">🖼️</button>
       <button type="button" class="hdr-icon-btn success" onclick="openPrintOptionsModal()" title="كشف PDF" data-tooltip="كشف PDF" aria-label="كشف PDF">🖨️</button>
+      <button type="button" class="hdr-icon-btn" id="cloudAuthBtn" onclick="window.handleCloudAuthClick && window.handleCloudAuthClick()" title="مزامنة سحابية (Google)" data-tooltip="دخول Google" aria-label="تسجيل الدخول بحساب Google">☁️</button>
       <button type="button" class="hdr-icon-btn" id="themeBtn" onclick="toggleTheme()" title="تغيير المظهر" data-tooltip="تغيير المظهر" aria-label="تغيير المظهر">🌙</button>
     </div>
   </div>
@@ -1633,6 +1676,15 @@ input[type="range"] {
       <div id="curriculumPresetRow" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
         <span id="curriculumPresetLabel" style="font-size:0.75rem; font-weight:700; color:var(--text-muted);"></span>
         <button type="button" class="icon-btn primary" onclick="openCurriculumConfirmModal()">⚡ تحميل مواد الترم تلقائياً</button>
+      </div>
+    </div>
+    <div id="cloudSyncBar" class="cloud-sync-bar">
+      <div class="cloud-sync-info">
+        <span id="cloudSyncIcon">☁️</span>
+        <span id="cloudSyncStatusText">الحفظ محلي على جهازك (سجّل دخول للمزامنة السحابية)</span>
+      </div>
+      <div class="cloud-sync-actions" id="cloudSyncActions">
+        <button type="button" class="icon-btn primary" onclick="window.cloudSignInWithGoogle && window.cloudSignInWithGoogle()">تسجيل الدخول بحساب Google</button>
       </div>
     </div>
   </div>
@@ -2515,10 +2567,25 @@ function hasSavedStudentInfo(info) {
   return Boolean((info.name || '').trim() || (info.seat || '').trim() || (info.dept || '').trim() || (info.year || '').trim());
 }
 
-function saveState() {
+const LOCAL_UPDATED_AT_KEY = 'e3raf_mawqefak_local_updated_at';
+
+function getLocalUpdatedAt() {
+  try {
+    return Number(localStorage.getItem(LOCAL_UPDATED_AT_KEY)) || 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function saveState(opts = {}) {
+  const ts = typeof opts.updatedAt === 'number' ? opts.updatedAt : Date.now();
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(LOCAL_UPDATED_AT_KEY, String(ts));
   } catch (e) {}
+  if (!opts.skipCloudSync && typeof window.scheduleCloudSync === 'function') {
+    window.scheduleCloudSync();
+  }
 }
 
 function loadState() {
@@ -5889,6 +5956,300 @@ if (!state.onboarded) {
   saveState();
   document.getElementById('welcomeModal').classList.add('open');
 }
+
+// Safe bridge for ES module Firebase cloud sync
+window.__getAppState = () => state;
+window.__getLocalUpdatedAt = () => getLocalUpdatedAt();
+window.__hasOnlyDefaultSampleState = () => {
+  const noStu = !hasSavedStudentInfo(state.studentInfo);
+  const noArch = !Array.isArray(state.archive) || state.archive.length === 0;
+  const isSingleSample =
+    Array.isArray(state.subjects) &&
+    state.subjects.length === 1 &&
+    state.subjects[0]?.name === 'Principle of Electrical Engineering';
+  return noStu && noArch && isSingleSample && !getLocalUpdatedAt();
+};
+window.__applyCloudState = (cloudState, cloudTs) => {
+  const defaults = {
+    theme: 'light',
+    uniSystem: 'gpa4',
+    studentInfo: { name: '', seat: '', dept: '', year: '' },
+    prevGpa: 0,
+    prevCredits: 0,
+    activeSubjectId: null,
+    dismissedAlertKey: '',
+    onboarded: true,
+    subjects: [],
+    archive: []
+  };
+  state = {
+    ...defaults,
+    ...cloudState,
+    studentInfo: {
+      ...defaults.studentInfo,
+      ...(cloudState.studentInfo && typeof cloudState.studentInfo === 'object' ? cloudState.studentInfo : {})
+    },
+    archive: Array.isArray(cloudState.archive) ? cloudState.archive : []
+  };
+  if (Array.isArray(state.subjects) && state.subjects.length > 0) {
+    state.subjects.forEach(migrateSubjectBreakdown);
+    if (!state.activeSubjectId || !state.subjects.find(s => s.id === state.activeSubjectId)) {
+      state.activeSubjectId = state.subjects[0].id;
+    }
+  }
+  studentCardCollapsed = hasSavedStudentInfo(state.studentInfo);
+  saveState({ skipCloudSync: true, updatedAt: cloudTs || Date.now() });
+  renderAll();
+  if (document.getElementById('tab-gpa')?.classList.contains('active')) {
+    renderGpaTab();
+  }
+};
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-analytics.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC_3nXXzzfrZmNmguTzXJQaFlrSp8cwFxo",
+  authDomain: "e3raf-mawqefak.firebaseapp.com",
+  projectId: "e3raf-mawqefak",
+  storageBucket: "e3raf-mawqefak.firebasestorage.app",
+  messagingSenderId: "837741929290",
+  appId: "1:837741929290:web:b51bec8f63177da16017b3",
+  measurementId: "G-TF5BCBV78W"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const googleProvider = new GoogleAuthProvider();
+
+isAnalyticsSupported()
+  .then((supported) => {
+    if (supported) getAnalytics(app);
+  })
+  .catch(() => {});
+
+let currentUser = null;
+let syncTimer = null;
+let isSyncing = false;
+let lastSyncTimeLabel = '';
+
+function safeToast(msg, duration = 4000) {
+  if (typeof window.showToast === 'function') window.showToast(msg, duration);
+}
+
+function escapeText(str) {
+  if (typeof window.escapeHtml === 'function') return window.escapeHtml(str);
+  return String(str || '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function formatSyncTime(date = new Date()) {
+  try {
+    return date.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    return '';
+  }
+}
+
+function updateCloudUI(statusOverride = '') {
+  const hdrBtn = document.getElementById('cloudAuthBtn');
+  const iconEl = document.getElementById('cloudSyncIcon');
+  const textEl = document.getElementById('cloudSyncStatusText');
+  const actionsEl = document.getElementById('cloudSyncActions');
+
+  if (!currentUser) {
+    if (hdrBtn) {
+      hdrBtn.innerHTML = '☁️';
+      hdrBtn.title = 'مزامنة سحابية (Google)';
+      hdrBtn.setAttribute('data-tooltip', 'دخول Google');
+    }
+    if (iconEl) iconEl.innerHTML = '☁️';
+    if (textEl) {
+      textEl.textContent = statusOverride || 'الحفظ محلي على جهازك (سجّل دخول للمزامنة السحابية)';
+    }
+    if (actionsEl) {
+      actionsEl.innerHTML = `<button type="button" class="icon-btn primary" onclick="window.cloudSignInWithGoogle()">تسجيل الدخول بحساب Google</button>`;
+    }
+    return;
+  }
+
+  const displayName = currentUser.displayName || currentUser.email || 'حساب Google';
+  const photoURL = currentUser.photoURL || '';
+  if (hdrBtn) {
+    hdrBtn.innerHTML = photoURL
+      ? `<img src="${escapeText(photoURL)}" alt="${escapeText(displayName)}" class="hdr-avatar" referrerpolicy="no-referrer">`
+      : '✅';
+    hdrBtn.title = `حسابك: ${displayName}`;
+    hdrBtn.setAttribute('data-tooltip', displayName);
+  }
+  if (iconEl) {
+    iconEl.innerHTML = photoURL
+      ? `<img src="${escapeText(photoURL)}" alt="${escapeText(displayName)}" class="cloud-sync-avatar" referrerpolicy="no-referrer">`
+      : '✅';
+  }
+  if (textEl) {
+    const baseLabel = statusOverride
+      ? statusOverride
+      : (lastSyncTimeLabel ? `متصل (${displayName}) • آخر مزامنة ${lastSyncTimeLabel}` : `متصل بحساب ${displayName}`);
+    textEl.textContent = baseLabel;
+  }
+  if (actionsEl) {
+    actionsEl.innerHTML = `
+      <button type="button" class="icon-btn" onclick="window.cloudForceSync()" ${isSyncing ? 'disabled' : ''}>${isSyncing ? '⏳ جاري المزامنة...' : '🔄 مزامنة الآن'}</button>
+      <button type="button" class="icon-btn" style="color:var(--danger);" onclick="window.cloudSignOut()">خروج</button>
+    `;
+  }
+}
+
+async function pushStateToCloud({ silent = false } = {}) {
+  if (!currentUser) return false;
+  if (isSyncing) return false;
+  const appState = typeof window.__getAppState === 'function' ? window.__getAppState() : null;
+  if (!appState || !Array.isArray(appState.subjects)) return false;
+
+  isSyncing = true;
+  updateCloudUI('⏳ جاري رفع البيانات إلى السحابة...');
+  try {
+    const cleanState = JSON.parse(JSON.stringify(appState));
+    const nowTs = Date.now();
+    await setDoc(doc(db, 'users', currentUser.uid), {
+      state: cleanState,
+      clientUpdatedAt: nowTs,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    try {
+      localStorage.setItem('e3raf_mawqefak_local_updated_at', String(nowTs));
+    } catch (e) {}
+    lastSyncTimeLabel = formatSyncTime();
+    isSyncing = false;
+    updateCloudUI();
+    if (!silent) safeToast('☁️ تمت مزامنة بياناتك مع السحابة بنجاح');
+    return true;
+  } catch (err) {
+    isSyncing = false;
+    const isOffline = !navigator.onLine;
+    updateCloudUI(isOffline ? '⚠️ وضع عدم الاتصال — تم الحفظ محلياً فقط' : '⚠️ تعذرت المزامنة — تم الحفظ محلياً');
+    if (!silent) {
+      safeToast(isOffline ? '⚠️ لا يوجد اتصال — تم حفظ بياناتك محلياً فقط' : '⚠️ تعذرت المزامنة السحابية حالياً');
+    }
+    return false;
+  }
+}
+
+async function syncOnSignIn(user) {
+  updateCloudUI('⏳ جاري التحقق من نسختك السحابية...');
+  try {
+    const ref = doc(db, 'users', user.uid);
+    const snap = await getDoc(ref);
+
+    if (snap.exists()) {
+      const data = snap.data() || {};
+      const cloudState = data.state;
+      const cloudTs = Number(data.clientUpdatedAt) || 0;
+      const localTs = typeof window.__getLocalUpdatedAt === 'function' ? window.__getLocalUpdatedAt() : 0;
+      const hasOnlySample = typeof window.__hasOnlyDefaultSampleState === 'function' ? window.__hasOnlyDefaultSampleState() : false;
+
+      if (cloudState && Array.isArray(cloudState.subjects) && cloudState.subjects.length > 0 && (hasOnlySample || cloudTs >= localTs)) {
+        if (typeof window.__applyCloudState === 'function') {
+          window.__applyCloudState(cloudState, cloudTs || Date.now());
+        }
+        lastSyncTimeLabel = formatSyncTime();
+        updateCloudUI();
+        safeToast('☁️ تم استعادة بياناتك من السحابة بنجاح');
+        return;
+      }
+    }
+
+    await pushStateToCloud({ silent: true });
+    safeToast('☁️ تم ربط حسابك وحفظ بياناتك سحابياً');
+  } catch (err) {
+    updateCloudUI(!navigator.onLine ? '⚠️ وضع عدم الاتصال — الحفظ محلياً' : '⚠️ تعذر الاتصال بـ Firestore — الحفظ محلياً');
+  }
+}
+
+window.scheduleCloudSync = () => {
+  if (!currentUser) return;
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    pushStateToCloud({ silent: true });
+  }, 1500);
+};
+
+window.cloudSignInWithGoogle = async () => {
+  try {
+    await signInWithPopup(auth, googleProvider);
+  } catch (err) {
+    if (err && err.code === 'auth/popup-closed-by-user') return;
+    safeToast('⚠️ تعذر تسجيل الدخول بحساب Google: ' + (err?.message || 'حاول مرة أخرى'));
+  }
+};
+
+window.cloudSignOut = async () => {
+  if (syncTimer) {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+  }
+  try {
+    await signOut(auth);
+    lastSyncTimeLabel = '';
+    safeToast('👋 تم تسجيل الخروج — بياناتك ما زالت محفوظة محلياً على جهازك');
+  } catch (err) {
+    safeToast('⚠️ تعذر تسجيل الخروج');
+  }
+};
+
+window.cloudForceSync = async () => {
+  if (!currentUser) {
+    await window.cloudSignInWithGoogle();
+    return;
+  }
+  await pushStateToCloud({ silent: false });
+};
+
+window.handleCloudAuthClick = () => {
+  if (!currentUser) {
+    window.cloudSignInWithGoogle();
+    return;
+  }
+  const bar = document.getElementById('cloudSyncBar');
+  if (bar) {
+    bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+};
+
+onAuthStateChanged(auth, (user) => {
+  currentUser = user || null;
+  if (!currentUser) {
+    if (syncTimer) {
+      clearTimeout(syncTimer);
+      syncTimer = null;
+    }
+    lastSyncTimeLabel = '';
+    updateCloudUI();
+    return;
+  }
+  updateCloudUI();
+  syncOnSignIn(currentUser);
+});
+
+updateCloudUI();
 </script>
 </body>
 </html>

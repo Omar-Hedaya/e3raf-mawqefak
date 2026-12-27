@@ -8,7 +8,7 @@
     "dev": "tsx watch server.ts",
     "start": "tsx server.ts",
     "build": "tsc --noEmit && node -e \"const fs=require('fs'); if(!fs.existsSync('index.html')) process.exit(1); console.log('Build verified');\"",
-    "lint": "tsc --noEmit && node -e \"const fs=require('fs'); const html=fs.readFileSync('index.html','utf8'); const inline=[...html.matchAll(/<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(s=>s.trim().length>0); if(!inline.length) { console.error('No inline script found'); process.exit(1); } for (const code of inline) new Function(code); console.log('Syntax check passed (' + inline.length + ' inline script block(s))');\""
+    "lint": "tsc --noEmit && node -e \"const fs=require('fs'), os=require('os'), path=require('path'), cp=require('child_process'); const html=fs.readFileSync('index.html','utf8'); const tags=[...html.matchAll(/<script(?![^>]*\\bsrc=)([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m=>m[2].trim().length>0); if(!tags.length) { console.error('No inline script found'); process.exit(1); } for (let i=0;i<tags.length;i++) { const [,attrs,code]=tags[i]; if (/\\btype\\s*=\\s*['\\\"]?module['\\\"]?/i.test(attrs)) { const tmp=path.join(os.tmpdir(),'e3raf-lint-'+process.pid+'-'+i+'.mjs'); fs.writeFileSync(tmp,code,'utf8'); try { cp.execFileSync(process.execPath,['--check',tmp],{stdio:'inherit'}); } finally { fs.rmSync(tmp,{force:true}); } } else { new Function(code); } } console.log('Syntax check passed (' + tags.length + ' inline script block(s))');\""
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
