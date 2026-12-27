@@ -1,7 +1,17 @@
 const CACHE_NAME = 'e3raf-mawqefak-cache-v3';
+const PRECACHE_ASSETS = [
+  '/manifest.json',
+  '/android-twa/icon-192.png',
+  '/android-twa/icon-512.png'
+];
 
-self.addEventListener('install', () => {
-  self.skipWaiting();
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_ASSETS))
+      .catch(() => {})
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -25,7 +35,8 @@ self.addEventListener('fetch', (event) => {
     event.request.mode === 'navigate' ||
     url.pathname === '/' ||
     url.pathname.endsWith('.html') ||
-    url.pathname === '/subjects.json';
+    url.pathname === '/subjects.json' ||
+    url.pathname === '/manifest.json';
 
   const fetchPromise = isFreshResource
     ? fetch(event.request, { cache: 'no-store' })
