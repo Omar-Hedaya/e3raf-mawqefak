@@ -4023,9 +4023,33 @@ function syncGradingSystemUI() {
   renderCustomTargetInputField();
 }
 
+// Official Benha University Faculty of Nursing (Credit Hours) Bylaw Article 29 GPA Scale.
+// Note: PDF scan prints ٣٫٢ (3.2) in the C+ row as a digit-transposition typo; 2.3 sits correctly between C (2.0) and B (2.7).
+// Core Nursing/Medical courses use passPercent=60 (F < 60%); Support/Elective courses use passPercent=50 (D 55–<60%, D- 50–<55%, F < 50%).
+const BENHA_NURSING_GRADE_SCALE = [
+  { letter: 'A+', minPct: 95, label: 'ممتاز', gpa: 4.0, cls: 'pill-success' },
+  { letter: 'A',  minPct: 90, label: 'ممتاز', gpa: 3.7, cls: 'pill-success' },
+  { letter: 'A-', minPct: 85, label: 'ممتاز', gpa: 3.4, cls: 'pill-success' },
+  { letter: 'B+', minPct: 80, label: 'جيد جداً', gpa: 3.0, cls: 'pill-info' },
+  { letter: 'B',  minPct: 75, label: 'جيد جداً', gpa: 2.7, cls: 'pill-info' },
+  { letter: 'C+', minPct: 70, label: 'جيد', gpa: 2.3, cls: 'pill-warning' },
+  { letter: 'C',  minPct: 65, label: 'جيد', gpa: 2.0, cls: 'pill-warning' },
+  { letter: 'D+', minPct: 60, label: 'مقبول', gpa: 1.6, cls: 'pill-warning' },
+  { letter: 'D',  minPct: 55, label: 'مقبول', gpa: 1.3, cls: 'pill-warning' },
+  { letter: 'D-', minPct: 50, label: 'مقبول', gpa: 1.0, cls: 'pill-warning' }
+];
+
+function isBenhaNursingSelected() {
+  const stu = state.studentInfo || {};
+  return stu.college === 'كلية التمريض' && (!stu.university || stu.university === 'جامعة بنها');
+}
+
 function getGradeScale() {
   if (Array.isArray(state.customGradeScale) && state.customGradeScale.length === DEFAULT_GRADE_SCALE.length) {
     return state.customGradeScale;
+  }
+  if (isBenhaNursingSelected()) {
+    return BENHA_NURSING_GRADE_SCALE;
   }
   return DEFAULT_GRADE_SCALE;
 }
@@ -4966,7 +4990,9 @@ function updateCalculatedUI() {
   const simTotal = Math.min(stats.totalMax, stats.earnedCw + sub.simFinal + stats.graceMarks);
   const simPct = stats.totalMax > 0 ? (simTotal / stats.totalMax) * 100 : 0;
   const simGrade = sub.simFinal < stats.finalMinRequired
-    ? { letter: 'F', label: 'راسب (شرط الفاينل)', cls: 'pill-danger' }
+    ? (sub.bylawTrack
+        ? { letter: 'BF', label: 'راسب لائحة (أقل من 30% فاينل)', cls: 'pill-danger' }
+        : { letter: 'F', label: 'راسب (شرط الفاينل)', cls: 'pill-danger' })
     : getGradeInfo(simPct, sub.passPercent);
 
   document.getElementById('simTotalDisplay').textContent = `مجموعك النهائي المتوقع: ${Math.round(simTotal * 10) / 10} / ${stats.totalMax} (${simPct.toFixed(1)}%)`;
@@ -5077,9 +5103,23 @@ function checkSmartAlerts() {
 
   for (const s of state.subjects) {
     const st = calculateSubjectStats(s);
-    if (st.remainingAbs <= 0) {
-      alertMsg = `🚨 تنبيه غياب: مادة «${s.name}» وصلت للحد الأقصى للغياب!`;
-      key = s.id + '_abs_' + st.abs;
+    const totLec = Math.max(1, Number(s.totalLectures) || 14);
+    const absPct = (st.abs / totLec) * 100;
+    if (st.remainingAbs <= 0 || absPct >= (Number(s.deprivationPercent) || 25)) {
+      alertMsg = `🚨 حرمان غياب (25%): مادة «${s.name}» وصلت للحد الأقصى للغياب!`;
+      key = s.id + '_abs25_' + st.abs;
+      alertSubjectId = s.id;
+      break;
+    }
+    if (absPct >= 15) {
+      alertMsg = `⚠️ إنذار غياب (15%): مادة «${s.name}» تجاوزت 15% غياب — اقتربت من الحرمان (25%).`;
+      key = s.id + '_abs15_' + st.abs;
+      alertSubjectId = s.id;
+      break;
+    }
+    if (absPct >= 10) {
+      alertMsg = `🟡 تنبيه غياب أول (10%): مادة «${s.name}» وصلت لـ ${absPct.toFixed(0)}% غياب.`;
+      key = s.id + '_abs10_' + st.abs;
       alertSubjectId = s.id;
       break;
     }
@@ -6795,6 +6835,9 @@ function applyCurriculumPreset(mode) {
       sub.cwMax = item.cwMax;
       sub.finalMax = item.finalMax;
       sub.passPercent = Number(item.passPercent) || 60;
+      if (typeof item.finalMinPercent === 'number') sub.finalMinPercent = item.finalMinPercent;
+      if (typeof item.deprivationPercent === 'number') sub.deprivationPercent = item.deprivationPercent;
+      if (item.bylawTrack) sub.bylawTrack = item.bylawTrack;
       const uid = () => Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
       const assessments = [];
       if (item.midtermMax > 0) {
