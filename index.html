@@ -2982,7 +2982,7 @@ function createDefaultSubject(name = 'مادة جديدة', credits = 3) {
     cwMax: 60,
     finalMax: 40,
     passPercent: 50,
-    finalMinPercent: 30,
+    finalMinPercent: 40,
     graceEnabled: false,
     gracePercent: 3,
     cwMode: 'detailed',
@@ -3233,8 +3233,9 @@ function calculateSubjectStats(sub) {
   const passTotal = totalMax * ((Number(sub.passPercent) || 50) / 100);
   const finalMinRequired = finalMax * ((Number(sub.finalMinPercent) || 0) / 100);
 
-  let reqFinalPass = Math.max(0, passTotal - earnedCw - graceMarks);
-  reqFinalPass = Math.max(reqFinalPass, finalMinRequired);
+  const rawReqFinalPass = Math.max(0, passTotal - earnedCw - graceMarks);
+  const isBoundByFinalMin = finalMinRequired > rawReqFinalPass;
+  const reqFinalPass = Math.max(rawReqFinalPass, finalMinRequired);
 
   const reqFinalExcel = Math.max(0, (totalMax * 0.85) - earnedCw - graceMarks);
 
@@ -3259,6 +3260,7 @@ function calculateSubjectStats(sub) {
     graceMarks,
     passTotal,
     finalMinRequired,
+    isBoundByFinalMin,
     reqFinalPass: Math.round(reqFinalPass * 10) / 10,
     reqFinalExcel: Math.round(reqFinalExcel * 10) / 10,
     maxAllowedAbs,
@@ -4099,6 +4101,8 @@ function updateCalculatedUI() {
   const reqPct = stats.finalMax > 0 ? ((stats.reqFinalPass / stats.finalMax) * 100).toFixed(1) : 0;
   if (stats.reqFinalPass > stats.finalMax) {
     document.getElementById('heroDesc').textContent = `⚠️ المطلوب (${stats.reqFinalPass}) أكبر من درجة الفاينل (${stats.finalMax}) — فعل محاكي الرأفة!`;
+  } else if (stats.isBoundByFinalMin) {
+    document.getElementById('heroDesc').textContent = `بسبب شرط الفاينل الأدنى (${sub.finalMinPercent}%) — محتاج ${stats.reqFinalPass} درجة من ${stats.finalMax} على الأقل للنجاح.`;
   } else {
     document.getElementById('heroDesc').textContent = `موقفك ${stats.reqFinalPass <= stats.finalMax * 0.5 ? 'مطمئن' : 'يحتاج تركيز'} — محتاج ${reqPct}% من الفاينل`;
   }
@@ -6210,7 +6214,7 @@ function renderAll() {
   document.getElementById('cwMax').value = sub.cwMax;
   document.getElementById('finalMax').value = sub.finalMax;
   document.getElementById('passPercent').value = sub.passPercent || 50;
-  document.getElementById('finalMinPercent').value = sub.finalMinPercent ?? 30;
+  document.getElementById('finalMinPercent').value = sub.finalMinPercent ?? 40;
   document.getElementById('graceEnabled').checked = !!sub.graceEnabled;
   document.getElementById('gracePercent').value = sub.gracePercent || 3;
   document.getElementById('totalLectures').value = sub.totalLectures || 14;
@@ -6621,7 +6625,10 @@ function decodeCompactMagicPayload(decoded) {
       s.cwMax = Number(item.cw ?? item.cwMax) || 60;
       s.finalMax = Number(item.f ?? item.finalMax) || 40;
       s.passPercent = Number(item.p ?? item.passPercent) || 50;
-      s.finalMinPercent = Number(item.fm ?? item.finalMinPercent) ?? 30;
+      const rawFm = item.fm ?? item.finalMinPercent;
+      s.finalMinPercent = (rawFm !== undefined && rawFm !== null && rawFm !== '' && !Number.isNaN(Number(rawFm)))
+        ? Number(rawFm)
+        : 40;
       s.cwMode = item.m || 'detailed';
       s.cwSimpleScore = Number(item.ss) || 0;
       s.simFinal = Number(item.sf) || Math.round(s.finalMax * 0.6);
