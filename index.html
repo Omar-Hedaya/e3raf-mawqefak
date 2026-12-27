@@ -6579,7 +6579,20 @@ function initPwaOffline() {
     document.getElementById('pwaManifestLink').href = URL.createObjectURL(mBlob);
 
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let swRefreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController || swRefreshing) return;
+        swRefreshing = true;
+        window.location.reload();
+      });
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+        .then((registration) => {
+          if (registration && typeof registration.update === 'function') {
+            registration.update().catch(() => {});
+          }
+        })
+        .catch(() => {});
     }
   } catch (e) {}
   updateInstallBtnVisibility();

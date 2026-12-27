@@ -1,4 +1,4 @@
-const CACHE_NAME = 'e3raf-mawqefak-cache-v2';
+const CACHE_NAME = 'e3raf-mawqefak-cache-v3';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -21,8 +21,18 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
+  const isFreshResource =
+    event.request.mode === 'navigate' ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname === '/subjects.json';
+
+  const fetchPromise = isFreshResource
+    ? fetch(event.request, { cache: 'no-store' })
+    : fetch(event.request);
+
   event.respondWith(
-    fetch(event.request)
+    fetchPromise
       .then((res) => {
         if (res && res.ok) {
           const clone = res.clone();
