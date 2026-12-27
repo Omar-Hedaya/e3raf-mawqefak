@@ -2090,6 +2090,208 @@ input[type="range"] {
 .gpa-copy-btn:active {
   transform: scale(0.92);
 }
+
+/* Coursework Progress Bars */
+.hero-cw-progress-wrap {
+  margin-top: 10px;
+}
+.hero-cw-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  opacity: 0.92;
+  margin-bottom: 4px;
+}
+.cw-progress-track {
+  width: 100%;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.cw-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease, background-color 0.25s ease;
+}
+.cw-progress-fill.is-green,
+.cw-mini-fill.is-green {
+  background: #22c55e;
+}
+.cw-progress-fill.is-amber,
+.cw-mini-fill.is-amber {
+  background: #f59e0b;
+}
+.cw-progress-fill.is-red,
+.cw-mini-fill.is-red {
+  background: #ef4444;
+}
+.cw-mini-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 240px;
+}
+.cw-mini-bar {
+  flex: 1;
+  height: 5px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  min-width: 60px;
+}
+.cw-mini-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease, background-color 0.2s ease;
+}
+.cw-mini-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Subject Bar + Smart Sort */
+.subject-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.subject-bar-wrap .subject-bar {
+  flex: 1 1 260px;
+  min-width: 0;
+  margin-bottom: 0;
+}
+.subject-sort-select {
+  width: auto !important;
+  flex-shrink: 0;
+  padding: 6px 10px !important;
+  font-size: 0.74rem !important;
+  font-weight: 700;
+  border-radius: 10px;
+}
+
+/* Study Focus Active Button */
+#studyFocusBtn.is-active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Local-Only Backup Nudge */
+.cloud-sync-bar {
+  flex-wrap: wrap;
+}
+.backup-nudge-bar {
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.backup-nudge-bar > span {
+  flex: 1 1 200px;
+  min-width: 0;
+  white-space: normal;
+}
+.backup-nudge-dismiss {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.15rem;
+  line-height: 1;
+  padding: 2px 6px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.backup-nudge-dismiss:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--text);
+}
+
+/* Print Live Preview Box */
+.print-live-preview-box {
+  max-height: 260px;
+  overflow-y: auto;
+  overflow-x: auto;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+.print-live-preview-box .opr-header,
+.print-live-preview-box .opr-student-grid,
+.print-live-preview-box .opr-table,
+.print-live-preview-box .opr-kpi-row,
+.print-live-preview-box .opr-footer {
+  max-width: 100%;
+}
+.print-live-preview-box .opr-table th,
+.print-live-preview-box .opr-table td {
+  padding: 4px 6px;
+  font-size: 0.68rem;
+}
+
+/* Eco / Black & White Print Mode */
+.opr-eco-mode,
+.opr-eco-mode * {
+  background: #ffffff !important;
+  color: #000000 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+.opr-eco-mode .opr-header {
+  border-bottom: 2px solid #000000 !important;
+}
+.opr-eco-mode .opr-term-badge,
+.opr-eco-mode .opr-pill,
+.opr-eco-mode .opr-kpi-card,
+.opr-eco-mode .opr-student-grid {
+  border: 1px solid #000000 !important;
+  color: #000000 !important;
+}
+.opr-eco-mode .opr-table th {
+  border: 1px solid #000000 !important;
+  font-weight: 900 !important;
+}
+.opr-eco-mode .opr-table td {
+  border: 1px solid #444444 !important;
+}
+@media print {
+  #officialPrintReport.opr-eco-mode,
+  #officialPrintReport.opr-eco-mode * {
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: economy !important;
+    print-color-adjust: economy !important;
+  }
+  #officialPrintReport.opr-eco-mode .opr-table th,
+  #officialPrintReport.opr-eco-mode .opr-table td,
+  #officialPrintReport.opr-eco-mode .opr-kpi-card,
+  #officialPrintReport.opr-eco-mode .opr-student-grid,
+  #officialPrintReport.opr-eco-mode .opr-term-badge {
+    border-color: #000000 !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -2227,6 +2429,13 @@ input[type="range"] {
       <div class="cloud-sync-actions" id="cloudSyncActions">
         <button type="button" class="icon-btn primary" onclick="window.cloudSignInWithGoogle && window.cloudSignInWithGoogle()">تسجيل الدخول بحساب Google</button>
       </div>
+      <div id="backupNudgeBar" class="backup-nudge-bar" style="display:none;">
+        <span>💡 بياناتك محفوظة محلياً فقط — صدّر نسخة احتياطية (.json) أو سجّل دخول بـ Google عشان متضيعش لو مسحت الكاش.</span>
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          <button type="button" class="icon-btn" style="padding:4px 8px; font-size:0.72rem;" onclick="exportBackupJson()">💾 تصدير</button>
+          <button type="button" class="backup-nudge-dismiss" onclick="dismissBackupNudge()" title="إخفاء التنبيه" aria-label="إخفاء">×</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2239,8 +2448,15 @@ input[type="range"] {
 
   <!-- TAB 1: SUBJECT CALCULATOR -->
   <section id="tab-subject" class="tab-section active">
-    <!-- Subject Chips with Smart Status Badges -->
-    <div class="subject-bar" id="subjectBar"></div>
+    <!-- Subject Chips with Smart Status Badges + Sort -->
+    <div class="subject-bar-wrap">
+      <div class="subject-bar" id="subjectBar"></div>
+      <select id="subjectSortSelect" class="subject-sort-select" onchange="changeSubjectSortMode(this.value)" title="ترتيب المواد">
+        <option value="default">الافتراضي — المثبتة أولاً</option>
+        <option value="risk">الأخطر أولاً</option>
+        <option value="soonest">الأقرب امتحاناً أولاً</option>
+      </select>
+    </div>
 
     <!-- Collapsible Subject Info Card with Smart Status Badge -->
     <div class="card" id="tour-subject-info">
@@ -2250,6 +2466,7 @@ input[type="range"] {
           <span class="status-pill status-amber" id="activeSubjectStatusPill">🟡 ...</span>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="stu-toggle-btn" id="studyFocusBtn" onclick="toggleStudyFocusMode()" title="إخفاء أقسام التعديل لعرض الملخص فقط">👁️ ملخص فقط</button>
           <button type="button" class="stu-toggle-btn" id="pinSubjectBtn" onclick="togglePinActiveSubject()" title="تثبيت المادة في أول الشريط">📌 تثبيت</button>
           <button type="button" class="stu-toggle-btn" id="subjectInfoToggleBtn" onclick="toggleSubjectInfoCard()">طي ▴</button>
         </div>
@@ -2300,6 +2517,27 @@ input[type="range"] {
             <input type="checkbox" id="subExcludeFromGpa" onchange="updateSubjectField('excludeFromGpa', this.checked)">
             <span>مادة نجاح/رسوب فقط (لا تُحتسب في المعدل التراكمي)</span>
           </label>
+          <div style="display:flex; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; font-weight:700; cursor:pointer; color:var(--text);">
+              <input type="checkbox" id="subRetakeEnabled" onchange="updateRetakeField('retakeEnabled', this.checked)">
+              <span>مادة إعادة / تحسين (تستبدل تقدير قديم)</span>
+            </label>
+            <select id="subRetakeOldLetter" style="display:none; width:auto; padding:4px 8px; font-size:0.78rem;" onchange="updateRetakeField('retakeOldLetter', this.value)" title="التقدير القديم المطلوب استبداله">
+              <option value="F">بدل F</option>
+              <option value="D-">بدل D-</option>
+              <option value="D">بدل D</option>
+              <option value="D+">بدل D+</option>
+              <option value="C-">بدل C-</option>
+              <option value="C">بدل C</option>
+              <option value="C+">بدل C+</option>
+              <option value="B-">بدل B-</option>
+              <option value="B">بدل B</option>
+              <option value="B+">بدل B+</option>
+              <option value="A-">بدل A-</option>
+              <option value="A">بدل A</option>
+              <option value="A+">بدل A+</option>
+            </select>
+          </div>
         </div>
 
         <!-- Custom Schedules / Events Manager -->
@@ -2339,6 +2577,14 @@ input[type="range"] {
         <div class="hero-stat-box">
           <span>رصيد الغياب المتبقي</span>
           <strong id="heroAbsVal">محاضرة 2</strong>
+        </div>
+      </div>
+      <div id="heroCwProgressWrap" class="hero-cw-progress-wrap">
+        <div class="hero-cw-progress-header">
+          <span id="heroCwProgressLabel">أعمال السنة: 0 / 60 (0%)</span>
+        </div>
+        <div class="cw-progress-track">
+          <div id="heroCwProgressFill" class="cw-progress-fill is-red" style="width:0%;"></div>
         </div>
       </div>
       <div style="margin-top:10px; display:flex; justify-content:flex-end;">
@@ -2433,6 +2679,7 @@ input[type="range"] {
             <button type="button" id="cardsLockBtn" class="stu-toggle-btn" onclick="toggleCardsLocked()">🔒 قفل الكروت</button>
             <select id="bestQuizzesCount" style="width:auto; padding:5px 8px; font-size:0.74rem;" onchange="updateBestQuizzes(this.value)">
               <option value="0" selected>جمع كل الكويزات (تلقائي)</option>
+              <option value="avg">متوسط الكويزات (يُقسم على عددها)</option>
               <option value="1">أحسن 1 كويز</option>
               <option value="2">أحسن 2 كويز</option>
               <option value="3">أحسن 3 كويزات</option>
@@ -2660,6 +2907,9 @@ input[type="range"] {
         <button type="button" class="icon-btn" style="flex:1 1 180px; justify-content:center;" onclick="exportBackupJson()">💾 تصدير نسخة احتياطية (.json)</button>
         <button type="button" class="icon-btn" style="flex:1 1 180px; justify-content:center;" onclick="document.getElementById('backupJsonInput').click()">📂 استيراد نسخة احتياطية (.json)</button>
         <input type="file" id="backupJsonInput" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)">
+      </div>
+      <div style="margin-top:8px;">
+        <button type="button" class="icon-btn" style="width:100%; justify-content:center; color:var(--warning); border-color:rgba(245,158,11,0.4);" onclick="resetTermGradesOnly()">🧹 تصفير درجات الترم فقط (مع إبقاء المواد)</button>
       </div>
     </div>
   </section>
@@ -2900,29 +3150,50 @@ input[type="range"] {
 
 <!-- MODAL: Print / PDF Export Options -->
 <div id="printOptionsModal" class="modal-backdrop">
-  <div class="modal-card">
+  <div class="modal-card" style="max-width:680px; max-height:92vh; overflow-y:auto;">
     <div class="modal-header">
       <h3 style="margin:0; font-size:1rem; font-weight:900;">🖨️ إعدادات تصدير كشف الدرجات (PDF)</h3>
       <button type="button" class="modal-close" onclick="closeModal('printOptionsModal')">✕</button>
     </div>
     <div class="field" style="margin-bottom:10px;">
       <label>نوع الكشف المطلوب طباعته</label>
-      <select id="printReportType">
+      <select id="printReportType" onchange="updatePrintPreview()">
         <option value="mid1">1️⃣ كشف درجات الميدتيرم الأول فقط (جدول أفقي للمواد)</option>
         <option value="mid2">2️⃣ كشف درجات الميدتيرم الثاني فقط</option>
         <option value="cw">3️⃣ كشف درجات أعمال السنة التفصيلي</option>
         <option value="full" selected>4️⃣ التقرير الشامل (أعمال السنة + الفاينل + الـ GPA)</option>
       </select>
     </div>
-    <div class="grid-2" style="margin-bottom:14px;">
+    <div class="grid-2" style="margin-bottom:10px;">
       <div class="field">
         <label>عنوان الكشف</label>
-        <input type="text" id="printCustomTitle" value="كشف درجات أعمال السنة والموقف الدراسي">
+        <input type="text" id="printCustomTitle" value="كشف درجات أعمال السنة والموقف الدراسي" oninput="updatePrintPreview()">
       </div>
       <div class="field">
         <label>بادج الفصل الدراسي</label>
-        <input type="text" id="printTermBadge" value="الترم الأول">
+        <input type="text" id="printTermBadge" value="الترم الأول" oninput="updatePrintPreview()">
       </div>
+    </div>
+    <div class="field" style="margin-bottom:10px;">
+      <label>وضع الألوان / الحبر</label>
+      <select id="printColorMode" onchange="updatePrintPreview()">
+        <option value="color" selected>🎨 طباعة بالألوان كما هي</option>
+        <option value="eco">🖤 توفير حبر (أبيض وأسود / اقتصادي)</option>
+      </select>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+      <label class="tbd-check" style="white-space:normal; align-items:flex-start; line-height:1.45;">
+        <input type="checkbox" id="printHideScores" style="flex-shrink:0; margin-top:3px;" onchange="updatePrintPreview()">
+        <span>إخفاء الدرجات (طباعة نموذج فاضي للدفعة)</span>
+      </label>
+      <label class="tbd-check" style="white-space:normal; align-items:flex-start; line-height:1.45;">
+        <input type="checkbox" id="printShowGpa" checked style="flex-shrink:0; margin-top:3px;" onchange="updatePrintPreview()">
+        <span>إظهار ملخص المعدل التراكمي (GPA)</span>
+      </label>
+    </div>
+    <div style="margin-bottom:12px;">
+      <div style="font-size:0.78rem; font-weight:800; color:var(--text-muted); margin-bottom:6px;">👁️ معاينة مباشرة قبل الطباعة:</div>
+      <div id="printLivePreviewBox" class="print-live-preview-box"></div>
     </div>
     <button type="button" class="icon-btn success" style="width:100%; justify-content:center; padding:12px;" onclick="executeSelectedPrint()">🖨️ معاينة وطباعة / حفظ PDF</button>
   </div>
@@ -3103,7 +3374,9 @@ function createDefaultSubject(name = 'مادة جديدة', credits = 3) {
     absences: 0,
     excludeFromGpa: false,
     pinned: false,
-    cardsLocked: false
+    cardsLocked: false,
+    retakeEnabled: false,
+    retakeOldLetter: 'F'
   };
 }
 
@@ -3114,6 +3387,7 @@ let state = {
   prevGpa: 0,
   prevCredits: 0,
   activeSubjectId: null,
+  subjectSortMode: 'default',
   dismissedAlertKey: '',
   onboarded: false,
   subjects: [],
@@ -3267,7 +3541,8 @@ function calculateSubjectStats(sub) {
   } else {
     const b = sub.breakdown;
     const assessments = b.assessments || [];
-    const bestN = Number(b.bestQuizzes) || 0;
+    const isAvgMode = b.bestQuizzes === 'avg';
+    const bestN = isAvgMode ? 0 : (Number(b.bestQuizzes) || 0);
 
     const quizItems = assessments.filter(isQuizAssessment);
     const otherItems = assessments.filter(a => !isQuizAssessment(a));
@@ -3291,7 +3566,36 @@ function calculateSubjectStats(sub) {
     const activeQuizzes = quizItems.filter(q => !q.tbd);
     const tbdQuizzes = quizItems.filter(q => q.tbd);
 
-    if (bestN > 0) {
+    if (isAvgMode) {
+      if (activeQuizzes.length > 0) {
+        let sumScore = 0;
+        let sumMax = 0;
+        let gradedSumScore = 0;
+        let gradedSumMax = 0;
+        let gradedCount = 0;
+        activeQuizzes.forEach(q => {
+          const hasVal = q.score !== '' && q.score !== null && q.score !== undefined;
+          const sc = Number(q.score) || 0;
+          const mx = Number(q.max) || 0;
+          sumScore += sc;
+          sumMax += mx;
+          if (hasVal) {
+            gradedSumScore += sc;
+            gradedSumMax += mx;
+            gradedCount++;
+          }
+        });
+        earnedCw += sumScore / activeQuizzes.length;
+        testedCwMax += sumMax / activeQuizzes.length;
+        if (gradedCount > 0) {
+          gradedCwEarned += gradedSumScore / gradedCount;
+          gradedCwMax += gradedSumMax / gradedCount;
+        }
+      } else if (tbdQuizzes.length > 0) {
+        const avgTbdMax = tbdQuizzes.reduce((acc, q) => acc + (Number(q.max) || 0), 0) / tbdQuizzes.length;
+        tbdCwMax += avgTbdMax;
+      }
+    } else if (bestN > 0) {
       const sortedActive = [...activeQuizzes].sort((a, z) => (Number(z.score) || 0) - (Number(a.score) || 0));
       const takenCount = Math.min(bestN, sortedActive.length);
       for (let i = 0; i < takenCount; i++) {
@@ -3480,6 +3784,15 @@ function getMinPercentForGradeLetter(letter) {
   return found ? found.minPct : 50;
 }
 
+function getGradeByLetter(letter) {
+  const scale = getGradeScale();
+  const found = scale.find(g => g.letter === letter);
+  if (found) {
+    return { ...found, gpa: getEffectiveGradeGpa(found) };
+  }
+  return { letter: 'F', minPct: 0, gpa: isGermanSystem() ? 5.0 : 0 };
+}
+
 function getMinPercentForGpa(gpaVal) {
   const g = Number(gpaVal);
   if (isGermanSystem()) {
@@ -3544,9 +3857,32 @@ function togglePinActiveSubject() {
 function renderSubjectBar() {
   const bar = document.getElementById('subjectBar');
   const canDelete = state.subjects.length > 1;
+  const sortMode = state.subjectSortMode || 'default';
+  const getRiskRatio = (sub) => {
+    const st = calculateSubjectStats(sub);
+    return st.finalMax > 0 ? (st.reqFinalPass / st.finalMax) : 0;
+  };
+  const getSoonestDays = (sub) => {
+    const upcoming = (sub.events || [])
+      .filter(e => !e.tbd && e.date && getDaysDiff(e.date) >= 0)
+      .map(e => getDaysDiff(e.date));
+    return upcoming.length > 0 ? Math.min(...upcoming) : Infinity;
+  };
   const ordered = state.subjects
     .map((s, idx) => ({ s, idx }))
-    .sort((a, b) => (b.s.pinned ? 1 : 0) - (a.s.pinned ? 1 : 0) || a.idx - b.idx)
+    .sort((a, b) => {
+      const pinDiff = (b.s.pinned ? 1 : 0) - (a.s.pinned ? 1 : 0);
+      if (pinDiff !== 0) return pinDiff;
+      if (sortMode === 'risk') {
+        const riskDiff = getRiskRatio(b.s) - getRiskRatio(a.s);
+        if (Math.abs(riskDiff) > 1e-6) return riskDiff;
+      } else if (sortMode === 'soonest') {
+        const dA = getSoonestDays(a.s);
+        const dB = getSoonestDays(b.s);
+        if (dA !== dB) return dA - dB;
+      }
+      return a.idx - b.idx;
+    })
     .map(entry => entry.s);
   bar.innerHTML = ordered.map(s => {
     const badge = getSubjectStatusBadge(s);
@@ -3717,7 +4053,7 @@ function updateSimpleCw(val, inputEl) {
 
 function updateBestQuizzes(val) {
   const sub = getActiveSubject();
-  sub.breakdown.bestQuizzes = Number(val) || 0;
+  sub.breakdown.bestQuizzes = val === 'avg' ? 'avg' : (Number(val) || 0);
   saveState();
   updateCalculatedUI();
 }
@@ -4334,7 +4670,21 @@ function updateCalculatedUI() {
     document.getElementById('heroNextExamBadge').textContent = '📅 لا توجد مواعيد قادمة محددة';
   }
 
-  document.getElementById('cwSummaryText').textContent = `المضمون من الممتحن: ${stats.earnedCw} / ${stats.cwMax}`;
+  const cwPct = stats.cwMax > 0 ? Math.min(100, Math.max(0, (stats.earnedCw / stats.cwMax) * 100)) : 0;
+  const cwFillEl = document.getElementById('heroCwProgressFill');
+  const cwLblEl = document.getElementById('heroCwProgressLabel');
+  if (cwFillEl) {
+    cwFillEl.style.width = `${cwPct.toFixed(1)}%`;
+    cwFillEl.className = `cw-progress-fill ${getCwBarColorClass(cwPct)}`;
+  }
+  if (cwLblEl) {
+    cwLblEl.textContent = `أعمال السنة: ${stats.earnedCw} / ${stats.cwMax} (${cwPct.toFixed(0)}%)`;
+  }
+
+  const avgQuizNote = sub.cwMode !== 'simple' && sub.breakdown && sub.breakdown.bestQuizzes === 'avg'
+    ? ' (بمتوسط الكويزات)'
+    : '';
+  document.getElementById('cwSummaryText').textContent = `المضمون من الممتحن: ${stats.earnedCw} / ${stats.cwMax}${avgQuizNote}`;
   document.getElementById('tbdRemainingText').textContent = stats.tbdCwMax > 0
     ? `⏳ متبقي ${stats.tbdCwMax} درجة أعمال سنة غير ممتحنة`
     : '';
@@ -4692,14 +5042,28 @@ function renderGpaTab(sourceInputEl) {
 
     const copyLabel = isExcluded ? (isPassed ? 'P' : 'NP') : g.letter;
     const copyText = `${sub.name} — ${pct.toFixed(1)}% (${copyLabel})`;
+    const cwPct = st.cwMax > 0 ? Math.min(100, Math.max(0, (st.earnedCw / st.cwMax) * 100)) : 0;
+    const cwColorCls = getCwBarColorClass(cwPct);
+    const retakeBadge = !isExcluded && sub.retakeEnabled
+      ? `<span class="pill pill-info" style="font-size:0.65rem;">تحسين (بدل ${escapeHtml(sub.retakeOldLetter || 'F')})</span>`
+      : '';
 
     return `
-      <div class="grade-row">
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0;">
-          <strong>${escapeHtml(sub.name)}</strong>
-          <small style="color:var(--text-muted);">(${cr} ساعات)</small>
-          <span class="${statusBadge.cls}">${statusBadge.text}</span>
-          ${pfBadge}
+      <div class="grade-row" style="flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; flex-direction:column; gap:4px; flex:1 1 200px; min-width:0;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0;">
+            <strong>${escapeHtml(sub.name)}</strong>
+            <small style="color:var(--text-muted);">(${cr} ساعات)</small>
+            <span class="${statusBadge.cls}">${statusBadge.text}</span>
+            ${pfBadge}
+            ${retakeBadge}
+          </div>
+          <div class="cw-mini-wrap" title="أعمال السنة: ${st.earnedCw} / ${st.cwMax} (${cwPct.toFixed(0)}%)">
+            <div class="cw-mini-bar">
+              <div class="cw-mini-fill ${cwColorCls}" style="width:${cwPct.toFixed(1)}%;"></div>
+            </div>
+            <span class="cw-mini-label">أعمال السنة ${cwPct.toFixed(0)}%</span>
+          </div>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
           <span>${pct.toFixed(1)}%</span>
@@ -4728,9 +5092,21 @@ function renderGpaTab(sourceInputEl) {
 
   if (state.uniSystem === 'gpa4' || state.uniSystem === 'german') {
     const semGpa = semCredits > 0 ? (semPoints / semCredits) : 0;
-    const prevPts = (Number(state.prevGpa) || 0) * (Number(state.prevCredits) || 0);
-    const totCr = (Number(state.prevCredits) || 0) + semCredits;
-    const rawCgpa = totCr > 0 ? (prevPts + semPoints) / totCr : semGpa;
+    const rawPrevCr = Number(state.prevCredits) || 0;
+    const rawPrevGpa = Number(state.prevGpa) || 0;
+    let adjPrevCr = rawPrevCr;
+    let adjPrevPts = rawPrevGpa * rawPrevCr;
+    state.subjects.forEach(sub => {
+      if (sub.excludeFromGpa || !sub.retakeEnabled || !sub.retakeOldLetter) return;
+      const cr = Number(sub.credits) || 3;
+      if (adjPrevCr >= cr) {
+        const oldInfo = getGradeByLetter(sub.retakeOldLetter);
+        adjPrevCr -= cr;
+        adjPrevPts -= oldInfo.gpa * cr;
+      }
+    });
+    const totCr = adjPrevCr + semCredits;
+    const rawCgpa = totCr > 0 ? (Math.max(0, adjPrevPts) + semPoints) / totCr : semGpa;
     const newCgpa = isGermanSys
       ? (totCr > 0 ? Math.min(5.0, Math.max(0.7, rawCgpa)) : semGpa)
       : Math.min(4.0, rawCgpa);
@@ -4738,9 +5114,21 @@ function renderGpaTab(sourceInputEl) {
     document.getElementById('newCgpaVal').textContent = newCgpa.toFixed(2);
   } else {
     const semPct = semCredits > 0 ? (semPercentWeighted / semCredits) : 0;
-    const prevPts = (Number(state.prevGpa) || 0) * (Number(state.prevCredits) || 0);
-    const totCr = (Number(state.prevCredits) || 0) + semCredits;
-    const newPct = totCr > 0 ? Math.min(100, (prevPts + semPercentWeighted) / totCr) : semPct;
+    const rawPrevCr = Number(state.prevCredits) || 0;
+    const rawPrevGpa = Number(state.prevGpa) || 0;
+    let adjPrevCr = rawPrevCr;
+    let adjPrevPts = rawPrevGpa * rawPrevCr;
+    state.subjects.forEach(sub => {
+      if (sub.excludeFromGpa || !sub.retakeEnabled || !sub.retakeOldLetter) return;
+      const cr = Number(sub.credits) || 3;
+      if (adjPrevCr >= cr) {
+        const oldInfo = getGradeByLetter(sub.retakeOldLetter);
+        adjPrevCr -= cr;
+        adjPrevPts -= (oldInfo.minPct || 0) * cr;
+      }
+    });
+    const totCr = adjPrevCr + semCredits;
+    const newPct = totCr > 0 ? Math.min(100, (Math.max(0, adjPrevPts) + semPercentWeighted) / totCr) : semPct;
     document.getElementById('semGpaVal').textContent = semPct.toFixed(1) + '%';
     document.getElementById('newCgpaVal').textContent = newPct.toFixed(1) + '%';
   }
@@ -4947,6 +5335,7 @@ function exportBackupJson() {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+    recordLocalBackup();
     showToast(`💾 تم تصدير النسخة الاحتياطية (${filename})`);
   } catch (err) {
     showToast('❌ تعذر تصدير النسخة الاحتياطية');
@@ -5374,6 +5763,7 @@ function refreshMagicShareModal() {
 
 function copyMagicLink() {
   const url = getMagicShareUrl();
+  recordLocalBackup();
   if (navigator.clipboard?.writeText) {
     navigator.clipboard.writeText(url).then(() => showToast('تم النسخ! 🔗')).catch(() => fallbackCopy(url));
   } else {
@@ -6463,6 +6853,15 @@ function renderAll() {
   document.getElementById('subDriveLink').value = sub.driveLink || '';
   const exclEl = document.getElementById('subExcludeFromGpa');
   if (exclEl) exclEl.checked = !!sub.excludeFromGpa;
+  const retakeChk = document.getElementById('subRetakeEnabled');
+  const retakeSel = document.getElementById('subRetakeOldLetter');
+  if (retakeChk) retakeChk.checked = !!sub.retakeEnabled;
+  if (retakeSel) {
+    retakeSel.value = sub.retakeOldLetter || 'F';
+    retakeSel.style.display = sub.retakeEnabled ? 'inline-block' : 'none';
+  }
+  const sortSel = document.getElementById('subjectSortSelect');
+  if (sortSel) sortSel.value = state.subjectSortMode || 'default';
   document.getElementById('cwMax').value = sub.cwMax;
   document.getElementById('finalMax').value = sub.finalMax;
   document.getElementById('passPercent').value = sub.passPercent || 50;
@@ -6482,7 +6881,115 @@ function renderAll() {
   renderCwArea();
   renderMilestones();
   updateCalculatedUI();
+  applyStudyFocusMode();
+  renderBackupNudge();
 }
+
+let studyFocusMode = false;
+
+function toggleStudyFocusMode() {
+  studyFocusMode = !studyFocusMode;
+  applyStudyFocusMode();
+}
+
+function applyStudyFocusMode() {
+  const distEl = document.getElementById('tour-dist');
+  const cwEl = document.getElementById('tour-cw');
+  const btn = document.getElementById('studyFocusBtn');
+  if (distEl) distEl.style.display = studyFocusMode ? 'none' : '';
+  if (cwEl) cwEl.style.display = studyFocusMode ? 'none' : '';
+  if (btn) {
+    btn.classList.toggle('is-active', studyFocusMode);
+    btn.textContent = studyFocusMode ? '✏️ عرض الكل' : '👁️ ملخص فقط';
+    btn.title = studyFocusMode ? 'إظهار أقسام التعديل' : 'إخفاء أقسام التعديل لعرض الملخص فقط';
+  }
+}
+
+function getCwBarColorClass(pct) {
+  if (pct >= 75) return 'is-green';
+  if (pct >= 50) return 'is-amber';
+  return 'is-red';
+}
+
+function updateRetakeField(field, val) {
+  const sub = getActiveSubject();
+  if (field === 'retakeEnabled') {
+    sub.retakeEnabled = !!val;
+    if (sub.retakeEnabled && !sub.retakeOldLetter) sub.retakeOldLetter = 'F';
+  } else if (field === 'retakeOldLetter') {
+    sub.retakeOldLetter = String(val || 'F');
+  }
+  const sel = document.getElementById('subRetakeOldLetter');
+  if (sel) {
+    sel.style.display = sub.retakeEnabled ? 'inline-block' : 'none';
+    sel.value = sub.retakeOldLetter || 'F';
+  }
+  saveState();
+  updateCalculatedUI();
+  if (typeof renderGpaTab === 'function') renderGpaTab();
+}
+
+function changeSubjectSortMode(mode) {
+  state.subjectSortMode = ['default', 'risk', 'soonest'].includes(mode) ? mode : 'default';
+  saveState();
+  renderSubjectBar();
+}
+
+const BACKUP_TIMESTAMP_KEY = 'e3raf_mawqefak_last_backup_at';
+let backupNudgeDismissedSession = false;
+
+function recordLocalBackup() {
+  try {
+    localStorage.setItem(BACKUP_TIMESTAMP_KEY, String(Date.now()));
+  } catch (e) {}
+  backupNudgeDismissedSession = false;
+  renderBackupNudge();
+}
+
+function dismissBackupNudge() {
+  backupNudgeDismissedSession = true;
+  const el = document.getElementById('backupNudgeBar');
+  if (el) el.style.display = 'none';
+}
+
+function renderBackupNudge() {
+  const el = document.getElementById('backupNudgeBar');
+  if (!el) return;
+  const signedIn = typeof window.__isCloudSignedIn === 'function' && window.__isCloudSignedIn();
+  if (signedIn || backupNudgeDismissedSession || (state.subjects || []).length < 2) {
+    el.style.display = 'none';
+    return;
+  }
+  let lastBackup = 0;
+  try {
+    lastBackup = Number(localStorage.getItem(BACKUP_TIMESTAMP_KEY)) || 0;
+  } catch (e) {}
+  const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
+  const needsNudge = !lastBackup || (Date.now() - lastBackup) > FOURTEEN_DAYS_MS;
+  el.style.display = needsNudge ? 'flex' : 'none';
+}
+
+function resetTermGradesOnly() {
+  if (!confirm('هل أنت متأكد من تصفير جميع درجات الترم الحالي (مع الإبقاء على أسماء المواد والساعات والتوزيع والملاحظات والمواعيد)؟')) {
+    return;
+  }
+  (state.subjects || []).forEach(sub => {
+    sub.cwSimpleScore = 0;
+    sub.simFinal = 0;
+    sub.absences = 0;
+    sub.milestones = [];
+    if (sub.breakdown && Array.isArray(sub.breakdown.assessments)) {
+      sub.breakdown.assessments.forEach(item => {
+        item.score = '';
+      });
+    }
+  });
+  saveState();
+  renderAll();
+  if (typeof renderGpaTab === 'function') renderGpaTab();
+  showToast('🧹 تم تصفير درجات الترم فقط مع إبقاء المواد كما هي');
+}
+
 
 
 function openSubjectDriveLink() {
@@ -6549,22 +7056,51 @@ function saveCustomGradeScale() {
   showToast('💾 تم حفظ لائحة التقديرات وتحديث الحسابات');
 }
 
+function getPrintOptionsFromModal() {
+  return {
+    mode: document.getElementById('printReportType')?.value || 'full',
+    customTitle: (document.getElementById('printCustomTitle')?.value || '').trim(),
+    termBadge: (document.getElementById('printTermBadge')?.value || '').trim(),
+    ecoMode: (document.getElementById('printColorMode')?.value || 'color') === 'eco',
+    hideScores: !!document.getElementById('printHideScores')?.checked,
+    showGpa: document.getElementById('printShowGpa') ? !!document.getElementById('printShowGpa').checked : true
+  };
+}
+
+function updatePrintPreview() {
+  const opts = getPrintOptionsFromModal();
+  const previewBox = document.getElementById('printLivePreviewBox');
+  const html = buildOfficialPrintReportHtml(opts);
+  if (previewBox) {
+    previewBox.classList.toggle('opr-eco-mode', opts.ecoMode);
+    previewBox.innerHTML = html;
+  }
+  const printEl = document.getElementById('officialPrintReport');
+  if (printEl) {
+    printEl.classList.toggle('opr-eco-mode', opts.ecoMode);
+    printEl.innerHTML = html;
+  }
+}
+
 function openPrintOptionsModal() {
   document.getElementById('printOptionsModal').classList.add('open');
+  updatePrintPreview();
 }
 
 function executeSelectedPrint() {
-  const mode = document.getElementById('printReportType').value;
-  const customTitle = document.getElementById('printCustomTitle').value.trim();
-  const termBadge = document.getElementById('printTermBadge').value.trim();
+  const opts = getPrintOptionsFromModal();
   closeModal('printOptionsModal');
-  renderOfficialPrintReport(mode, customTitle, termBadge);
+  renderOfficialPrintReport(opts.mode, opts.customTitle, opts.termBadge, opts);
   setTimeout(() => window.print(), 120);
 }
 
-function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 'الترم الأول') {
-  const container = document.getElementById('officialPrintReport');
-  if (!container) return;
+function buildOfficialPrintReportHtml(opts = {}) {
+  const mode = opts.mode || 'full';
+  const customTitle = opts.customTitle || '';
+  const termBadge = opts.termBadge || 'الترم الأول';
+  const hideScores = !!opts.hideScores;
+  const showGpa = opts.showGpa !== false;
+
   const stu = state.studentInfo || { name: '', seat: '', dept: '', year: '' };
   const stuName = stu.name.trim() || '—';
   const stuSeat = stu.seat.trim() || '—';
@@ -6595,6 +7131,9 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
       const item = (s.breakdown.assessments || []).find(a => a.kind === key) || { score: '', max: 0, tbd: true };
       const maxVal = Number(item.max) || 0;
       sumMax += maxVal;
+      if (hideScores) {
+        return `<td>___ / ${maxVal}</td>`;
+      }
       if (item.tbd || item.score === '' || s.cwMode === 'simple') {
         return `<td>—</td>`;
       }
@@ -6617,12 +7156,12 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
           <tr>
             <td class="opr-sub-col">الدرجة المحققة</td>
             ${valCols}
-            <td class="opr-highlight-col">${Math.round(sumScore * 100) / 100} / ${sumMax}</td>
+            <td class="opr-highlight-col">${hideScores ? `___ / ${sumMax}` : `${Math.round(sumScore * 100) / 100} / ${sumMax}`}</td>
           </tr>
         </tbody>
       </table>
       <div class="opr-footnote">
-        * علامة (—) تشير إلى المواد التي لم تُعلن درجاتها بعد أو جارٍ رصدها.
+        ${hideScores ? '* نموذج فارغ جاهز للطباعة وتعبئة الدرجات يدوياً.' : '* علامة (—) تشير إلى المواد التي لم تُعلن درجاتها بعد أو جارٍ رصدها.'}
       </div>
     `;
   } else {
@@ -6632,6 +7171,9 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
     let totalMaxCw = 0;
     let semPoints = 0;
     let semPctWeighted = 0;
+    let replacedCredits = 0;
+    let replacedPts = 0;
+    let replacedPctWeighted = 0;
 
     const rowsHtml = state.subjects.map(sub => {
       const st = calculateSubjectStats(sub);
@@ -6651,6 +7193,14 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
         gpaCredits += cr;
         semPoints += effectiveGpa * cr;
         semPctWeighted += pct * cr;
+        if (sub.retakeEnabled && sub.retakeOldLetter) {
+          const oldInfo = getGradeByLetter(sub.retakeOldLetter);
+          if (oldInfo) {
+            replacedCredits += cr;
+            replacedPts += getEffectiveGradeGpa(oldInfo) * cr;
+            replacedPctWeighted += oldInfo.minPct * cr;
+          }
+        }
       }
 
       const subNameCell = isExcluded
@@ -6663,7 +7213,13 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
       let quizCell = '—';
       let bonusCell = '—';
 
-      if (sub.cwMode === 'detailed') {
+      if (hideScores) {
+        mid1Cell = '—';
+        mid2Cell = '—';
+        sheetsCell = '—';
+        quizCell = '—';
+        bonusCell = '—';
+      } else if (sub.cwMode === 'detailed') {
         const list = sub.breakdown.assessments || [];
         const m1 = list.find(a => a.kind === 'mid1');
         const m2 = list.find(a => a.kind === 'mid2');
@@ -6688,8 +7244,10 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
         if (attItem) bonusCell = `${attItem.score} / ${attItem.max}`;
       }
 
-      const reqPassCell = st.reqFinalPass > st.finalMax ? 'رأفة/مستحيل' : `${st.reqFinalPass} / ${st.finalMax}`;
-      const reqExcelCell = st.reqFinalExcel > st.finalMax ? '—' : `${st.reqFinalExcel} / ${st.finalMax}`;
+      const earnedCwCell = hideScores ? `___ / ${st.cwMax}` : `${st.earnedCw} / ${st.cwMax}`;
+      const reqPassCell = hideScores ? `___ / ${st.finalMax}` : (st.reqFinalPass > st.finalMax ? 'رأفة/مستحيل' : `${st.reqFinalPass} / ${st.finalMax}`);
+      const reqExcelCell = hideScores ? `___ / ${st.finalMax}` : (st.reqFinalExcel > st.finalMax ? '—' : `${st.reqFinalExcel} / ${st.finalMax}`);
+      const absCell = hideScores ? `___ / ${st.maxAllowedAbs}` : `${st.abs} / ${st.maxAllowedAbs}`;
 
       if (mode === 'cw') {
         return `
@@ -6701,7 +7259,7 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
             <td>${sheetsCell}</td>
             <td>${quizCell}</td>
             <td>${bonusCell}</td>
-            <td class="opr-highlight-col">${st.earnedCw} / ${st.cwMax}</td>
+            <td class="opr-highlight-col">${earnedCwCell}</td>
           </tr>
         `;
       }
@@ -6714,10 +7272,10 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
           <td>${mid2Cell}</td>
           <td>${sheetsCell}</td>
           <td>${quizCell}</td>
-          <td class="opr-highlight-col">${st.earnedCw} / ${st.cwMax}</td>
+          <td class="opr-highlight-col">${earnedCwCell}</td>
           <td>${reqPassCell}</td>
           <td>${reqExcelCell}</td>
-          <td>${st.abs} / ${st.maxAllowedAbs}</td>
+          <td>${absCell}</td>
         </tr>
       `;
     }).join('');
@@ -6744,12 +7302,12 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
               <td class="opr-sub-col">المجموع الكلي</td>
               <td>${totalCredits}</td>
               <td colspan="5">إجمالي درجات أعمال السنة المحققة</td>
-              <td>${Math.round(totalEarnedCw * 100) / 100} / ${totalMaxCw}</td>
+              <td>${hideScores ? `___ / ${totalMaxCw}` : `${Math.round(totalEarnedCw * 100) / 100} / ${totalMaxCw}`}</td>
             </tr>
           </tbody>
         </table>
         <div class="opr-footnote">
-          * علامة (—) تشير إلى البنود التي لم تُعلن درجاتها بعد أو جارٍ رصدها.
+          ${hideScores ? '* نموذج فارغ جاهز للطباعة وتعبئة الدرجات يدوياً.' : '* علامة (—) تشير إلى البنود التي لم تُعلن درجاتها بعد أو جارٍ رصدها.'}
         </div>
       `;
     } else {
@@ -6757,17 +7315,38 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
       const isGermanSys = state.uniSystem === 'german';
       const semVal = gpaCredits > 0
         ? (isPctSys ? (semPctWeighted / gpaCredits).toFixed(1) + '%' : (semPoints / gpaCredits).toFixed(2))
-        : (isPctSys ? '0.0%' : (isGermanSys ? '0.00' : '0.00'));
+        : (isPctSys ? '0.0%' : '0.00');
 
-      const prevPts = (Number(state.prevGpa) || 0) * (Number(state.prevCredits) || 0);
-      const totCrAll = (Number(state.prevCredits) || 0) + gpaCredits;
+      const rawPrevCr = Number(state.prevCredits) || 0;
+      const rawPrevPts = (Number(state.prevGpa) || 0) * rawPrevCr;
+      const adjPrevCr = Math.max(0, rawPrevCr - replacedCredits);
+      const adjPrevPts = Math.max(0, rawPrevPts - (isPctSys ? replacedPctWeighted : replacedPts));
+      const totCrAll = adjPrevCr + gpaCredits;
       const newCgpa = totCrAll > 0
         ? (isPctSys
-            ? ((prevPts + semPctWeighted) / totCrAll).toFixed(1) + '%'
+            ? Math.min(100, (adjPrevPts + semPctWeighted) / totCrAll).toFixed(1) + '%'
             : (isGermanSys
-                ? Math.min(5.0, Math.max(0.7, (prevPts + semPoints) / totCrAll)).toFixed(2)
-                : ((prevPts + semPoints) / totCrAll).toFixed(2)))
+                ? Math.min(5.0, Math.max(0.7, (adjPrevPts + semPoints) / totCrAll)).toFixed(2)
+                : Math.min(4.0, (adjPrevPts + semPoints) / totCrAll).toFixed(2)))
         : semVal;
+
+      const gpaSummaryBlock = (showGpa && !hideScores) ? `
+        <h2 class="opr-sec-title">ملخص المعدل التراكمي المتوقع</h2>
+        <div class="opr-gpa-summary">
+          <div>
+            <span>المعدل الفصلي المتوقع</span>
+            <strong>${semVal}</strong>
+          </div>
+          <div>
+            <span>المعدل التراكمي الجديد</span>
+            <strong>${newCgpa}</strong>
+          </div>
+          <div>
+            <span>ساعات الترم المحتسبة بالمعدل</span>
+            <strong>${gpaCredits} ساعة معتمدة${gpaCredits !== totalCredits ? ` (من ${totalCredits})` : ''}</strong>
+          </div>
+        </div>
+      ` : '';
 
       bodyHtml = `
         <h2 class="opr-sec-title">بيان درجات المواد والمتطلبات في الامتحان النهائي</h2>
@@ -6792,34 +7371,22 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
               <td class="opr-sub-col">المجموع الكلي</td>
               <td>${totalCredits}</td>
               <td colspan="4">إجمالي درجات أعمال السنة المضمونة</td>
-              <td>${Math.round(totalEarnedCw * 100) / 100} / ${totalMaxCw}</td>
+              <td>${hideScores ? `___ / ${totalMaxCw}` : `${Math.round(totalEarnedCw * 100) / 100} / ${totalMaxCw}`}</td>
               <td colspan="3">—</td>
             </tr>
           </tbody>
         </table>
         <div class="opr-footnote">
-          * علامة (—) تشير إلى البنود التي لم تُعلن درجاتها بعد أو غير المحددة، وعمود الغياب يوضح (غيابك المسجل / الحد الأقصى المسموح). مواد (نجاح/رسوب) مستبعدة من حساب المعدل التراكمي.
+          ${hideScores
+            ? '* نموذج فارغ جاهز للطباعة وتعبئة الدرجات يدوياً.'
+            : '* علامة (—) تشير إلى البنود التي لم تُعلن درجاتها بعد أو غير المحددة، وعمود الغياب يوضح (غيابك المسجل / الحد الأقصى المسموح). مواد (نجاح/رسوب) مستبعدة من حساب المعدل التراكمي.'}
         </div>
-        <h2 class="opr-sec-title">ملخص المعدل التراكمي المتوقع</h2>
-        <div class="opr-gpa-summary">
-          <div>
-            <span>المعدل الفصلي المتوقع</span>
-            <strong>${semVal}</strong>
-          </div>
-          <div>
-            <span>المعدل التراكمي الجديد</span>
-            <strong>${newCgpa}</strong>
-          </div>
-          <div>
-            <span>ساعات الترم المحتسبة بالمعدل</span>
-            <strong>${gpaCredits} ساعة معتمدة${gpaCredits !== totalCredits ? ` (من ${totalCredits})` : ''}</strong>
-          </div>
-        </div>
+        ${gpaSummaryBlock}
       `;
     }
   }
 
-  container.innerHTML = `
+  return `
     <div class="opr-header">
       <div>
         <p class="opr-sub-title">${escapeHtml(subHeader)}</p>
@@ -6852,15 +7419,22 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
   `;
 }
 
+function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 'الترم الأول', extraOpts = null) {
+  const container = document.getElementById('officialPrintReport');
+  if (!container) return;
+  const opts = extraOpts || {
+    ...getPrintOptionsFromModal(),
+    mode,
+    customTitle,
+    termBadge
+  };
+  container.classList.toggle('opr-eco-mode', !!opts.ecoMode);
+  container.innerHTML = buildOfficialPrintReportHtml(opts);
+}
+
 window.addEventListener('beforeprint', () => {
-  const typeEl = document.getElementById('printReportType');
-  const titleEl = document.getElementById('printCustomTitle');
-  const badgeEl = document.getElementById('printTermBadge');
-  renderOfficialPrintReport(
-    typeEl ? typeEl.value : 'full',
-    titleEl ? titleEl.value : '',
-    badgeEl ? badgeEl.value : 'الترم الأول'
-  );
+  const opts = getPrintOptionsFromModal();
+  renderOfficialPrintReport(opts.mode, opts.customTitle, opts.termBadge, opts);
 });
 
 
@@ -7500,6 +8074,8 @@ window.handleCloudAuthClick = () => {
   }
 };
 
+window.__isCloudSignedIn = () => Boolean(currentUser);
+
 onAuthStateChanged(auth, (user) => {
   currentUser = user || null;
   if (!currentUser) {
@@ -7509,13 +8085,16 @@ onAuthStateChanged(auth, (user) => {
     }
     lastSyncTimeLabel = '';
     updateCloudUI();
+    if (typeof window.renderBackupNudge === 'function') window.renderBackupNudge();
     return;
   }
   updateCloudUI();
+  if (typeof window.renderBackupNudge === 'function') window.renderBackupNudge();
   syncOnSignIn(currentUser);
 });
 
 updateCloudUI();
+if (typeof window.renderBackupNudge === 'function') window.renderBackupNudge();
 </script>
 </body>
 </html>
