@@ -542,6 +542,28 @@ header {
   background: var(--primary-soft);
   color: var(--primary);
 }
+.subject-chip-del {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  margin-inline-start: 2px;
+  border-radius: 5px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text-muted);
+  opacity: 0.7;
+  transition: color 0.15s, background 0.15s, opacity 0.15s;
+}
+.subject-chip-del:hover,
+.subject-chip-del:active,
+.subject-chip-del:focus-visible {
+  color: var(--danger);
+  background: rgba(239, 68, 68, 0.12);
+  opacity: 1;
+  outline: none;
+}
 .add-subject-btn {
   background: var(--primary);
   color: #fff;
@@ -3023,13 +3045,18 @@ function toggleSubjectInfoCard() {
 // Render Subject Chips with Smart Status Badges
 function renderSubjectBar() {
   const bar = document.getElementById('subjectBar');
+  const canDelete = state.subjects.length > 1;
   bar.innerHTML = state.subjects.map(s => {
     const badge = getSubjectStatusBadge(s);
+    const delBtn = canDelete
+      ? `<span role="button" tabindex="0" class="subject-chip-del" title="حذف المادة" aria-label="حذف ${escapeHtml(s.name || 'المادة')}" onclick="event.stopPropagation(); deleteSubjectById('${s.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();deleteSubjectById('${s.id}');}">✕</span>`
+      : '';
     return `
       <button type="button" class="subject-chip ${s.id === state.activeSubjectId ? 'active' : ''}" onclick="selectSubject('${s.id}')">
         <span>📘</span>
         <span>${escapeHtml(s.name || 'بدون اسم')}</span>
         <span class="${badge.cls}">${badge.text}</span>
+        ${delBtn}
       </button>
     `;
   }).join('') + `<button type="button" class="add-subject-btn" onclick="addNewSubject()">+ مادة جديدة</button>`;
@@ -3050,17 +3077,19 @@ function addNewSubject() {
   showToast('✅ تم إضافة مادة جديدة');
 }
 
-function deleteCurrentSubject() {
+function deleteSubjectById(id) {
   if (state.subjects.length <= 1) {
     showToast('⚠️ لازم يكون فيه مادة واحدة على الأقل');
     return;
   }
-  const idx = state.subjects.findIndex(s => s.id === state.activeSubjectId);
+  const idx = state.subjects.findIndex(s => s.id === id);
   if (idx === -1) return;
   const deletedSub = state.subjects[idx];
-  const prevActiveId = state.activeSubjectId;
-  state.subjects = state.subjects.filter(s => s.id !== prevActiveId);
-  state.activeSubjectId = state.subjects[Math.min(idx, state.subjects.length - 1)].id;
+  const wasActive = state.activeSubjectId === id;
+  state.subjects = state.subjects.filter(s => s.id !== id);
+  if (wasActive) {
+    state.activeSubjectId = state.subjects[Math.min(idx, state.subjects.length - 1)].id;
+  }
   saveState();
   renderAll();
   if (document.getElementById('tab-gpa')?.classList.contains('active')) renderGpaTab();
@@ -3071,13 +3100,17 @@ function deleteCurrentSubject() {
         const insertAt = Math.min(Math.max(0, idx), state.subjects.length);
         state.subjects.splice(insertAt, 0, deletedSub);
       }
-      state.activeSubjectId = deletedSub.id;
+      if (wasActive) state.activeSubjectId = deletedSub.id;
       saveState();
       renderAll();
       if (document.getElementById('tab-gpa')?.classList.contains('active')) renderGpaTab();
       showToast('↩️ تم استعادة المادة بنجاح');
     }
   });
+}
+
+function deleteCurrentSubject() {
+  deleteSubjectById(state.activeSubjectId);
 }
 
 // Field Updaters
