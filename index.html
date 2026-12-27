@@ -1726,9 +1726,131 @@ input[type="range"] {
     margin-top: 20px;
   }
 }
+/* Custom Animated Splash Screen */
+#appSplash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #0f172a 100%);
+  color: #fff;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+  will-change: opacity;
+}
+[data-theme="dark"] #appSplash {
+  background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0b1120 75%);
+}
+#appSplash.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.splash-badge {
+  width: 84px;
+  height: 84px;
+  border-radius: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.8rem;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 12px 40px rgba(59, 130, 246, 0.45), 0 0 0 10px rgba(255, 255, 255, 0.06);
+  will-change: transform, opacity;
+  animation: splashBounceIn 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.splash-title {
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  will-change: transform, opacity;
+  animation: splashFadeUp 0.55s ease 0.18s both;
+}
+.splash-progress {
+  width: 150px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+.splash-progress-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #93c5fd, #ffffff, #60a5fa);
+  transform-origin: right center;
+  will-change: transform;
+  animation: splashLoadBar 0.95s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes splashBounceIn {
+  0% { opacity: 0; transform: scale(0.55); }
+  70% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes splashFadeUp {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes splashLoadBar {
+  0% { transform: scaleX(0.08); }
+  100% { transform: scaleX(1); }
+}
+@keyframes fadeInUp {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Subtle UI Micro-Animations */
+.tab-section.active {
+  animation: fadeInUp 0.28s ease both;
+}
+.card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.subject-chip:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) {
+  .card:hover { transform: translateY(-2px); }
+  .subject-chip:hover { transform: translateY(-1px) scale(1.015); }
+  .hdr-icon-btn:hover { transform: translateY(-1px) scale(1.04); }
+}
+@media print {
+  #appSplash { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #appSplash,
+  .splash-badge,
+  .splash-title,
+  .splash-progress-fill,
+  .tab-section.active,
+  .card,
+  .subject-chip,
+  .hdr-icon-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+  .card:hover,
+  .subject-chip:hover,
+  .subject-chip:active,
+  .hdr-icon-btn:hover {
+    transform: none !important;
+  }
+}
 </style>
 </head>
 <body>
+
+<!-- Custom Animated Splash Screen -->
+<div id="appSplash" aria-hidden="true">
+  <div class="splash-badge">🎓</div>
+  <div class="splash-title">اعرف موقفك</div>
+  <div class="splash-progress"><div class="splash-progress-fill"></div></div>
+</div>
 
 <!-- Smart Critical Alerts Banner -->
 <div id="smartBanner" class="smart-banner">
@@ -6257,6 +6379,18 @@ checkUrlHashImport();
 renderAll();
 loadCurriculumData();
 initPwaOffline();
+(function dismissAppSplash() {
+  const splash = document.getElementById('appSplash');
+  if (!splash) return;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const delay = reduced ? 200 : 1000;
+  setTimeout(() => {
+    splash.classList.add('is-hidden');
+    setTimeout(() => {
+      if (splash.parentNode) splash.remove();
+    }, reduced ? 50 : 500);
+  }, delay);
+})();
 if (!state.onboarded) {
   state.onboarded = true;
   saveState();
