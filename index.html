@@ -5982,9 +5982,11 @@ function importBackupJson(event) {
         theme: 'light',
         uniSystem: 'gpa4',
         studentInfo: { name: '', seat: '', dept: '', year: '' },
+        gradingRules: { finalMinPercent: null, passPercent: null, cwFinalSplit: '' },
         prevGpa: 0,
         prevCredits: 0,
         activeSubjectId: null,
+        subjectSortMode: 'default',
         dismissedAlertKey: '',
         onboarded: true,
         subjects: [],
@@ -5999,6 +6001,10 @@ function importBackupJson(event) {
         studentInfo: {
           ...defaults.studentInfo,
           ...(parsed.studentInfo && typeof parsed.studentInfo === 'object' ? parsed.studentInfo : {})
+        },
+        gradingRules: {
+          ...defaults.gradingRules,
+          ...(parsed.gradingRules && typeof parsed.gradingRules === 'object' ? parsed.gradingRules : {})
         },
         archive: Array.isArray(parsed.archive) ? parsed.archive : []
       };
@@ -7056,7 +7062,7 @@ function getComboSuggestions(field) {
   if (field === 'university') {
     return dedupeComboItems(edu.universities.map(u => ({
       value: u,
-      badge: u === 'جامعة بنها' ? 'لائحه مدمجه' : ''
+      badge: u === 'جامعة بنها' ? 'لائحة مدمجة' : ''
     })));
   }
 
