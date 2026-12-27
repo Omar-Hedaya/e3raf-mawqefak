@@ -2121,6 +2121,7 @@ input[type="range"] {
           <option value="percent">نسبة مئوية (%)</option>
           <option value="german">النظام الألماني (0.7 – 5.0)</option>
         </select>
+        <div id="stuSystemReadonly" class="stu-readonly-value" style="display:none; flex:1 1 200px; max-width:260px; font-size:0.8rem;"></div>
       </div>
       <div id="curriculumPresetRow" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
         <span id="curriculumPresetLabel" style="font-size:0.75rem; font-weight:700; color:var(--text-muted);"></span>
@@ -3335,8 +3336,17 @@ function syncGradingSystemUI() {
   state.uniSystem = sys;
   const globalSel = document.getElementById('globalUniSystemSelect');
   const gpaSel = document.getElementById('uniSystemSelect');
+  const sysReadonly = document.getElementById('stuSystemReadonly');
   if (globalSel) globalSel.value = sys;
   if (gpaSel) gpaSel.value = sys;
+  if (sysReadonly) {
+    const sysLabels = {
+      gpa4: 'كريديت (GPA 4.0)',
+      percent: 'نسبة مئوية (%)',
+      german: 'النظام الألماني (0.7 – 5.0)'
+    };
+    sysReadonly.textContent = sysLabels[sys] || sysLabels.gpa4;
+  }
 
   const ctTypeSel = document.getElementById('customTargetType');
   if (ctTypeSel) {
@@ -5394,7 +5404,7 @@ function renderStudentCardState() {
   if (expandedBody) expandedBody.style.display = 'block';
   if (cardEl) cardEl.classList.toggle('is-locked', studentCardLocked);
 
-  ['stuName', 'stuSeat', 'stuDept', 'stuYear'].forEach(id => {
+  ['stuName', 'stuSeat', 'stuDept', 'stuYear', 'globalUniSystemSelect'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.disabled = studentCardLocked;
   });
@@ -5403,6 +5413,8 @@ function renderStudentCardState() {
   const deptReadonly = document.getElementById('stuDeptReadonly');
   const yearSel = document.getElementById('stuYear');
   const yearReadonly = document.getElementById('stuYearReadonly');
+  const sysSel = document.getElementById('globalUniSystemSelect');
+  const sysReadonly = document.getElementById('stuSystemReadonly');
 
   if (deptSel && deptReadonly) {
     deptReadonly.textContent = (stu.dept || '').trim() || '—';
@@ -5413,6 +5425,16 @@ function renderStudentCardState() {
     yearReadonly.textContent = (stu.year || '').trim() || '—';
     yearSel.style.display = studentCardLocked ? 'none' : '';
     yearReadonly.style.display = studentCardLocked ? 'block' : 'none';
+  }
+  if (sysSel && sysReadonly) {
+    const sysLabels = {
+      gpa4: 'كريديت (GPA 4.0)',
+      percent: 'نسبة مئوية (%)',
+      german: 'النظام الألماني (0.7 – 5.0)'
+    };
+    sysReadonly.textContent = sysLabels[state.uniSystem] || sysLabels.gpa4;
+    sysSel.style.display = studentCardLocked ? 'none' : '';
+    sysReadonly.style.display = studentCardLocked ? 'block' : 'none';
   }
 
   if (lockBtn) {
