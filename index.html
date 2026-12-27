@@ -1309,6 +1309,23 @@ input[type="range"] {
   box-shadow: 0 10px 25px rgba(0,0,0,0.25);
   border: 1px solid rgba(255,255,255,0.1);
 }
+.toast-action-btn {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
+  border: 1px solid rgba(147, 197, 253, 0.45);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+.toast-action-btn:hover {
+  background: rgba(59, 130, 246, 0.38);
+  color: #fff;
+}
 
 /* Spotlight Tour */
 .tour-highlight {
@@ -1685,6 +1702,10 @@ input[type="range"] {
               </div>
             </div>
           </div>
+          <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:0.82rem; font-weight:700; cursor:pointer; color:var(--text);">
+            <input type="checkbox" id="subExcludeFromGpa" onchange="updateSubjectField('excludeFromGpa', this.checked)">
+            <span>مادة نجاح/رسوب فقط (لا تُحتسب في المعدل التراكمي)</span>
+          </label>
         </div>
 
         <!-- Custom Schedules / Events Manager -->
@@ -2033,6 +2054,11 @@ input[type="range"] {
         <button type="button" class="icon-btn success" onclick="openArchiveConfirmModal()">📦 ترحيل للأرشيف وبدء ترم جديد</button>
       </div>
       <div id="archiveList"></div>
+      <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border); display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="icon-btn" style="flex:1 1 180px; justify-content:center;" onclick="exportBackupJson()">💾 تصدير نسخة احتياطية (.json)</button>
+        <button type="button" class="icon-btn" style="flex:1 1 180px; justify-content:center;" onclick="document.getElementById('backupJsonInput').click()">📂 استيراد نسخة احتياطية (.json)</button>
+        <input type="file" id="backupJsonInput" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)">
+      </div>
     </div>
   </section>
   <!-- App Footer -->
@@ -2395,7 +2421,6 @@ input[type="range"] {
 
 <script src="/vendor/lz-string.min.js"></script>
 <script src="/vendor/qrcode.js"></script>
-<script src="/vendor/xlsx.full.min.js"></script>
 <script>
 const STORAGE_KEY = 'e3raf_mawqefak_v6_data';
 
@@ -2465,7 +2490,8 @@ function createDefaultSubject(name = 'مادة جديدة', credits = 3) {
     driveLink: '',
     totalLectures: 14,
     deprivationPercent: 25,
-    absences: 0
+    absences: 0,
+    excludeFromGpa: false
   };
 }
 
@@ -2526,12 +2552,27 @@ function getActiveSubject() {
   return sub;
 }
 
-// Toast with Close (X) Button
-function showToast(msg, duration = 4000) {
+// Toast with Close (X) Button & Optional Action (e.g. Undo)
+function showToast(msg, duration = 4000, action = null) {
   const container = document.getElementById('toastContainer');
   const el = document.createElement('div');
   el.className = 'toast';
-  el.innerHTML = `<span>${msg}</span><button type="button" class="close-x" aria-label="إغلاق">✕</button>`;
+  const actionHtml = action && action.label
+    ? `<button type="button" class="toast-action-btn">${escapeHtml(action.label)}</button>`
+    : '';
+  el.innerHTML = `<span style="flex:1; min-width:0;">${msg}</span>${actionHtml}<button type="button" class="close-x" aria-label="إغلاق">✕</button>`;
+  if (action && typeof action.onClick === 'function') {
+    const actionBtn = el.querySelector('.toast-action-btn');
+    if (actionBtn) {
+      let triggered = false;
+      actionBtn.onclick = () => {
+        if (triggered) return;
+        triggered = true;
+        el.remove();
+        action.onClick();
+      };
+    }
+  }
   const closeBtn = el.querySelector('.close-x');
   closeBtn.onclick = () => el.remove();
   container.appendChild(el);
@@ -2807,11 +2848,29 @@ function deleteCurrentSubject() {
     showToast('⚠️ لازم يكون فيه مادة واحدة على الأقل');
     return;
   }
-  state.subjects = state.subjects.filter(s => s.id !== state.activeSubjectId);
-  state.activeSubjectId = state.subjects[0].id;
+  const idx = state.subjects.findIndex(s => s.id === state.activeSubjectId);
+  if (idx === -1) return;
+  const deletedSub = state.subjects[idx];
+  const prevActiveId = state.activeSubjectId;
+  state.subjects = state.subjects.filter(s => s.id !== prevActiveId);
+  state.activeSubjectId = state.subjects[Math.min(idx, state.subjects.length - 1)].id;
   saveState();
   renderAll();
-  showToast('🗑️ تم حذف المادة');
+  if (document.getElementById('tab-gpa')?.classList.contains('active')) renderGpaTab();
+  showToast(`🗑️ تم حذف «${deletedSub.name || 'المادة'}»`, 5000, {
+    label: 'تراجع (Undo)',
+    onClick: () => {
+      if (!state.subjects.find(s => s.id === deletedSub.id)) {
+        const insertAt = Math.min(Math.max(0, idx), state.subjects.length);
+        state.subjects.splice(insertAt, 0, deletedSub);
+      }
+      state.activeSubjectId = deletedSub.id;
+      saveState();
+      renderAll();
+      if (document.getElementById('tab-gpa')?.classList.contains('active')) renderGpaTab();
+      showToast('↩️ تم استعادة المادة بنجاح');
+    }
+  });
 }
 
 // Field Updaters
@@ -2998,14 +3057,34 @@ function quickFillAssessment(id) {
 
 function removeAssessment(id) {
   const sub = getActiveSubject();
-  if ((sub.breakdown.assessments || []).length <= 1) {
+  const list = sub.breakdown.assessments || [];
+  if (list.length <= 1) {
     showToast('⚠️ لازم يفضل بند تقييم واحد على الأقل');
     return;
   }
-  sub.breakdown.assessments = sub.breakdown.assessments.filter(a => a.id !== id);
+  const idx = list.findIndex(a => a.id === id);
+  if (idx === -1) return;
+  const deletedItem = list[idx];
+  sub.breakdown.assessments = list.filter(a => a.id !== id);
   saveState();
   renderCwArea();
   updateCalculatedUI();
+  showToast(`🗑️ تم حذف «${deletedItem.name || 'البند'}»`, 5000, {
+    label: 'تراجع (Undo)',
+    onClick: () => {
+      const targetSub = state.subjects.find(s => s.id === sub.id) || getActiveSubject();
+      migrateSubjectBreakdown(targetSub);
+      const arr = targetSub.breakdown.assessments;
+      if (!arr.find(a => a.id === deletedItem.id)) {
+        const insertAt = Math.min(Math.max(0, idx), arr.length);
+        arr.splice(insertAt, 0, deletedItem);
+      }
+      saveState();
+      renderCwArea();
+      updateCalculatedUI();
+      showToast('↩️ تم استعادة البند بنجاح');
+    }
+  });
 }
 
 // Milestones
@@ -3627,6 +3706,7 @@ function renderGpaTab(sourceInputEl) {
   if (document.activeElement !== prevCreditsEl) prevCreditsEl.value = state.prevCredits || '';
 
   let semCredits = 0;
+  let totalDisplayCredits = 0;
   let semPoints = 0;
   let semPercentWeighted = 0;
 
@@ -3639,11 +3719,19 @@ function renderGpaTab(sourceInputEl) {
       : getGradeInfo(pct, sub.passPercent);
 
     const cr = Number(sub.credits) || 3;
-    semCredits += cr;
-    semPoints += g.gpa * cr;
-    semPercentWeighted += pct * cr;
+    const isExcluded = !!sub.excludeFromGpa;
+    const isPassed = g.letter !== 'F' && pct >= (Number(sub.passPercent) || 50) && sub.simFinal >= st.finalMinRequired;
+    totalDisplayCredits += cr;
+    if (!isExcluded) {
+      semCredits += cr;
+      semPoints += g.gpa * cr;
+      semPercentWeighted += pct * cr;
+    }
 
     const statusBadge = getSubjectStatusBadge(sub);
+    const pfBadge = isExcluded
+      ? `<span class="pill ${isPassed ? 'pill-success' : 'pill-danger'}" style="font-size:0.68rem;">${isPassed ? 'ناجح (خارج المعدل)' : 'راسب (خارج المعدل)'}</span>`
+      : '';
 
     return `
       <div class="grade-row">
@@ -3651,17 +3739,20 @@ function renderGpaTab(sourceInputEl) {
           <strong>${escapeHtml(sub.name)}</strong>
           <small style="color:var(--text-muted);">(${cr} ساعات)</small>
           <span class="${statusBadge.cls}">${statusBadge.text}</span>
+          ${pfBadge}
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
           <span>${pct.toFixed(1)}%</span>
-          <span class="pill ${g.cls}">${state.uniSystem === 'gpa4' ? g.letter + ' (' + g.gpa.toFixed(1) + ')' : pct.toFixed(1) + '%'}</span>
+          <span class="pill ${g.cls}">${isExcluded ? (isPassed ? 'P' : 'NP') : (state.uniSystem === 'gpa4' ? g.letter + ' (' + g.gpa.toFixed(1) + ')' : pct.toFixed(1) + '%')}</span>
         </div>
       </div>
     `;
   }).join('');
 
   document.getElementById('gpaSubjectsTable').innerHTML = rowsHtml;
-  document.getElementById('semCreditsVal').textContent = semCredits + ' ساعة';
+  document.getElementById('semCreditsVal').textContent = semCredits !== totalDisplayCredits
+    ? `${semCredits} ساعة (من ${totalDisplayCredits})`
+    : semCredits + ' ساعة';
 
   // Sync Target GPA Planner inputs and render planner
   const pCurGpa = document.getElementById('plannerCurGpa');
@@ -3686,19 +3777,22 @@ function renderGpaTab(sourceInputEl) {
     document.getElementById('newCgpaVal').textContent = newPct.toFixed(1) + '%';
   }
 
+  const countedSubjects = state.subjects.filter(s => !s.excludeFromGpa);
   const rescueSel = document.getElementById('rescueSubjectSelect');
   const prevSelected = rescueSel.value;
-  rescueSel.innerHTML = state.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
-  if (prevSelected && state.subjects.find(s => s.id === prevSelected)) rescueSel.value = prevSelected;
+  rescueSel.innerHTML = countedSubjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+  if (prevSelected && countedSubjects.find(s => s.id === prevSelected)) rescueSel.value = prevSelected;
 
   const targetGpa = Number(document.getElementById('targetSemGpa').value) || (isPctSys ? 85 : 3.0);
-  const chosenSub = state.subjects.find(s => s.id === rescueSel.value) || state.subjects[0];
-  if (chosenSub && semCredits > 0) {
+  const chosenSub = countedSubjects.find(s => s.id === rescueSel.value) || countedSubjects[0];
+  const box = document.getElementById('rescueResultBox');
+  if (!chosenSub || semCredits <= 0) {
+    if (box) box.textContent = '⚠️ لا توجد مواد محتسبة في المعدل حالياً.';
+  } else {
     const st = calculateSubjectStats(chosenSub);
     const currentTotalEst = Math.min(st.totalMax, st.earnedCw + chosenSub.simFinal + st.graceMarks);
     const currentPct = st.totalMax > 0 ? (currentTotalEst / st.totalMax) * 100 : 0;
     const currentG = getGradeInfo(currentPct, chosenSub.passPercent);
-    const box = document.getElementById('rescueResultBox');
 
     if (isPctSys) {
       const otherWeighted = semPercentWeighted - (currentPct * chosenSub.credits);
@@ -3754,6 +3848,7 @@ function renderGpaTab(sourceInputEl) {
 function computeCurrentSemesterSummary() {
   const isPctSys = state.uniSystem === 'percent';
   let semCredits = 0;
+  let totalCredits = 0;
   let semPoints = 0;
   let semPercentWeighted = 0;
   const archivedSubjects = state.subjects.map(sub => {
@@ -3764,22 +3859,28 @@ function computeCurrentSemesterSummary() {
       ? { letter: 'F', gpa: 0 }
       : getGradeInfo(pct, sub.passPercent);
     const cr = Number(sub.credits) || 3;
-    semCredits += cr;
-    semPoints += g.gpa * cr;
-    semPercentWeighted += pct * cr;
+    const isExcluded = !!sub.excludeFromGpa;
+    const isPassed = g.letter !== 'F' && pct >= (Number(sub.passPercent) || 50) && sub.simFinal >= st.finalMinRequired;
+    totalCredits += cr;
+    if (!isExcluded) {
+      semCredits += cr;
+      semPoints += g.gpa * cr;
+      semPercentWeighted += pct * cr;
+    }
     return {
       name: sub.name,
       credits: cr,
       pct: Math.round(pct * 10) / 10,
-      letter: g.letter,
-      gpa: g.gpa
+      letter: isExcluded ? (isPassed ? 'P' : 'NP') : g.letter,
+      gpa: isExcluded ? null : g.gpa,
+      excludeFromGpa: isExcluded
     };
   });
   const semGpaRaw = semCredits > 0
     ? (isPctSys ? (semPercentWeighted / semCredits) : (semPoints / semCredits))
     : 0;
   const semGpa = Math.round(semGpaRaw * 100) / 100;
-  return { isPctSys, semCredits, semGpa, archivedSubjects };
+  return { isPctSys, semCredits, totalCredits, semGpa, archivedSubjects };
 }
 
 function openArchiveConfirmModal() {
@@ -3792,11 +3893,11 @@ function openArchiveConfirmModal() {
   document.getElementById('archiveConfirmSummary').innerHTML = `
     <div style="display:flex; justify-content:space-between; font-weight:800; color:var(--text); padding-bottom:6px; margin-bottom:6px; border-bottom:1px solid var(--border);">
       <span>المعدل المحسوب: ${summary.semGpa}${unit}</span>
-      <span>${summary.archivedSubjects.length} مواد • ${summary.semCredits} ساعة</span>
+      <span>${summary.archivedSubjects.length} مواد • ${summary.semCredits} ساعة محتسبة</span>
     </div>
     ${summary.archivedSubjects.map((s, idx) => `
       <div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid var(--border);">
-        <strong>${idx + 1}. ${escapeHtml(s.name)} (${s.credits} س)</strong>
+        <strong>${idx + 1}. ${escapeHtml(s.name)} (${s.credits} س)${s.excludeFromGpa ? ' • خارج المعدل' : ''}</strong>
         <span>${s.pct}% — ${s.letter}</span>
       </div>
     `).join('')}
@@ -3845,6 +3946,90 @@ function deleteArchivedSemester(id) {
   saveState();
   renderGpaTab();
   showToast('🗑️ تم حذف الترم من الأرشيف');
+}
+
+// JSON Backup Export & Import
+function exportBackupJson() {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const filename = `e3raf-mawqefak-backup-${today}.json`;
+    const json = JSON.stringify(state, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast(`💾 تم تصدير النسخة الاحتياطية (${filename})`);
+  } catch (err) {
+    showToast('❌ تعذر تصدير النسخة الاحتياطية');
+  }
+}
+
+function importBackupJson(event) {
+  const input = event?.target;
+  const file = input?.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || ''));
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.subjects) || parsed.subjects.length === 0) {
+        throw new Error('ملف النسخة الاحتياطية غير صالح أو لا يحتوي على مواد.');
+      }
+      const validSubjects = parsed.subjects.every(s => s && typeof s === 'object' && typeof s.name === 'string');
+      if (!validSubjects) {
+        throw new Error('بنية بيانات المواد داخل الملف غير صحيحة.');
+      }
+
+      const defaults = {
+        theme: 'light',
+        uniSystem: 'gpa4',
+        studentInfo: { name: '', seat: '', dept: '', year: '' },
+        prevGpa: 0,
+        prevCredits: 0,
+        activeSubjectId: null,
+        dismissedAlertKey: '',
+        onboarded: true,
+        subjects: [],
+        archive: []
+      };
+
+      state = {
+        ...defaults,
+        ...parsed,
+        studentInfo: {
+          ...defaults.studentInfo,
+          ...(parsed.studentInfo && typeof parsed.studentInfo === 'object' ? parsed.studentInfo : {})
+        },
+        archive: Array.isArray(parsed.archive) ? parsed.archive : []
+      };
+      state.subjects.forEach(migrateSubjectBreakdown);
+      if (!state.activeSubjectId || !state.subjects.find(s => s.id === state.activeSubjectId)) {
+        state.activeSubjectId = state.subjects[0].id;
+      }
+
+      saveState();
+      renderAll();
+      if (document.getElementById('tab-gpa')?.classList.contains('active')) {
+        renderGpaTab();
+      }
+      showToast(`✅ تم استيراد النسخة الاحتياطية بنجاح (${state.subjects.length} مواد)`);
+    } catch (err) {
+      showToast('❌ ' + (err instanceof Error ? err.message : 'تعذر قراءة ملف JSON'));
+    } finally {
+      if (input) input.value = '';
+    }
+  };
+  reader.onerror = () => {
+    showToast('❌ تعذر قراءة الملف المختار');
+    if (input) input.value = '';
+  };
+  reader.readAsText(file, 'utf-8');
 }
 
 // Target GPA Simulator ("محاكي الـ GPA المستهدف")
@@ -3904,10 +4089,11 @@ function renderTargetGpaPlanner(sourceInputEl) {
   const curCr = Math.max(0, Number(document.getElementById('plannerCurCredits')?.value ?? state.prevCredits) || 0);
   const targetGpa = Math.min(maxAllowed, Math.max(0, Number(targetInput.value) || 0));
 
+  const countedSubjects = state.subjects.filter(s => !s.excludeFromGpa);
   let semCr = 0;
-  state.subjects.forEach(s => { semCr += (Number(s.credits) || 3); });
+  countedSubjects.forEach(s => { semCr += (Number(s.credits) || 3); });
   if (semCr <= 0) {
-    box.innerHTML = '⚠️ أضف مواد أولاً لحساب الخطة المطلوبة.';
+    box.innerHTML = '⚠️ أضف مواد محتسبة في المعدل أولاً لحساب الخطة المطلوبة.';
     return;
   }
 
@@ -3936,7 +4122,7 @@ function renderTargetGpaPlanner(sourceInputEl) {
   if (isPctSys) {
     if (pill) { pill.textContent = `محتاج ${reqSemGpa.toFixed(1)}%`; pill.className = 'pill pill-warning'; }
     box.innerHTML = `
-      <div>🎯 للوصول لتراكمي <strong>${targetGpa.toFixed(1)}%</strong>: محتاج متوسط فصلي <strong>${reqSemGpa.toFixed(1)}%</strong> في مواد الترم الحالي (${state.subjects.length} مواد • ${semCr} ساعة).</div>
+      <div>🎯 للوصول لتراكمي <strong>${targetGpa.toFixed(1)}%</strong>: محتاج متوسط فصلي <strong>${reqSemGpa.toFixed(1)}%</strong> في المواد المحتسبة بالترم الحالي (${countedSubjects.length} مواد • ${semCr} ساعة).</div>
     `;
     return;
   }
@@ -3945,8 +4131,8 @@ function renderTargetGpaPlanner(sourceInputEl) {
   const scaleDesc = [...getGradeScale()].sort((a, b) => b.gpa - a.gpa);
   const scaleAsc = [...scaleDesc].reverse();
 
-  // Start each subject at the lowest grade >= reqSemGpa - 0.5 (or lowest passing grade)
-  const assignments = state.subjects.map(s => {
+  // Start each counted subject at the lowest grade >= reqSemGpa - 0.5 (or lowest passing grade)
+  const assignments = countedSubjects.map(s => {
     const cr = Number(s.credits) || 3;
     let idx = scaleAsc.findIndex(g => g.gpa >= Math.max(0.7, reqSemGpa - 0.5));
     if (idx < 0) idx = 0;
@@ -4713,6 +4899,30 @@ function clearSmartSelectedFile() {
   if (chip) chip.style.display = 'none';
 }
 
+let xlsxLoadPromise = null;
+function ensureXlsxLoaded() {
+  if (typeof XLSX !== 'undefined') return Promise.resolve();
+  if (xlsxLoadPromise) return xlsxLoadPromise;
+  xlsxLoadPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = '/vendor/xlsx.full.min.js';
+    script.async = true;
+    script.onload = () => {
+      if (typeof XLSX !== 'undefined') resolve();
+      else {
+        xlsxLoadPromise = null;
+        reject(new Error('تعذر تهيئة مكتبة قراءة Excel'));
+      }
+    };
+    script.onerror = () => {
+      xlsxLoadPromise = null;
+      reject(new Error('تعذر تحميل مكتبة قراءة Excel'));
+    };
+    document.head.appendChild(script);
+  });
+  return xlsxLoadPromise;
+}
+
 async function handleSmartFileSelect(file) {
   if (!file) return;
   clearSmartSelectedFile();
@@ -4724,6 +4934,8 @@ async function handleSmartFileSelect(file) {
       if (ext === 'csv' || file.type === 'text/csv') {
         smartImportState.parsedCsvText = await file.text();
       } else {
+        showToast('⏳ جاري تحميل قارئ Excel...', 2500);
+        await ensureXlsxLoaded();
         if (typeof XLSX === 'undefined') {
           showToast('⚠️ تعذر تحميل مكتبة قراءة Excel');
           return;
@@ -5067,6 +5279,8 @@ function renderAll() {
   document.getElementById('subCredits').value = sub.credits || 3;
   document.getElementById('subNotes').value = sub.notes || '';
   document.getElementById('subDriveLink').value = sub.driveLink || '';
+  const exclEl = document.getElementById('subExcludeFromGpa');
+  if (exclEl) exclEl.checked = !!sub.excludeFromGpa;
   document.getElementById('cwMax').value = sub.cwMax;
   document.getElementById('finalMax').value = sub.finalMax;
   document.getElementById('passPercent').value = sub.passPercent || 50;
@@ -5231,6 +5445,7 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
     `;
   } else {
     let totalCredits = 0;
+    let gpaCredits = 0;
     let totalEarnedCw = 0;
     let totalMaxCw = 0;
     let semPoints = 0;
@@ -5239,6 +5454,7 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
     const rowsHtml = state.subjects.map(sub => {
       const st = calculateSubjectStats(sub);
       const cr = Number(sub.credits) || 3;
+      const isExcluded = !!sub.excludeFromGpa;
       totalCredits += cr;
       totalEarnedCw += st.earnedCw;
       totalMaxCw += st.cwMax;
@@ -5248,8 +5464,15 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
       const g = sub.simFinal < st.finalMinRequired
         ? { letter: 'F', gpa: 0 }
         : getGradeInfo(pct, sub.passPercent);
-      semPoints += g.gpa * cr;
-      semPctWeighted += pct * cr;
+      if (!isExcluded) {
+        gpaCredits += cr;
+        semPoints += g.gpa * cr;
+        semPctWeighted += pct * cr;
+      }
+
+      const subNameCell = isExcluded
+        ? `${escapeHtml(sub.name)} <span style="font-size:0.72em; color:#64748b;">(نجاح/رسوب)</span>`
+        : escapeHtml(sub.name);
 
       let mid1Cell = '—';
       let mid2Cell = '—';
@@ -5288,7 +5511,7 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
       if (mode === 'cw') {
         return `
           <tr>
-            <td class="opr-sub-col">${escapeHtml(sub.name)}</td>
+            <td class="opr-sub-col">${subNameCell}</td>
             <td>${cr}</td>
             <td>${mid1Cell}</td>
             <td>${mid2Cell}</td>
@@ -5302,7 +5525,7 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
 
       return `
         <tr>
-          <td class="opr-sub-col">${escapeHtml(sub.name)}</td>
+          <td class="opr-sub-col">${subNameCell}</td>
           <td>${cr}</td>
           <td>${mid1Cell}</td>
           <td>${mid2Cell}</td>
@@ -5348,12 +5571,12 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
       `;
     } else {
       const isPctSys = state.uniSystem === 'percent';
-      const semVal = totalCredits > 0
-        ? (isPctSys ? (semPctWeighted / totalCredits).toFixed(1) + '%' : (semPoints / totalCredits).toFixed(2))
-        : '0.00';
+      const semVal = gpaCredits > 0
+        ? (isPctSys ? (semPctWeighted / gpaCredits).toFixed(1) + '%' : (semPoints / gpaCredits).toFixed(2))
+        : (isPctSys ? '0.0%' : '0.00');
 
       const prevPts = (Number(state.prevGpa) || 0) * (Number(state.prevCredits) || 0);
-      const totCrAll = (Number(state.prevCredits) || 0) + totalCredits;
+      const totCrAll = (Number(state.prevCredits) || 0) + gpaCredits;
       const newCgpa = totCrAll > 0
         ? (isPctSys
             ? ((prevPts + semPctWeighted) / totCrAll).toFixed(1) + '%'
@@ -5389,7 +5612,7 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
           </tbody>
         </table>
         <div class="opr-footnote">
-          * علامة (—) تشير إلى البنود التي لم تُعلن درجاتها بعد أو غير المحددة، وعمود الغياب يوضح (غيابك المسجل / الحد الأقصى المسموح).
+          * علامة (—) تشير إلى البنود التي لم تُعلن درجاتها بعد أو غير المحددة، وعمود الغياب يوضح (غيابك المسجل / الحد الأقصى المسموح). مواد (نجاح/رسوب) مستبعدة من حساب المعدل التراكمي.
         </div>
         <h2 class="opr-sec-title">ملخص المعدل التراكمي المتوقع</h2>
         <div class="opr-gpa-summary">
@@ -5402,8 +5625,8 @@ function renderOfficialPrintReport(mode = 'full', customTitle = '', termBadge = 
             <strong>${newCgpa}</strong>
           </div>
           <div>
-            <span>إجمالي ساعات الترم</span>
-            <strong>${totalCredits} ساعة معتمدة</strong>
+            <span>ساعات الترم المحتسبة بالمعدل</span>
+            <strong>${gpaCredits} ساعة معتمدة${gpaCredits !== totalCredits ? ` (من ${totalCredits})` : ''}</strong>
           </div>
         </div>
       `;
