@@ -2572,7 +2572,9 @@ input[type="range"] {
             <option value="الهندسة الزراعية">الهندسة الزراعية</option>
             <option value="هندسة الغزل والنسيج">هندسة الغزل والنسيج</option>
             <option value="الهندسة النووية والإشعاعية">الهندسة النووية والإشعاعية</option>
+            <option value="custom">أخرى (اكتب تخصصك يدوياً)</option>
           </select>
+          <input type="text" id="customDeptInput" placeholder="اكتب اسم تخصصك أو كليتك" style="display:none; margin-top:6px;" oninput="updateStudentInfo('customDept', this.value)">
           <div id="stuDeptReadonly" class="stu-readonly-value" style="display:none;"></div>
         </div>
         <div class="field">
@@ -2584,7 +2586,9 @@ input[type="range"] {
             <option value="الفرقة الثانية">الفرقة الثانية</option>
             <option value="الفرقة الثالثة">الفرقة الثالثة</option>
             <option value="الفرقة الرابعة">الفرقة الرابعة</option>
+            <option value="custom">أخرى (اكتب فرقتك يدوياً)</option>
           </select>
+          <input type="text" id="customLevelInput" placeholder="مثال: المستوى الثالث أو الفرقة الرابعة" style="display:none; margin-top:6px;" oninput="updateStudentInfo('customYear', this.value)">
           <div id="stuYearReadonly" class="stu-readonly-value" style="display:none;"></div>
         </div>
       </div>
@@ -2599,7 +2603,7 @@ input[type="range"] {
       </div>
       <div id="curriculumPresetRow" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
         <span id="curriculumPresetLabel" style="font-size:0.75rem; font-weight:700; color:var(--text-muted);"></span>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <div id="curriculumPresetActions" style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="icon-btn primary" onclick="openCurriculumConfirmModal()">⚡ تحميل مواد الترم تلقائياً</button>
           <button type="button" class="icon-btn" onclick="copyCurriculumShareLink()">📋 نسخ رابط لائحة قسمي</button>
         </div>
@@ -3605,7 +3609,7 @@ function createDefaultSubject(name = 'مادة جديدة', credits = 3) {
 let state = {
   theme: 'light',
   uniSystem: 'gpa4',
-  studentInfo: { name: '', seat: '', dept: '', year: '' },
+  studentInfo: { name: '', seat: '', dept: '', year: '', customDept: '', customYear: '' },
   prevGpa: 0,
   prevCredits: 0,
   activeSubjectId: null,
@@ -3621,7 +3625,14 @@ let studentCardUserToggled = false;
 
 function hasSavedStudentInfo(info) {
   if (!info) return false;
-  return Boolean((info.name || '').trim() || (info.seat || '').trim() || (info.dept || '').trim() || (info.year || '').trim());
+  return Boolean(
+    (info.name || '').trim() ||
+    (info.seat || '').trim() ||
+    (info.dept || '').trim() ||
+    (info.year || '').trim() ||
+    (info.customDept || '').trim() ||
+    (info.customYear || '').trim()
+  );
 }
 
 const LOCAL_UPDATED_AT_KEY = 'e3raf_mawqefak_local_updated_at';
@@ -6144,7 +6155,7 @@ function renderShareCanvas() {
 
   const stu = state.studentInfo || {};
   const line1 = [stu.name, stu.seat ? 'جلوس: ' + stu.seat : ''].filter(Boolean).join(' • ');
-  const line2 = [stu.year, stu.dept].filter(Boolean).join(' • ');
+  const line2 = [getDisplayLevel(stu), getDisplayDepartment(stu)].filter(Boolean).join(' • ');
   ctx.font = 'bold 14px "Noto Sans Arabic", sans-serif';
   ctx.fillStyle = 'rgba(255,255,255,0.88)';
   if (!line1 && !line2) {
@@ -6261,13 +6272,31 @@ function escapeHtml(str) {
   }[m]));
 }
 
+function getDisplayDepartment(info = state.studentInfo) {
+  const stu = info || {};
+  if (stu.dept === 'custom') {
+    return (stu.customDept || '').trim() || 'تخصص مخصص';
+  }
+  return (stu.dept || '').trim();
+}
+
+function getDisplayLevel(info = state.studentInfo) {
+  const stu = info || {};
+  if (stu.year === 'custom') {
+    return (stu.customYear || '').trim() || 'فرقة مخصصة';
+  }
+  return (stu.year || '').trim();
+}
+
 function updateStudentInfo(field, val) {
-  if (!state.studentInfo) state.studentInfo = { name: '', seat: '', dept: '', year: '' };
+  if (!state.studentInfo) state.studentInfo = { name: '', seat: '', dept: '', year: '', customDept: '', customYear: '' };
   state.studentInfo[field] = val;
   if (field === 'dept') {
-    const validYears = getAvailableYearsForDept(val, curriculumData);
-    if (validYears.length > 0 && !validYears.includes(state.studentInfo.year)) {
-      state.studentInfo.year = '';
+    if (val !== 'custom') {
+      const validYears = getAvailableYearsForDept(val, curriculumData);
+      if (state.studentInfo.year !== 'custom' && validYears.length > 0 && !validYears.includes(state.studentInfo.year)) {
+        state.studentInfo.year = '';
+      }
     }
     populateYearDropdown(val, curriculumData);
     const yearEl = document.getElementById('stuYear');
@@ -6275,6 +6304,13 @@ function updateStudentInfo(field, val) {
   }
   saveState();
   renderStudentCardState();
+  if (field === 'dept' && val === 'custom') {
+    const el = document.getElementById('customDeptInput');
+    if (el) el.focus();
+  } else if (field === 'year' && val === 'custom') {
+    const el = document.getElementById('customLevelInput');
+    if (el) el.focus();
+  }
 }
 
 function toggleStudentCard(lock) {
@@ -6288,9 +6324,11 @@ function toggleStudentCard(lock) {
 }
 
 function renderStudentCardState() {
-  const stu = state.studentInfo || { name: '', seat: '', dept: '', year: '' };
+  const stu = state.studentInfo || { name: '', seat: '', dept: '', year: '', customDept: '', customYear: '' };
   const nameText = (stu.name || '').trim() || 'طالبنا العزيز';
-  const details = [stu.dept, stu.year].filter(Boolean).join(' - ');
+  const displayDept = getDisplayDepartment(stu);
+  const displayLevel = getDisplayLevel(stu);
+  const details = [displayDept, displayLevel].filter(Boolean).join(' - ');
   const greeting = details ? `أهلاً يا ${nameText} • ${details}` : `أهلاً يا ${nameText}`;
   const greetingEl = document.getElementById('studentGreetingText');
   if (greetingEl) greetingEl.textContent = greeting;
@@ -6304,27 +6342,37 @@ function renderStudentCardState() {
   if (expandedBody) expandedBody.style.display = 'block';
   if (cardEl) cardEl.classList.toggle('is-locked', studentCardLocked);
 
-  ['stuName', 'stuSeat', 'stuDept', 'stuYear', 'globalUniSystemSelect'].forEach(id => {
+  ['stuName', 'stuSeat', 'stuDept', 'stuYear', 'customDeptInput', 'customLevelInput', 'globalUniSystemSelect'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.disabled = studentCardLocked;
   });
 
   const deptSel = document.getElementById('stuDept');
   const deptReadonly = document.getElementById('stuDeptReadonly');
+  const customDeptInput = document.getElementById('customDeptInput');
   const yearSel = document.getElementById('stuYear');
   const yearReadonly = document.getElementById('stuYearReadonly');
+  const customLevelInput = document.getElementById('customLevelInput');
   const sysSel = document.getElementById('globalUniSystemSelect');
   const sysReadonly = document.getElementById('stuSystemReadonly');
 
   if (deptSel && deptReadonly) {
-    deptReadonly.textContent = (stu.dept || '').trim() || '—';
+    deptReadonly.textContent = displayDept || '—';
     deptSel.style.display = studentCardLocked ? 'none' : '';
     deptReadonly.style.display = studentCardLocked ? 'block' : 'none';
   }
+  if (customDeptInput) {
+    customDeptInput.style.display = (!studentCardLocked && stu.dept === 'custom') ? 'block' : 'none';
+    if (document.activeElement !== customDeptInput) customDeptInput.value = stu.customDept || '';
+  }
   if (yearSel && yearReadonly) {
-    yearReadonly.textContent = (stu.year || '').trim() || '—';
+    yearReadonly.textContent = displayLevel || '—';
     yearSel.style.display = studentCardLocked ? 'none' : '';
     yearReadonly.style.display = studentCardLocked ? 'block' : 'none';
+  }
+  if (customLevelInput) {
+    customLevelInput.style.display = (!studentCardLocked && stu.year === 'custom') ? 'block' : 'none';
+    if (document.activeElement !== customLevelInput) customLevelInput.value = stu.customYear || '';
   }
   if (sysSel && sysReadonly) {
     const sysLabels = {
@@ -6344,9 +6392,18 @@ function renderStudentCardState() {
 
   const presetRow = document.getElementById('curriculumPresetRow');
   const presetLabel = document.getElementById('curriculumPresetLabel');
+  const presetActions = document.getElementById('curriculumPresetActions');
+  const isCustomSelection = stu.dept === 'custom' || stu.year === 'custom';
   if (presetRow) {
-    if ((stu.dept || '').trim() && (stu.year || '').trim()) {
+    if (isCustomSelection) {
       presetRow.style.display = 'flex';
+      if (presetLabel) {
+        presetLabel.textContent = 'تخصص مخصص — يمكنك إضافة موادك يدوياً';
+      }
+      if (presetActions) presetActions.style.display = 'none';
+    } else if ((stu.dept || '').trim() && (stu.year || '').trim()) {
+      presetRow.style.display = 'flex';
+      if (presetActions) presetActions.style.display = 'flex';
       if (presetLabel) {
         const items = resolveCurriculumPreset(stu.dept, stu.year);
         const customKey = `${stu.dept}__${stu.year}`;
@@ -6449,9 +6506,10 @@ function populateDepartmentDropdown(data) {
   html += renderGroup('اللائحة العادية (نظام الفصلين)', regularDepts);
   html += renderGroup('تخصصات أخرى', otherDepts);
 
-  if (currentVal && !customDepts.includes(currentVal)) {
+  if (currentVal && currentVal !== 'custom' && !customDepts.includes(currentVal)) {
     html += `<optgroup label="اختيار سابق"><option value="${escapeHtml(currentVal)}">${escapeHtml(currentVal)}</option></optgroup>`;
   }
+  html += '<option value="custom">أخرى (اكتب تخصصك يدوياً)</option>';
 
   deptSelect.innerHTML = html;
   deptSelect.value = currentVal;
@@ -6461,7 +6519,7 @@ function populateYearDropdown(dept, data) {
   const yearSelect = document.getElementById('stuYear');
   if (!yearSelect) return;
   const map = getCustomCurriculumMap(data);
-  const years = (dept && Array.isArray(map[dept]) && map[dept].length > 0)
+  const years = (dept && dept !== 'custom' && Array.isArray(map[dept]) && map[dept].length > 0)
     ? map[dept]
     : DEFAULT_FALLBACK_YEARS;
 
@@ -6469,9 +6527,10 @@ function populateYearDropdown(dept, data) {
   let html = '<option value="">-- اختر الفرقة / المستوى --</option>';
   html += years.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`).join('');
 
-  if (currentVal && !years.includes(currentVal)) {
+  if (currentVal && currentVal !== 'custom' && !years.includes(currentVal)) {
     html += `<option value="${escapeHtml(currentVal)}">${escapeHtml(currentVal)}</option>`;
   }
+  html += '<option value="custom">أخرى (اكتب فرقتك يدوياً)</option>';
 
   yearSelect.innerHTML = html;
   yearSelect.value = years.includes(currentVal) || currentVal ? currentVal : '';
@@ -6532,6 +6591,10 @@ async function openCurriculumConfirmModal() {
   const stu = state.studentInfo || {};
   if (!stu.dept || !stu.year) {
     showToast('⚠️ اختر التخصص والفرقة الدراسية أولاً');
+    return;
+  }
+  if (stu.dept === 'custom' || stu.year === 'custom') {
+    showToast('ℹ️ تخصص مخصص — يمكنك إضافة موادك يدوياً');
     return;
   }
   await loadCurriculumData();
@@ -7122,6 +7185,10 @@ function renderAll() {
   }
   document.getElementById('stuDept').value = stu.dept || '';
   document.getElementById('stuYear').value = stu.year || '';
+  const customDeptEl = document.getElementById('customDeptInput');
+  if (customDeptEl && document.activeElement !== customDeptEl) customDeptEl.value = stu.customDept || '';
+  const customLevelEl = document.getElementById('customLevelInput');
+  if (customLevelEl && document.activeElement !== customLevelEl) customLevelEl.value = stu.customYear || '';
   renderStudentCardState();
   document.documentElement.setAttribute('data-theme', state.theme || 'light');
   document.getElementById('themeBtn').textContent = state.theme === 'light' ? '🌙' : '☀️';
@@ -7559,10 +7626,12 @@ function buildOfficialPrintReportHtml(opts = {}) {
   const showAbsence = opts.showAbsence !== false;
   const customFooter = (opts.customFooter || '').trim();
 
-  const stu = state.studentInfo || { name: '', seat: '', dept: '', year: '' };
-  const stuName = stu.name.trim() || '—';
-  const stuSeat = stu.seat.trim() || '—';
-  const yearDept = [stu.year, stu.dept].filter(Boolean).join(' — ') || 'غير محدد';
+  const stu = state.studentInfo || { name: '', seat: '', dept: '', year: '', customDept: '', customYear: '' };
+  const stuName = (stu.name || '').trim() || '—';
+  const stuSeat = (stu.seat || '').trim() || '—';
+  const displayDept = getDisplayDepartment(stu);
+  const displayLevel = getDisplayLevel(stu);
+  const yearDept = [displayLevel, displayDept].filter(Boolean).join(' — ') || 'غير محدد';
   const subHeader = yearDept !== 'غير محدد' ? ('درجات ' + yearDept) : 'بيان درجات الطالب';
   const badgeText = termBadge || 'الترم الأول';
   const dateStr = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -7990,6 +8059,10 @@ function copyCurriculumShareLink() {
   const year = (document.getElementById('stuYear')?.value || stu.year || '').trim();
   if (!dept || !year) {
     showToast('⚠️ اختر التخصص والفرقة/المستوى أولاً');
+    return;
+  }
+  if (dept === 'custom' || year === 'custom') {
+    showToast('ℹ️ لا يوجد رابط لائحة جاهز للتخصص أو الفرقة المخصصة');
     return;
   }
   const baseUrl = window.location.origin + window.location.pathname;
