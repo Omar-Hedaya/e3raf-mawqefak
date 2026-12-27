@@ -2828,11 +2828,52 @@ input[type="range"] {
           </select>
           <div id="stuSystemReadonly" class="stu-readonly-value" style="display:none;"></div>
         </div>
+        <details id="advancedGradingRulesPanel" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border);">
+          <summary style="cursor:pointer; font-size:0.74rem; font-weight:800; color:var(--text-muted); list-style:none; display:flex; align-items:center; justify-content:space-between; gap:6px; user-select:none;">
+            <span>⚙️ إعدادات حساب الكلية (تخصيص قواعد النجاح)</span>
+            <span style="font-size:0.7rem; color:var(--primary);">تخصيص ▾</span>
+          </summary>
+          <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
+            <div class="stu-grid-2">
+              <div class="field">
+                <label for="advFinalMinPct">شرط النجاح في الفاينل</label>
+                <select id="advFinalMinPct" onchange="updateAdvancedGradingRule('finalMinPercent', this.value)">
+                  <option value="">الافتراضي (حسب المادة/اللائحة)</option>
+                  <option value="0">0% (بدون شرط)</option>
+                  <option value="30">30%</option>
+                  <option value="40">40%</option>
+                  <option value="50">50%</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="advPassPct">نسبة النجاح الإجمالية</label>
+                <select id="advPassPct" onchange="updateAdvancedGradingRule('passPercent', this.value)">
+                  <option value="">الافتراضي (حسب المادة/اللائحة)</option>
+                  <option value="50">50%</option>
+                  <option value="60">60%</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
+              <div class="field" style="flex:1 1 160px;">
+                <label for="advCwFinalSplit">التقسيم الافتراضي (أعمال سنة / فاينل)</label>
+                <select id="advCwFinalSplit" onchange="updateAdvancedGradingRule('cwFinalSplit', this.value)">
+                  <option value="">الافتراضي (حسب المادة/اللائحة)</option>
+                  <option value="60/40">60% أعمال سنة / 40% فاينل</option>
+                  <option value="40/60">40% أعمال سنة / 60% فاينل</option>
+                  <option value="30/70">30% أعمال سنة / 70% فاينل</option>
+                  <option value="20/80">20% أعمال سنة / 80% فاينل</option>
+                </select>
+              </div>
+              <button type="button" class="icon-btn primary" style="padding:7px 10px; font-size:0.74rem;" onclick="applyAdvancedGradingRulesToAll()">تطبيق على المواد الحالية</button>
+            </div>
+          </div>
+        </details>
         <div id="curriculumPresetRow" style="display:none; margin-top:8px; padding-top:8px; border-top:1px solid var(--border); align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
           <span id="curriculumPresetLabel" style="font-size:0.75rem; font-weight:700; color:var(--text-muted);"></span>
           <div id="curriculumPresetActions" style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="icon-btn primary" onclick="openCurriculumConfirmModal()">⚡ تحميل مواد الترم تلقائياً</button>
-            <button type="button" class="icon-btn" onclick="copyCurriculumShareLink()">📋 نسخ رابط لائحة قسمي</button>
+            <button type="button" class="icon-btn" onclick="copyCurriculumShareLink()">📤 مشاركة مع دفعتي</button>
           </div>
         </div>
       </div>
@@ -3203,6 +3244,7 @@ input[type="range"] {
           </div>
         </div>
       </div>
+      <div id="absWarningText" style="margin-top:8px; font-size:0.76rem; font-weight:700; color:var(--text-muted); text-align:center;"></div>
     </div>
   </section>
 
@@ -3257,6 +3299,7 @@ input[type="range"] {
           <div class="hero-stat-box">
             <span>المعدل التراكمي الجديد</span>
             <strong id="newCgpaVal">0.00</strong>
+            <div id="cgpaStatusBadge" class="pill pill-info" style="display:none; margin-top:5px; font-size:0.68rem;"></div>
           </div>
           <div class="hero-stat-box">
             <span>ساعات الترم الحالي</span>
@@ -3325,7 +3368,7 @@ input[type="range"] {
         <input type="file" id="backupJsonInput" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)">
       </div>
       <div style="margin-top:8px;">
-        <button type="button" class="icon-btn" style="width:100%; justify-content:center; color:var(--warning); border-color:rgba(245,158,11,0.4);" onclick="resetTermGradesOnly()">🧹 تصفير درجات الترم فقط (مع إبقاء المواد)</button>
+        <button type="button" class="icon-btn" style="width:100%; justify-content:center; color:var(--warning); border-color:rgba(245,158,11,0.4);" onclick="resetTermGradesOnly()">🧹 تفريغ درجات الترم الحالي (مع إبقاء المواد والأرشيف)</button>
       </div>
     </div>
   </section>
@@ -3798,14 +3841,26 @@ function migrateSubjectBreakdown(sub) {
 }
 
 function createDefaultSubject(name = 'مادة جديدة', credits = 3) {
+  const rules = (typeof state !== 'undefined' && state && state.gradingRules) ? state.gradingRules : {};
+  let defaultCw = 60;
+  let defaultFinal = 40;
+  if (rules.cwFinalSplit && typeof rules.cwFinalSplit === 'string' && rules.cwFinalSplit.includes('/')) {
+    const [cwP, finP] = rules.cwFinalSplit.split('/').map(Number);
+    if (cwP > 0 && finP > 0 && cwP + finP === 100) {
+      defaultCw = cwP;
+      defaultFinal = finP;
+    }
+  }
+  const defaultPass = (rules.passPercent !== null && rules.passPercent !== undefined && rules.passPercent !== '') ? Number(rules.passPercent) : 50;
+  const defaultFinalMin = (rules.finalMinPercent !== null && rules.finalMinPercent !== undefined && rules.finalMinPercent !== '') ? Number(rules.finalMinPercent) : 40;
   return {
     id: 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
     name,
     credits,
-    cwMax: 60,
-    finalMax: 40,
-    passPercent: 50,
-    finalMinPercent: 40,
+    cwMax: defaultCw,
+    finalMax: defaultFinal,
+    passPercent: defaultPass,
+    finalMinPercent: defaultFinalMin,
     graceEnabled: false,
     gracePercent: 3,
     cwMode: 'detailed',
@@ -3816,7 +3871,7 @@ function createDefaultSubject(name = 'مادة جديدة', credits = 3) {
     },
     events: [],
     milestones: [],
-    simFinal: 25,
+    simFinal: Math.round(defaultFinal * 0.625),
     customTarget: {
       enabled: false,
       type: 'percent',
@@ -3839,6 +3894,7 @@ let state = {
   theme: 'light',
   uniSystem: 'gpa4',
   studentInfo: { name: '', seat: '', university: '', customUniversity: '', college: '', customCollege: '', dept: '', year: '', customDept: '', customYear: '' },
+  gradingRules: { finalMinPercent: null, passPercent: null, cwFinalSplit: '' },
   prevGpa: 0,
   prevCredits: 0,
   activeSubjectId: null,
@@ -5261,21 +5317,36 @@ function updateCalculatedUI() {
     `;
   }
 
-  // Absence UI
+  // Absence UI (75% Attendance Rule warnings)
   document.getElementById('absCountDisplay').textContent = stats.abs;
+  const totLecForPct = Math.max(1, Number(sub.totalLectures) || 14);
+  const absPct = (stats.abs / totLecForPct) * 100;
   const absPill = document.getElementById('absStatusPill');
-  if (stats.remainingAbs < 0) {
+  const absWarnText = document.getElementById('absWarningText');
+  if (absPct >= 25 || stats.remainingAbs < 0) {
     document.getElementById('heroAbsVal').textContent = 'تجاوزت الحد!';
-    absPill.textContent = '🚨 في دائرة الحرمان';
+    absPill.textContent = '🚨 تجاوزت الحد (25% — خطر حرمان)';
     absPill.className = 'pill pill-danger';
-  } else if (stats.remainingAbs === 0) {
-    document.getElementById('heroAbsVal').textContent = '0 (على الحافة)';
-    absPill.textContent = '⚠️ آخر إنذار قبل الحرمان';
+  } else if (absPct >= 20 || stats.remainingAbs === 0) {
+    document.getElementById('heroAbsVal').textContent = stats.remainingAbs <= 0 ? '0 (على الحافة)' : `محاضرة ${stats.remainingAbs}`;
+    absPill.textContent = '⚠️ تحذير أخير — اقتربت من الحرمان';
+    absPill.className = 'pill pill-danger';
+  } else if (absPct >= 15) {
+    document.getElementById('heroAbsVal').textContent = `محاضرة ${stats.remainingAbs}`;
+    absPill.textContent = '⚠️ إنذار ثانٍ (15%)';
+    absPill.className = 'pill pill-warning';
+  } else if (absPct >= 10) {
+    document.getElementById('heroAbsVal').textContent = `محاضرة ${stats.remainingAbs}`;
+    absPill.textContent = '⚠️ إنذار أول (10%)';
     absPill.className = 'pill pill-warning';
   } else {
     document.getElementById('heroAbsVal').textContent = `محاضرة ${stats.remainingAbs}`;
-    absPill.textContent = `متاح لك ${stats.remainingAbs} غياب`;
+    absPill.textContent = stats.abs > 0 ? `آمن (متاح ${stats.remainingAbs})` : 'وضعك آمن';
     absPill.className = 'pill pill-success';
+  }
+  if (absWarnText) {
+    const remainingStr = stats.remainingAbs > 0 ? ` — متاح لك ${stats.remainingAbs} غياب قبل الحرمان` : '';
+    absWarnText.textContent = `نسبة الغياب الحالية: ${absPct.toFixed(1)}% (${stats.abs} من ${totLecForPct})${remainingStr}`;
   }
 
   checkSmartAlerts();
@@ -5600,6 +5671,7 @@ function renderGpaTab(sourceInputEl) {
   if (pCurCr && document.activeElement !== pCurCr) pCurCr.value = state.prevCredits || '';
   renderTargetGpaPlanner();
 
+  let standingBadge = null;
   if (state.uniSystem === 'gpa4' || state.uniSystem === 'german') {
     const semGpa = semCredits > 0 ? (semPoints / semCredits) : 0;
     const rawPrevCr = Number(state.prevCredits) || 0;
@@ -5622,6 +5694,26 @@ function renderGpaTab(sourceInputEl) {
       : Math.min(4.0, rawCgpa);
     document.getElementById('semGpaVal').textContent = semGpa.toFixed(2);
     document.getElementById('newCgpaVal').textContent = newCgpa.toFixed(2);
+    if (totCr > 0) {
+      if (isGermanSys) {
+        if (newCgpa <= 1.5) standingBadge = { text: '🏆 ممتاز', cls: 'pill-success' };
+        else if (newCgpa <= 2.5) standingBadge = { text: 'جيد جداً', cls: 'pill-success' };
+        else if (newCgpa <= 3.5) standingBadge = { text: 'جيد', cls: 'pill-warning' };
+        else if (newCgpa <= 4.0) standingBadge = { text: 'مقبول', cls: 'pill-warning' };
+        else standingBadge = { text: '⚠️ تحت الإنذار (> 4.0)', cls: 'pill-danger' };
+      } else if (typeof isBenhaNursingSelected === 'function' && isBenhaNursingSelected()) {
+        if (newCgpa >= 3.7) standingBadge = { text: '🏆 مرتبة الشرف الأولى', cls: 'pill-success' };
+        else if (newCgpa >= 3.3) standingBadge = { text: '🎖️ مرتبة الشرف الثانية', cls: 'pill-success' };
+        else if (newCgpa < 2.0) standingBadge = { text: '⚠️ إنذار أكاديمي', cls: 'pill-danger' };
+        else if (newCgpa >= 3.0) standingBadge = { text: 'جيد جداً', cls: 'pill-success' };
+        else standingBadge = { text: 'جيد / مستمر', cls: 'pill-warning' };
+      } else {
+        if (newCgpa >= 3.5) standingBadge = { text: '🏆 ممتاز', cls: 'pill-success' };
+        else if (newCgpa >= 3.0) standingBadge = { text: 'جيد جداً', cls: 'pill-success' };
+        else if (newCgpa < 2.0) standingBadge = { text: '⚠️ تحت الإنذار (< 2.0)', cls: 'pill-danger' };
+        else standingBadge = { text: 'جيد / مقبول', cls: 'pill-warning' };
+      }
+    }
   } else {
     const semPct = semCredits > 0 ? (semPercentWeighted / semCredits) : 0;
     const rawPrevCr = Number(state.prevCredits) || 0;
@@ -5641,6 +5733,23 @@ function renderGpaTab(sourceInputEl) {
     const newPct = totCr > 0 ? Math.min(100, (Math.max(0, adjPrevPts) + semPercentWeighted) / totCr) : semPct;
     document.getElementById('semGpaVal').textContent = semPct.toFixed(1) + '%';
     document.getElementById('newCgpaVal').textContent = newPct.toFixed(1) + '%';
+    if (totCr > 0) {
+      if (newPct >= 85) standingBadge = { text: '🏆 ممتاز', cls: 'pill-success' };
+      else if (newPct >= 75) standingBadge = { text: 'جيد جداً', cls: 'pill-success' };
+      else if (newPct >= 65) standingBadge = { text: 'جيد', cls: 'pill-warning' };
+      else if (newPct >= 50) standingBadge = { text: 'مقبول', cls: 'pill-warning' };
+      else standingBadge = { text: '⚠️ تحت الإنذار (< 50%)', cls: 'pill-danger' };
+    }
+  }
+  const standingEl = document.getElementById('cgpaStatusBadge');
+  if (standingEl) {
+    if (standingBadge) {
+      standingEl.textContent = standingBadge.text;
+      standingEl.className = 'pill ' + standingBadge.cls;
+      standingEl.style.display = 'inline-flex';
+    } else {
+      standingEl.style.display = 'none';
+    }
   }
 
   const countedSubjects = state.subjects.filter(s => !s.excludeFromGpa);
@@ -6737,6 +6846,65 @@ function renderStudentCardState() {
       presetRow.style.display = 'none';
     }
   }
+  if (typeof syncAdvancedGradingRulesUI === 'function') syncAdvancedGradingRulesUI();
+}
+
+function ensureGradingRulesObj() {
+  if (!state.gradingRules || typeof state.gradingRules !== 'object') {
+    state.gradingRules = { finalMinPercent: null, passPercent: null, cwFinalSplit: '' };
+  }
+  return state.gradingRules;
+}
+
+function syncAdvancedGradingRulesUI() {
+  const rules = ensureGradingRulesObj();
+  const fMinEl = document.getElementById('advFinalMinPct');
+  const pPctEl = document.getElementById('advPassPct');
+  const splitEl = document.getElementById('advCwFinalSplit');
+  if (fMinEl) fMinEl.value = rules.finalMinPercent === null || rules.finalMinPercent === undefined || rules.finalMinPercent === '' ? '' : String(rules.finalMinPercent);
+  if (pPctEl) pPctEl.value = rules.passPercent === null || rules.passPercent === undefined || rules.passPercent === '' ? '' : String(rules.passPercent);
+  if (splitEl) splitEl.value = rules.cwFinalSplit || '';
+}
+
+function updateAdvancedGradingRule(key, rawVal) {
+  const rules = ensureGradingRulesObj();
+  if (key === 'finalMinPercent' || key === 'passPercent') {
+    rules[key] = rawVal === '' ? null : Number(rawVal);
+  } else if (key === 'cwFinalSplit') {
+    rules.cwFinalSplit = rawVal || '';
+  }
+  saveState();
+  showToast('⚙️ تم حفظ إعدادات حساب الكلية');
+}
+
+function applyAdvancedGradingRulesToAll() {
+  const rules = ensureGradingRulesObj();
+  const hasAny = rules.finalMinPercent !== null || rules.passPercent !== null || !!rules.cwFinalSplit;
+  if (!hasAny) {
+    showToast('⚠️ اختر قاعدة واحدة على الأقل أولاً');
+    return;
+  }
+  if (!confirm('تطبيق إعدادات حساب الكلية على جميع المواد الحالية؟')) return;
+  (state.subjects || []).forEach(sub => {
+    if (rules.finalMinPercent !== null && rules.finalMinPercent !== undefined) {
+      sub.finalMinPercent = Number(rules.finalMinPercent);
+    }
+    if (rules.passPercent !== null && rules.passPercent !== undefined) {
+      sub.passPercent = Number(rules.passPercent);
+    }
+    if (rules.cwFinalSplit && rules.cwFinalSplit.includes('/')) {
+      const [cwP, finP] = rules.cwFinalSplit.split('/').map(Number);
+      if (cwP > 0 && finP > 0 && cwP + finP === 100) {
+        const total = Math.max(1, (Number(sub.cwMax) || 60) + (Number(sub.finalMax) || 40));
+        sub.cwMax = Math.round((total * cwP) / 100);
+        sub.finalMax = total - sub.cwMax;
+      }
+    }
+  });
+  saveState();
+  renderAll();
+  if (typeof renderGpaTab === 'function') renderGpaTab();
+  showToast('✅ تم تطبيق إعدادات الكلية على جميع المواد الحالية');
 }
 
 // External Curriculum Presets loaded dynamically from subjects.json
@@ -7915,7 +8083,7 @@ function renderBackupNudge() {
 }
 
 function resetTermGradesOnly() {
-  if (!confirm('هل أنت متأكد من تصفير جميع درجات الترم الحالي (مع الإبقاء على أسماء المواد والساعات والتوزيع والملاحظات والمواعيد)؟')) {
+  if (!confirm('هل أنت متأكد من تفريغ درجات وغياب الترم الحالي فقط؟\nلن يتم حذف بيانات الطالب أو المواد أو الأرشيف السابق.')) {
     return;
   }
   (state.subjects || []).forEach(sub => {
@@ -7932,7 +8100,7 @@ function resetTermGradesOnly() {
   saveState();
   renderAll();
   if (typeof renderGpaTab === 'function') renderGpaTab();
-  showToast('🧹 تم تصفير درجات الترم فقط مع إبقاء المواد كما هي');
+  showToast('🧹 تم تفريغ درجات وغياب الترم الحالي فقط');
 }
 
 
@@ -8660,28 +8828,52 @@ function cancelPendingImport() {
 
 function copyCurriculumShareLink() {
   const stu = state.studentInfo || {};
-  const dept = (document.getElementById('stuDept')?.value || stu.dept || '').trim();
-  const year = (document.getElementById('stuYear')?.value || stu.year || '').trim();
-  if (!dept || !year) {
+  const univ = (getDisplayUniversity(stu) || '').trim();
+  const college = (getDisplayCollege(stu) || '').trim();
+  const dept = (getDisplayDepartment(stu) || '').trim();
+  const level = (getDisplayLevel(stu) || '').trim();
+  if (!dept || !level) {
     showToast('⚠️ اختر التخصص والفرقة/المستوى أولاً');
     return;
   }
-  if (dept === 'custom' || year === 'custom') {
-    showToast('ℹ️ لا يوجد رابط لائحة جاهز للتخصص أو الفرقة المخصصة');
-    return;
-  }
+  const params = new URLSearchParams();
+  if (univ) params.set('univ', univ);
+  if (college) params.set('college', college);
+  params.set('dept', dept);
+  params.set('level', level);
   const baseUrl = window.location.origin + window.location.pathname;
-  const shareUrl = `${baseUrl}#dept=${encodeURIComponent(dept)}&year=${encodeURIComponent(year)}`;
+  const shareUrl = `${baseUrl}?${params.toString()}`;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(shareUrl)
-      .then(() => showToast('📋 تم نسخ رابط لائحة قسمك! شاركه مع دفعتك'))
-      .catch(() => prompt('انسخ رابط لائحة قسمك:', shareUrl));
+      .then(() => showToast('📤 تم نسخ رابط الإعداد! شاركه مع دفعتك'))
+      .catch(() => prompt('انسخ رابط الإعداد لمشاركته مع دفعتك:', shareUrl));
   } else {
-    prompt('انسخ رابط لائحة قسمك:', shareUrl);
+    prompt('انسخ رابط الإعداد لمشاركته مع دفعتك:', shareUrl);
   }
 }
 
 function checkUrlHashImport() {
+  // Support shareable preset query parameters: ?univ=...&college=...&dept=...&level=...
+  try {
+    const qp = new URLSearchParams(window.location.search || '');
+    const qUniv = (qp.get('univ') || '').trim();
+    const qCollege = (qp.get('college') || '').trim();
+    const qDept = (qp.get('dept') || '').trim();
+    const qLevel = (qp.get('level') || qp.get('year') || '').trim();
+    if (qUniv || qCollege || qDept || qLevel) {
+      if (!state.studentInfo) state.studentInfo = { name: '', seat: '', university: '', customUniversity: '', college: '', customCollege: '', dept: '', year: '', customDept: '', customYear: '' };
+      if (qUniv) { state.studentInfo.university = qUniv; state.studentInfo.customUniversity = ''; }
+      if (qCollege) { state.studentInfo.college = qCollege; state.studentInfo.customCollege = ''; }
+      if (qDept) { state.studentInfo.dept = qDept; state.studentInfo.customDept = ''; }
+      if (qLevel) { state.studentInfo.year = qLevel; state.studentInfo.customYear = ''; }
+      saveState();
+      loadCurriculumData().then(() => {
+        renderStudentCardState();
+        showToast('🎓 تم تحميل بيانات اللائحة — اضغط «تحميل مواد الترم تلقائياً» إذا رغبت');
+      });
+    }
+  } catch (e) {}
+
   const hash = window.location.hash || '';
   if (hash.startsWith('#data=')) {
     const raw = hash.slice(6).trim();
@@ -8716,19 +8908,13 @@ function checkUrlHashImport() {
       const dept = (params.get('dept') || '').trim();
       const year = (params.get('year') || '').trim();
       if (!dept || !year) return;
-      if (!state.studentInfo) state.studentInfo = { name: '', seat: '', dept: '', year: '' };
+      if (!state.studentInfo) state.studentInfo = { name: '', seat: '', university: '', customUniversity: '', college: '', customCollege: '', dept: '', year: '', customDept: '', customYear: '' };
       state.studentInfo.dept = dept;
       state.studentInfo.year = year;
       saveState();
       loadCurriculumData().then(() => {
-        populateDepartmentDropdown(curriculumData);
-        populateYearDropdown(dept, curriculumData);
-        const deptEl = document.getElementById('stuDept');
-        const yearEl = document.getElementById('stuYear');
-        if (deptEl) deptEl.value = dept;
-        if (yearEl) yearEl.value = year;
         renderStudentCardState();
-        openCurriculumConfirmModal();
+        showToast('🎓 تم تحميل بيانات اللائحة — اضغط «تحميل مواد الترم تلقائياً» إذا رغبت');
       });
     } catch (e) {}
   }
