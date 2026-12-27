@@ -2002,6 +2002,94 @@ input[type="range"] {
     animation: none !important;
   }
 }
+/* Student Experience Enhancements */
+.subject-chip-pin {
+  font-size: 0.78rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+#pinSubjectBtn.is-pinned {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: var(--warning);
+}
+.hero-wa-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, transform 0.12s;
+}
+.hero-wa-btn:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+.hero-wa-btn:active {
+  transform: scale(0.96);
+}
+.what-if-hint {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 6px 9px;
+  white-space: normal;
+  line-height: 1.45;
+  min-width: 0;
+}
+#cardsLockBtn.is-locked {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: var(--warning);
+}
+.sub-item-box.cards-locked {
+  opacity: 0.9;
+  border-style: dashed;
+}
+.sub-item-box.cards-locked input:disabled,
+.sub-item-box.cards-locked button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.sub-item-box.cards-locked .asm-note-input {
+  cursor: text;
+  opacity: 0.95;
+}
+#addAssessmentBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.gpa-copy-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.78rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+.gpa-copy-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.gpa-copy-btn:active {
+  transform: scale(0.92);
+}
 </style>
 </head>
 <body>
@@ -2161,7 +2249,8 @@ input[type="range"] {
           <h2 class="card-title" id="activeSubjectHeaderTitle">بيانات المادة</h2>
           <span class="status-pill status-amber" id="activeSubjectStatusPill">🟡 ...</span>
         </div>
-        <div style="display:flex; align-items:center; gap:6px;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="stu-toggle-btn" id="pinSubjectBtn" onclick="togglePinActiveSubject()" title="تثبيت المادة في أول الشريط">📌 تثبيت</button>
           <button type="button" class="stu-toggle-btn" id="subjectInfoToggleBtn" onclick="toggleSubjectInfoCard()">طي ▴</button>
         </div>
       </div>
@@ -2252,6 +2341,9 @@ input[type="range"] {
           <strong id="heroAbsVal">محاضرة 2</strong>
         </div>
       </div>
+      <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+        <button type="button" class="hero-wa-btn" onclick="shareSubjectSummaryWhatsApp()">💬 ملخص نصي للواتساب</button>
+      </div>
     </div>
 
     <!-- Grade Distribution & Grace Marks -->
@@ -2337,22 +2429,26 @@ input[type="range"] {
       <div id="cwDetailedArea">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
           <span style="font-size:0.76rem; color:var(--text-muted); font-weight:700;">عدّل أي عنوان أو درجة عظمى بحرية، أو اضغط ✓ لتعبئة الدرجة النهائية فوراً</span>
-          <select id="bestQuizzesCount" style="width:auto; padding:5px 8px; font-size:0.74rem;" onchange="updateBestQuizzes(this.value)">
-            <option value="0" selected>جمع كل الكويزات (تلقائي)</option>
-            <option value="1">أحسن 1 كويز</option>
-            <option value="2">أحسن 2 كويز</option>
-            <option value="3">أحسن 3 كويزات</option>
-            <option value="4">أحسن 4 كويزات</option>
-          </select>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="cardsLockBtn" class="stu-toggle-btn" onclick="toggleCardsLocked()">🔒 قفل الكروت</button>
+            <select id="bestQuizzesCount" style="width:auto; padding:5px 8px; font-size:0.74rem;" onchange="updateBestQuizzes(this.value)">
+              <option value="0" selected>جمع كل الكويزات (تلقائي)</option>
+              <option value="1">أحسن 1 كويز</option>
+              <option value="2">أحسن 2 كويز</option>
+              <option value="3">أحسن 3 كويزات</option>
+              <option value="4">أحسن 4 كويزات</option>
+            </select>
+          </div>
         </div>
         <div id="assessmentsContainer" class="assessment-grid"></div>
-        <button type="button" class="add-assessment-btn" onclick="addCustomAssessment()">+ إضافة بند / كارت تقييم جديد</button>
+        <button type="button" id="addAssessmentBtn" class="add-assessment-btn" onclick="addCustomAssessment()">+ إضافة بند / كارت تقييم جديد</button>
       </div>
 
       <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; font-size:0.82rem; font-weight:800; color:var(--primary); flex-wrap:wrap; gap:6px;">
         <span id="cwSummaryText">المضمون من الممتحن: 0 / 60</span>
         <span id="tbdRemainingText" style="color:var(--warning); font-size:0.75rem;"></span>
       </div>
+      <div id="whatIfBonusHint" class="what-if-hint" style="display:none;"></div>
 
       <!-- Grade History / Milestones -->
       <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
@@ -3005,7 +3101,9 @@ function createDefaultSubject(name = 'مادة جديدة', credits = 3) {
     totalLectures: 14,
     deprivationPercent: 25,
     absences: 0,
-    excludeFromGpa: false
+    excludeFromGpa: false,
+    pinned: false,
+    cardsLocked: false
   };
 }
 
@@ -3434,17 +3532,31 @@ function toggleSubjectInfoCard() {
   if (btn) btn.textContent = subjectInfoCollapsed ? 'تعديل ▾' : 'طي ▴';
 }
 
+function togglePinActiveSubject() {
+  const sub = getActiveSubject();
+  sub.pinned = !sub.pinned;
+  saveState();
+  updateCalculatedUI();
+  showToast(sub.pinned ? `📌 تم تثبيت «${sub.name || 'المادة'}» في أول الشريط` : `تم إلغاء تثبيت «${sub.name || 'المادة'}»`);
+}
+
 // Render Subject Chips with Smart Status Badges
 function renderSubjectBar() {
   const bar = document.getElementById('subjectBar');
   const canDelete = state.subjects.length > 1;
-  bar.innerHTML = state.subjects.map(s => {
+  const ordered = state.subjects
+    .map((s, idx) => ({ s, idx }))
+    .sort((a, b) => (b.s.pinned ? 1 : 0) - (a.s.pinned ? 1 : 0) || a.idx - b.idx)
+    .map(entry => entry.s);
+  bar.innerHTML = ordered.map(s => {
     const badge = getSubjectStatusBadge(s);
+    const pinIcon = s.pinned ? '<span class="subject-chip-pin" title="مادة مثبتة">📌</span>' : '';
     const delBtn = canDelete
       ? `<span role="button" tabindex="0" class="subject-chip-del" title="حذف المادة" aria-label="حذف ${escapeHtml(s.name || 'المادة')}" onclick="event.stopPropagation(); deleteSubjectById('${s.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();deleteSubjectById('${s.id}');}">✕</span>`
       : '';
     return `
       <button type="button" class="subject-chip ${s.id === state.activeSubjectId ? 'active' : ''}" onclick="selectSubject('${s.id}')">
+        ${pinIcon}
         <span>📘</span>
         <span>${escapeHtml(s.name || 'بدون اسم')}</span>
         <span class="${badge.cls}">${badge.text}</span>
@@ -4029,9 +4141,36 @@ function clearAssessmentNote(id) {
   if (toggle) toggle.style.display = 'inline-flex';
 }
 
+function toggleCardsLocked() {
+  const sub = getActiveSubject();
+  sub.cardsLocked = !sub.cardsLocked;
+  saveState();
+  renderCwArea();
+  showToast(sub.cardsLocked ? '🔒 تم قفل كروت التقييم لحمايتها من التعديل بالخطأ' : '🔓 تم فتح كروت التقييم للتعديل');
+}
+
+function shareSubjectSummaryWhatsApp() {
+  const sub = getActiveSubject();
+  const st = calculateSubjectStats(sub);
+  const subName = (sub.name || 'المادة').trim();
+  const text = [
+    `📘 ${subName}`,
+    `• أعمال السنة الحالية: ${st.earnedCw} / ${st.cwMax}`,
+    `• المطلوب في الفاينل للنجاح: ${st.reqFinalPass} / ${st.finalMax}`,
+    `• المطلوب في الفاينل للامتياز: ${st.reqFinalExcel} / ${st.finalMax}`
+  ].join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => {});
+  }
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  window.open(waUrl, '_blank', 'noopener,noreferrer');
+  showToast('💬 تم تجهيز ملخص المادة للواتساب (ونُسخ للحافظة)');
+}
+
 function renderCwArea() {
   const sub = getActiveSubject();
   const isDetailed = sub.cwMode === 'detailed';
+  const isLocked = !!sub.cardsLocked;
   document.getElementById('modeSimpleBtn').classList.toggle('active', !isDetailed);
   document.getElementById('modeDetailedBtn').classList.toggle('active', isDetailed);
   document.getElementById('cwSimpleArea').style.display = isDetailed ? 'none' : 'block';
@@ -4042,38 +4181,50 @@ function renderCwArea() {
   const b = sub.breakdown;
   document.getElementById('bestQuizzesCount').value = b.bestQuizzes ?? 0;
 
+  const lockBtn = document.getElementById('cardsLockBtn');
+  if (lockBtn) {
+    lockBtn.textContent = isLocked ? '🔓 تعديل الكروت' : '🔒 قفل الكروت';
+    lockBtn.classList.toggle('is-locked', isLocked);
+  }
+  const addAsmBtn = document.getElementById('addAssessmentBtn');
+  if (addAsmBtn) {
+    addAsmBtn.disabled = isLocked;
+  }
+
   const container = document.getElementById('assessmentsContainer');
   container.innerHTML = (b.assessments || []).map(item => {
     const noteText = typeof item.note === 'string' ? item.note : '';
     const hasNote = noteText.trim().length > 0;
     const isBonus = (Number(item.max) || 0) === 0 && !item.isDefault;
     const maxAttr = Number(item.max) > 0 ? `max="${item.max}"` : '';
+    const scoreDisabled = (item.tbd || isLocked) ? 'disabled' : '';
+    const fieldDisabled = isLocked ? 'disabled' : '';
     return `
-    <div class="sub-item-box">
+    <div class="sub-item-box ${isLocked ? 'cards-locked' : ''}">
       <div class="sub-item-header">
-        <input type="text" class="asm-title-input" value="${escapeHtml(item.name)}" onchange="updateAssessment('${item.id}', 'name', this.value)" placeholder="اسم البند (مثلاً: عملي، شفوي، بونص...)">
+        <input type="text" class="asm-title-input" value="${escapeHtml(item.name)}" ${fieldDisabled} onchange="updateAssessment('${item.id}', 'name', this.value)" placeholder="اسم البند (مثلاً: عملي، شفوي، بونص...)">
         <div class="asm-actions">
           <label class="tbd-check">
-            <input type="checkbox" ${item.tbd ? 'checked' : ''} onchange="updateAssessment('${item.id}', 'tbd', this.checked)"> لسه مامتحناش
+            <input type="checkbox" ${item.tbd ? 'checked' : ''} ${fieldDisabled} onchange="updateAssessment('${item.id}', 'tbd', this.checked)"> لسه مامتحناش
           </label>
-          <button type="button" class="asm-del-btn" onclick="removeAssessment('${item.id}')" title="حذف البند">✕</button>
+          <button type="button" class="asm-del-btn" ${fieldDisabled} onclick="removeAssessment('${item.id}')" title="حذف البند">✕</button>
         </div>
       </div>
       <div class="pair-inputs">
         <div class="score-fill-wrap">
-          <input type="number" inputmode="decimal" value="${item.score}" ${item.tbd ? 'disabled' : ''} placeholder="${isBonus ? 'درجة البونص' : 'درجتك'}" step="0.25" min="0" ${maxAttr} oninput="updateAssessment('${item.id}', 'score', this.value, this)">
-          <button type="button" class="quick-fill-btn" ${item.tbd ? 'disabled' : ''} onclick="quickFillAssessment('${item.id}')" title="تعبئة الدرجة النهائية">✓</button>
+          <input type="number" inputmode="decimal" value="${item.score}" ${scoreDisabled} placeholder="${isBonus ? 'درجة البونص' : 'درجتك'}" step="0.25" min="0" ${maxAttr} oninput="updateAssessment('${item.id}', 'score', this.value, this)">
+          <button type="button" class="quick-fill-btn" ${scoreDisabled} onclick="quickFillAssessment('${item.id}')" title="تعبئة الدرجة النهائية">✓</button>
         </div>
         <div class="max-input-wrap">
           <span class="mini-tag">من</span>
-          <input type="number" inputmode="decimal" value="${item.max}" placeholder="العظمى" step="0.5" min="0" oninput="updateAssessment('${item.id}', 'max', this.value, this)">
+          <input type="number" inputmode="decimal" value="${item.max}" ${fieldDisabled} placeholder="العظمى" step="0.5" min="0" oninput="updateAssessment('${item.id}', 'max', this.value, this)">
         </div>
       </div>
       <div class="asm-note-row">
-        <button type="button" id="asmNoteToggle_${item.id}" class="asm-note-toggle" style="display:${hasNote ? 'none' : 'inline-flex'};" onclick="openAssessmentNote('${item.id}')">+ إضافة ملاحظة</button>
+        <button type="button" id="asmNoteToggle_${item.id}" class="asm-note-toggle" style="display:${(hasNote || isLocked) ? 'none' : 'inline-flex'};" onclick="openAssessmentNote('${item.id}')">+ إضافة ملاحظة</button>
         <div id="asmNoteWrap_${item.id}" class="asm-note-wrap" style="display:${hasNote ? 'flex' : 'none'};">
-          <input type="text" id="asmNoteInput_${item.id}" class="asm-note-input" value="${escapeHtml(noteText)}" placeholder="ملاحظة (مثال: تشمل +2 درجة بونص...)" oninput="onAssessmentNoteInput('${item.id}', this.value)">
-          <button type="button" id="asmNoteClear_${item.id}" class="asm-note-clear" title="مسح الملاحظة" aria-label="مسح الملاحظة" style="display:${hasNote ? 'inline-flex' : 'none'};" onclick="clearAssessmentNote('${item.id}')">×</button>
+          <input type="text" id="asmNoteInput_${item.id}" class="asm-note-input" value="${escapeHtml(noteText)}" ${isLocked ? 'readonly' : ''} placeholder="ملاحظة (مثال: تشمل +2 درجة بونص...)" oninput="onAssessmentNoteInput('${item.id}', this.value)">
+          <button type="button" id="asmNoteClear_${item.id}" class="asm-note-clear" title="مسح الملاحظة" aria-label="مسح الملاحظة" style="display:${(hasNote && !isLocked) ? 'inline-flex' : 'none'};" onclick="clearAssessmentNote('${item.id}')">×</button>
         </div>
       </div>
     </div>
@@ -4104,7 +4255,44 @@ function updateCalculatedUI() {
     statusPill.textContent = activeBadge.text;
     statusPill.className = activeBadge.cls;
   }
+  const pinBtn = document.getElementById('pinSubjectBtn');
+  if (pinBtn) {
+    const isPinned = !!sub.pinned;
+    pinBtn.classList.toggle('is-pinned', isPinned);
+    pinBtn.textContent = isPinned ? '📌 مثبتة' : '📌 تثبيت';
+    pinBtn.title = isPinned ? 'إلغاء تثبيت المادة' : 'تثبيت المادة في أول الشريط';
+  }
   renderSubjectBar();
+
+  // What-If Bonus Impact Hint (+2 bonus, informational only)
+  const hintEl = document.getElementById('whatIfBonusHint');
+  if (hintEl) {
+    const simTotal = Math.min(stats.totalMax, stats.earnedCw + sub.simFinal + stats.graceMarks);
+    const simPct = stats.totalMax > 0 ? (simTotal / stats.totalMax) * 100 : 0;
+    if (stats.totalMax > 0 && simPct < 100) {
+      const rawBonusReq = Math.max(0, stats.passTotal - (stats.earnedCw + 2) - stats.graceMarks);
+      const newReqPass = Math.round(Math.max(rawBonusReq, stats.finalMinRequired) * 10) / 10;
+      const oldGrade = sub.simFinal < stats.finalMinRequired ? { letter: 'F' } : getGradeInfo(simPct, sub.passPercent);
+      const newSimTotal = Math.min(stats.totalMax, stats.earnedCw + 2 + sub.simFinal + stats.graceMarks);
+      const newSimPct = (newSimTotal / stats.totalMax) * 100;
+      const newGrade = sub.simFinal < stats.finalMinRequired ? { letter: 'F' } : getGradeInfo(newSimPct, sub.passPercent);
+      const gradeUpText = newGrade.letter !== oldGrade.letter
+        ? ` وتقديرك المتوقع يطلع من ${oldGrade.letter} لـ ${newGrade.letter}`
+        : '';
+      if (newReqPass < stats.reqFinalPass) {
+        hintEl.textContent = `💡 لو جالك +2 بونص: المطلوب في الفاينل هيقل من ${stats.reqFinalPass} لـ ${newReqPass}${gradeUpText}.`;
+        hintEl.style.display = 'block';
+      } else if (newGrade.letter !== oldGrade.letter) {
+        hintEl.textContent = `💡 لو جالك +2 بونص: تقديرك المتوقع هيطلع من ${oldGrade.letter} لـ ${newGrade.letter} (شرط الفاينل الأدنى ثابت: ${stats.reqFinalPass}).`;
+        hintEl.style.display = 'block';
+      } else {
+        hintEl.textContent = `💡 لو جالك +2 بونص: مجموعك هيزيد، لكن شرط الفاينل الأدنى ثابت (${stats.reqFinalPass} / ${stats.finalMax}).`;
+        hintEl.style.display = 'block';
+      }
+    } else {
+      hintEl.style.display = 'none';
+    }
+  }
 
   // Hero Banner
   document.getElementById('heroMainVal').textContent = `${stats.reqFinalPass} / ${stats.finalMax}`;
@@ -4247,6 +4435,28 @@ function updateCalculatedUI() {
   checkSmartAlerts();
 }
 
+function copyGpaSubjectRow(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast('تم النسخ!'))
+      .catch(() => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('تم النسخ!');
+        } catch (e) {
+          prompt('انسخ النتيجة:', text);
+        }
+      });
+  } else {
+    prompt('انسخ النتيجة:', text);
+  }
+}
+
 // Smart Critical Alerts Banner
 let alertSubjectId = null;
 function checkSmartAlerts() {
@@ -4268,6 +4478,22 @@ function checkSmartAlerts() {
       key = s.id + '_ev_' + soonEv.id;
       alertSubjectId = s.id;
       break;
+    }
+  }
+
+  if (!alertMsg) {
+    for (const s of state.subjects) {
+      const pastEv = (s.events || []).find(e => {
+        if (e.tbd || !e.date) return false;
+        const d = getDaysDiff(e.date);
+        return d < 0 && d >= -14 && (s.id + '_post_ev_' + e.id) !== state.dismissedAlertKey;
+      });
+      if (pastEv) {
+        alertMsg = `📝 ميعاد «${pastEv.title}» لمادة «${s.name}» عدّى — دخلت درجته ولا لسه؟`;
+        key = s.id + '_post_ev_' + pastEv.id;
+        alertSubjectId = s.id;
+        break;
+      }
     }
   }
 
@@ -4464,17 +4690,21 @@ function renderGpaTab(sourceInputEl) {
       ? (isPassed ? 'P' : 'NP')
       : (isPctSys ? pct.toFixed(1) + '%' : `${g.letter} (${effGpa.toFixed(1)})`);
 
+    const copyLabel = isExcluded ? (isPassed ? 'P' : 'NP') : g.letter;
+    const copyText = `${sub.name} — ${pct.toFixed(1)}% (${copyLabel})`;
+
     return `
       <div class="grade-row">
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0;">
           <strong>${escapeHtml(sub.name)}</strong>
           <small style="color:var(--text-muted);">(${cr} ساعات)</small>
           <span class="${statusBadge.cls}">${statusBadge.text}</span>
           ${pfBadge}
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
           <span>${pct.toFixed(1)}%</span>
           <span class="pill ${g.cls}">${gradePillText}</span>
+          <button type="button" class="gpa-copy-btn" title="نسخ صف المادة" aria-label="نسخ ${escapeHtml(sub.name)}" onclick="copyGpaSubjectRow(${JSON.stringify(copyText).replace(/"/g, '&quot;')})">📋</button>
         </div>
       </div>
     `;
