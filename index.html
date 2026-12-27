@@ -376,12 +376,77 @@ header {
     font-size: 0.71rem;
   }
 }
+#studentProfileCard {
+  padding: 11px 12px;
+}
+#studentProfileCard .stu-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: nowrap;
+}
+#studentProfileCard.is-collapsed .stu-card-header {
+  margin-bottom: 6px;
+}
+#studentProfileCard .stu-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+#studentProfileCard .stu-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px;
+  margin-bottom: 7px;
+  width: 100%;
+  max-width: 100%;
+}
+#studentProfileCard .stu-grid-2 > * {
+  min-width: 0;
+}
+#studentProfileCard .field {
+  gap: 3px;
+}
+#studentProfileCard .field label {
+  font-size: 0.7rem;
+  line-height: 1.2;
+}
+#studentProfileCard input[type="text"],
+#studentProfileCard select {
+  padding: 7px 10px;
+  font-size: 0.8rem;
+  border-radius: 8px;
+}
+#studentProfileCard #globalUniSystemRow {
+  margin-top: 2px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+#studentProfileCard #globalUniSystemRow label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+#studentProfileCard #globalUniSystemSelect,
+#studentProfileCard #stuSystemReadonly {
+  width: 100%;
+  max-width: 100%;
+  font-size: 0.8rem;
+}
 #studentProfileCard.is-locked input:disabled,
 #studentProfileCard.is-locked select:disabled,
 .stu-readonly-value {
   background: var(--surface-2);
   color: var(--text);
-  opacity: 0.85;
+  opacity: 0.9;
   cursor: default;
   border-style: dashed;
 }
@@ -394,14 +459,51 @@ header {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1.5px dashed var(--border);
-  font-size: 0.88rem;
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1px dashed var(--border);
+  font-size: 0.78rem;
   font-weight: 700;
   white-space: normal;
   word-break: break-word;
-  line-height: 1.4;
+  line-height: 1.3;
+}
+.student-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  min-width: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.student-summary-bar:hover {
+  border-color: rgba(37, 99, 235, 0.35);
+}
+.student-summary-bar .student-greeting {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+.stu-chevron-btn {
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 800;
+  padding: 0 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  line-height: 1;
 }
 .cloud-sync-bar {
   display: flex;
@@ -2654,78 +2756,84 @@ input[type="range"] {
 <div class="container">
   <!-- Student Profile Card (Always Visible, Lockable) -->
   <div class="card" id="studentProfileCard" style="margin-bottom:10px;">
-    <div id="studentCollapsedBar" class="student-collapsed-bar" style="display:none;">
-      <span class="student-greeting" id="studentGreetingText">أهلاً يا طالبنا العزيز</span>
-    </div>
     <div id="studentExpandedBody">
-      <div class="card-header" style="margin-bottom:10px;">
-        <h2 class="card-title">🪪 بيانات الطالب (تُحفظ تلقائياً)</h2>
-        <button type="button" class="stu-toggle-btn" id="studentLockBtn" onclick="toggleStudentCard()">حفظ / قفل ✓</button>
-      </div>
-      <div class="grid-2" style="margin-bottom:10px;">
-        <div class="field">
-          <label for="stuName">اسم الطالب</label>
-          <input type="text" id="stuName" placeholder="اكتب اسمك..." oninput="updateStudentInfo('name', this.value)">
-        </div>
-        <div class="field">
-          <label for="stuSeat">رقم الجلوس</label>
-          <input type="text" id="stuSeat" placeholder="مثال: 1024" oninput="updateStudentInfo('seat', this.value)">
+      <div class="stu-card-header">
+        <h2 class="card-title">🪪 بيانات الطالب</h2>
+        <div class="stu-header-actions">
+          <button type="button" class="stu-toggle-btn" id="studentCollapseBtn" onclick="toggleStudentCardCollapse()" aria-expanded="true">طي ▴</button>
+          <button type="button" class="stu-toggle-btn" id="studentLockBtn" onclick="toggleStudentCard()">حفظ / قفل ✓</button>
         </div>
       </div>
-      <div class="grid-2" style="margin-bottom:10px;">
-        <div class="field">
-          <label for="stuUniversity">الجامعة</label>
-          <div class="combo-wrap" id="stuUniversityWrap">
-            <input type="text" id="stuUniversity" class="combo-input" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="stuUniversityList" placeholder="ابحث أو اكتب اسم جامعتك..." onfocus="openCombo('university')" oninput="onComboInput('university', this.value)" onkeydown="onComboKeydown(event, 'university')">
-            <button type="button" id="stuUniversityClear" class="combo-clear-btn" aria-label="مسح الجامعة" onclick="clearCombo('university')" style="display:none;">×</button>
-            <div id="stuUniversityList" class="combo-dropdown" role="listbox"></div>
+      <div id="studentCollapsedBar" class="student-summary-bar" style="display:none;" onclick="toggleStudentCardCollapse(false)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStudentCardCollapse(false);}" aria-label="عرض تفاصيل بيانات الطالب">
+        <span class="student-greeting" id="studentGreetingText">أهلاً يا طالبنا العزيز</span>
+        <button type="button" class="stu-chevron-btn" aria-label="توسيع بيانات الطالب" onclick="event.stopPropagation();toggleStudentCardCollapse(false)">▾</button>
+      </div>
+      <div id="studentGridBody">
+        <div class="stu-grid-2">
+          <div class="field">
+            <label for="stuName">اسم الطالب</label>
+            <input type="text" id="stuName" placeholder="اكتب اسمك..." oninput="updateStudentInfo('name', this.value)">
           </div>
-          <div id="stuUniversityReadonly" class="stu-readonly-value" style="display:none;"></div>
-        </div>
-        <div class="field" id="stuCollegeField">
-          <label for="stuCollege">الكلية</label>
-          <div class="combo-wrap" id="stuCollegeWrap">
-            <input type="text" id="stuCollege" class="combo-input" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="stuCollegeList" placeholder="ابحث أو اكتب اسم كليتك..." onfocus="openCombo('college')" oninput="onComboInput('college', this.value)" onkeydown="onComboKeydown(event, 'college')">
-            <button type="button" id="stuCollegeClear" class="combo-clear-btn" aria-label="مسح الكلية" onclick="clearCombo('college')" style="display:none;">×</button>
-            <div id="stuCollegeList" class="combo-dropdown" role="listbox"></div>
+          <div class="field">
+            <label for="stuSeat">رقم الجلوس</label>
+            <input type="text" id="stuSeat" placeholder="مثال: 1024" oninput="updateStudentInfo('seat', this.value)">
           </div>
-          <div id="stuCollegeReadonly" class="stu-readonly-value" style="display:none;"></div>
         </div>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="stuDept">التخصص / القسم</label>
-          <div class="combo-wrap" id="stuDeptWrap">
-            <input type="text" id="stuDept" class="combo-input" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="stuDeptList" placeholder="ابحث أو اكتب تخصصك..." onfocus="openCombo('dept')" oninput="onComboInput('dept', this.value)" onkeydown="onComboKeydown(event, 'dept')">
-            <button type="button" id="stuDeptClear" class="combo-clear-btn" aria-label="مسح التخصص" onclick="clearCombo('dept')" style="display:none;">×</button>
-            <div id="stuDeptList" class="combo-dropdown" role="listbox"></div>
+        <div class="stu-grid-2">
+          <div class="field">
+            <label for="stuUniversity">الجامعة</label>
+            <div class="combo-wrap" id="stuUniversityWrap">
+              <input type="text" id="stuUniversity" class="combo-input" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="stuUniversityList" placeholder="ابحث أو اكتب اسم جامعتك..." onfocus="openCombo('university')" oninput="onComboInput('university', this.value)" onkeydown="onComboKeydown(event, 'university')">
+              <button type="button" id="stuUniversityClear" class="combo-clear-btn" aria-label="مسح الجامعة" onclick="clearCombo('university')" style="display:none;">×</button>
+              <div id="stuUniversityList" class="combo-dropdown" role="listbox"></div>
+            </div>
+            <div id="stuUniversityReadonly" class="stu-readonly-value" style="display:none;"></div>
           </div>
-          <div id="stuDeptReadonly" class="stu-readonly-value" style="display:none;"></div>
-        </div>
-        <div class="field">
-          <label for="stuYear">الفرقة الدراسية</label>
-          <div class="combo-wrap" id="stuYearWrap">
-            <input type="text" id="stuYear" class="combo-input" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="stuYearList" placeholder="ابحث أو اكتب فرقتك..." onfocus="openCombo('year')" oninput="onComboInput('year', this.value)" onkeydown="onComboKeydown(event, 'year')">
-            <button type="button" id="stuYearClear" class="combo-clear-btn" aria-label="مسح الفرقة" onclick="clearCombo('year')" style="display:none;">×</button>
-            <div id="stuYearList" class="combo-dropdown" role="listbox"></div>
+          <div class="field" id="stuCollegeField">
+            <label for="stuCollege">الكلية</label>
+            <div class="combo-wrap" id="stuCollegeWrap">
+              <input type="text" id="stuCollege" class="combo-input" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="stuCollegeList" placeholder="ابحث أو اكتب اسم كليتك..." onfocus="openCombo('college')" oninput="onComboInput('college', this.value)" onkeydown="onComboKeydown(event, 'college')">
+              <button type="button" id="stuCollegeClear" class="combo-clear-btn" aria-label="مسح الكلية" onclick="clearCombo('college')" style="display:none;">×</button>
+              <div id="stuCollegeList" class="combo-dropdown" role="listbox"></div>
+            </div>
+            <div id="stuCollegeReadonly" class="stu-readonly-value" style="display:none;"></div>
           </div>
-          <div id="stuYearReadonly" class="stu-readonly-value" style="display:none;"></div>
         </div>
-      </div>
-      <div id="globalUniSystemRow" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-        <label for="globalUniSystemSelect" style="font-size:0.78rem; font-weight:800; color:var(--text);">⚖️ نظام التقديرات</label>
-        <select id="globalUniSystemSelect" style="flex:1 1 200px; max-width:260px; font-size:0.8rem;" onchange="changeUniSystem(this.value)">
-          <option value="gpa4">كريديت (GPA 4.0)</option>
-          <option value="percent">نسبة مئوية (%)</option>
-          <option value="german">النظام الألماني (0.7 – 5.0)</option>
-        </select>
-        <div id="stuSystemReadonly" class="stu-readonly-value" style="display:none; flex:1 1 200px; max-width:260px; font-size:0.8rem;"></div>
-      </div>
-      <div id="curriculumPresetRow" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-        <span id="curriculumPresetLabel" style="font-size:0.75rem; font-weight:700; color:var(--text-muted);"></span>
-        <div id="curriculumPresetActions" style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="icon-btn primary" onclick="openCurriculumConfirmModal()">⚡ تحميل مواد الترم تلقائياً</button>
-          <button type="button" class="icon-btn" onclick="copyCurriculumShareLink()">📋 نسخ رابط لائحة قسمي</button>
+        <div class="stu-grid-2">
+          <div class="field">
+            <label for="stuDept">التخصص / القسم</label>
+            <div class="combo-wrap" id="stuDeptWrap">
+              <input type="text" id="stuDept" class="combo-input" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="stuDeptList" placeholder="ابحث أو اكتب تخصصك..." onfocus="openCombo('dept')" oninput="onComboInput('dept', this.value)" onkeydown="onComboKeydown(event, 'dept')">
+              <button type="button" id="stuDeptClear" class="combo-clear-btn" aria-label="مسح التخصص" onclick="clearCombo('dept')" style="display:none;">×</button>
+              <div id="stuDeptList" class="combo-dropdown" role="listbox"></div>
+            </div>
+            <div id="stuDeptReadonly" class="stu-readonly-value" style="display:none;"></div>
+          </div>
+          <div class="field">
+            <label for="stuYear">الفرقة الدراسية</label>
+            <div class="combo-wrap" id="stuYearWrap">
+              <input type="text" id="stuYear" class="combo-input" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="stuYearList" placeholder="ابحث أو اكتب فرقتك..." onfocus="openCombo('year')" oninput="onComboInput('year', this.value)" onkeydown="onComboKeydown(event, 'year')">
+              <button type="button" id="stuYearClear" class="combo-clear-btn" aria-label="مسح الفرقة" onclick="clearCombo('year')" style="display:none;">×</button>
+              <div id="stuYearList" class="combo-dropdown" role="listbox"></div>
+            </div>
+            <div id="stuYearReadonly" class="stu-readonly-value" style="display:none;"></div>
+          </div>
+        </div>
+        <div id="globalUniSystemRow">
+          <label for="globalUniSystemSelect">⚖️ نظام التقديرات</label>
+          <select id="globalUniSystemSelect" onchange="changeUniSystem(this.value)">
+            <option value="gpa4">كريديت (GPA 4.0)</option>
+            <option value="percent">نسبة مئوية (%)</option>
+            <option value="german">النظام الألماني (0.7 – 5.0)</option>
+          </select>
+          <div id="stuSystemReadonly" class="stu-readonly-value" style="display:none;"></div>
+        </div>
+        <div id="curriculumPresetRow" style="display:none; margin-top:8px; padding-top:8px; border-top:1px solid var(--border); align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <span id="curriculumPresetLabel" style="font-size:0.75rem; font-weight:700; color:var(--text-muted);"></span>
+          <div id="curriculumPresetActions" style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="icon-btn primary" onclick="openCurriculumConfirmModal()">⚡ تحميل مواد الترم تلقائياً</button>
+            <button type="button" class="icon-btn" onclick="copyCurriculumShareLink()">📋 نسخ رابط لائحة قسمي</button>
+          </div>
         </div>
       </div>
     </div>
@@ -3741,8 +3849,12 @@ let state = {
   archive: []
 };
 
+const STUDENT_CARD_COLLAPSED_KEY = 'e3raf_student_card_collapsed';
 let studentCardLocked = false;
 let studentCardUserToggled = false;
+let studentCardCollapsed = (() => {
+  try { return localStorage.getItem(STUDENT_CARD_COLLAPSED_KEY) === '1'; } catch (_) { return false; }
+})();
 
 function hasSavedStudentInfo(info) {
   if (!info) return false;
@@ -6492,10 +6604,22 @@ function updateStudentInfo(field, val) {
   renderStudentCardState();
 }
 
+function toggleStudentCardCollapse(collapsed) {
+  studentCardCollapsed = typeof collapsed === 'boolean' ? collapsed : !studentCardCollapsed;
+  if (studentCardCollapsed) closeAllCombos();
+  try { localStorage.setItem(STUDENT_CARD_COLLAPSED_KEY, studentCardCollapsed ? '1' : '0'); } catch (_) {}
+  renderStudentCardState();
+}
+
 function toggleStudentCard(lock) {
   studentCardUserToggled = true;
   studentCardLocked = typeof lock === 'boolean' ? lock : !studentCardLocked;
-  if (studentCardLocked) closeAllCombos();
+  if (studentCardLocked) {
+    closeAllCombos();
+  } else if (studentCardCollapsed) {
+    studentCardCollapsed = false;
+    try { localStorage.setItem(STUDENT_CARD_COLLAPSED_KEY, '0'); } catch (_) {}
+  }
   renderStudentCardState();
   if (!studentCardLocked) {
     const nameEl = document.getElementById('stuName');
@@ -6510,19 +6634,29 @@ function renderStudentCardState() {
   const displayCollege = getDisplayCollege(stu);
   const displayDept = getDisplayDepartment(stu);
   const displayLevel = getDisplayLevel(stu);
-  const details = [displayCollege, displayDept, displayLevel].filter(Boolean).join(' - ');
-  const greeting = details ? `أهلاً يا ${nameText} • ${details}` : `أهلاً يا ${nameText}`;
+  const summaryParts = [(stu.name || '').trim(), displayCollege, displayLevel].filter(Boolean);
+  const summaryText = summaryParts.length ? summaryParts.join(' • ') : nameText;
   const greetingEl = document.getElementById('studentGreetingText');
-  if (greetingEl) greetingEl.textContent = greeting;
+  if (greetingEl) greetingEl.textContent = summaryText;
 
   const cardEl = document.getElementById('studentProfileCard');
   const collapsedBar = document.getElementById('studentCollapsedBar');
   const expandedBody = document.getElementById('studentExpandedBody');
+  const gridBody = document.getElementById('studentGridBody');
+  const collapseBtn = document.getElementById('studentCollapseBtn');
   const lockBtn = document.getElementById('studentLockBtn');
 
-  if (collapsedBar) collapsedBar.style.display = 'none';
   if (expandedBody) expandedBody.style.display = 'block';
-  if (cardEl) cardEl.classList.toggle('is-locked', studentCardLocked);
+  if (collapsedBar) collapsedBar.style.display = studentCardCollapsed ? 'flex' : 'none';
+  if (gridBody) gridBody.style.display = studentCardCollapsed ? 'none' : 'block';
+  if (collapseBtn) {
+    collapseBtn.textContent = studentCardCollapsed ? 'عرض ▾' : 'طي ▴';
+    collapseBtn.setAttribute('aria-expanded', studentCardCollapsed ? 'false' : 'true');
+  }
+  if (cardEl) {
+    cardEl.classList.toggle('is-locked', studentCardLocked);
+    cardEl.classList.toggle('is-collapsed', studentCardCollapsed);
+  }
 
   ['stuName', 'stuSeat', 'stuUniversity', 'stuCollege', 'stuDept', 'stuYear', 'globalUniSystemSelect'].forEach(id => {
     const el = document.getElementById(id);
