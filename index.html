@@ -371,12 +371,31 @@ header {
   }
 }
 #studentProfileCard.is-locked input:disabled,
-#studentProfileCard.is-locked select:disabled {
+#studentProfileCard.is-locked select:disabled,
+.stu-readonly-value {
   background: var(--surface-2);
   color: var(--text);
   opacity: 0.85;
   cursor: default;
   border-style: dashed;
+}
+#studentProfileCard.is-locked select:disabled {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: none;
+}
+.stu-readonly-value {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--border);
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.4;
 }
 .cloud-sync-bar {
   display: flex;
@@ -1775,6 +1794,7 @@ input[type="range"] {
             <option value="هندسة الغزل والنسيج">هندسة الغزل والنسيج</option>
             <option value="الهندسة النووية والإشعاعية">الهندسة النووية والإشعاعية</option>
           </select>
+          <div id="stuDeptReadonly" class="stu-readonly-value" style="display:none;"></div>
         </div>
         <div class="field">
           <label>الفرقة الدراسية</label>
@@ -1786,6 +1806,7 @@ input[type="range"] {
             <option value="الفرقة الثالثة">الفرقة الثالثة</option>
             <option value="الفرقة الرابعة">الفرقة الرابعة</option>
           </select>
+          <div id="stuYearReadonly" class="stu-readonly-value" style="display:none;"></div>
         </div>
       </div>
       <div id="curriculumPresetRow" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
@@ -4739,6 +4760,22 @@ function renderStudentCardState() {
     const el = document.getElementById(id);
     if (el) el.disabled = studentCardLocked;
   });
+
+  const deptSel = document.getElementById('stuDept');
+  const deptReadonly = document.getElementById('stuDeptReadonly');
+  const yearSel = document.getElementById('stuYear');
+  const yearReadonly = document.getElementById('stuYearReadonly');
+
+  if (deptSel && deptReadonly) {
+    deptReadonly.textContent = (stu.dept || '').trim() || '—';
+    deptSel.style.display = studentCardLocked ? 'none' : '';
+    deptReadonly.style.display = studentCardLocked ? 'block' : 'none';
+  }
+  if (yearSel && yearReadonly) {
+    yearReadonly.textContent = (stu.year || '').trim() || '—';
+    yearSel.style.display = studentCardLocked ? 'none' : '';
+    yearReadonly.style.display = studentCardLocked ? 'block' : 'none';
+  }
 
   if (lockBtn) {
     lockBtn.textContent = studentCardLocked ? 'تعديل ✏️' : 'حفظ / قفل ✓';
