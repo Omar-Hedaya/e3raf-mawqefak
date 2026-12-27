@@ -5642,10 +5642,12 @@ function openBulkEntryModal() {
 }
 
 function getAiProgressMessage(elapsedSec) {
-  if (elapsedSec < 3) return 'جاري قراءة النص وإرساله للذكاء الاصطناعي...';
-  if (elapsedSec < 7) return 'جاري تحليل الدرجات وتوزيعها على المواد...';
-  if (elapsedSec < 12) return 'السيرفر عليه ضغط بسيط، جاري إعادة المحاولة تلقائياً...';
-  return 'لسه بنحاول نوصلك بالخدمة، ثواني وهتظهر النتيجة...';
+  let msg = 'جاري قراءة النص وإرساله للذكاء الاصطناعي...';
+  if (elapsedSec >= 18) msg = 'لسه شغالين على طلبك، متقفلش الصفحة...';
+  else if (elapsedSec >= 12) msg = 'تمت إعادة المحاولة وجاري انتظار الرد النهائي...';
+  else if (elapsedSec >= 7) msg = 'السيرفر عليه ضغط بسيط، جاري إعادة المحاولة تلقائياً...';
+  else if (elapsedSec >= 3) msg = 'جاري تحليل الدرجات وتوزيعها على المواد...';
+  return elapsedSec >= 1 ? `${msg} (مرّ ${Math.floor(elapsedSec)} ثانية)` : msg;
 }
 
 function startAiProgress(boxId, textId) {
